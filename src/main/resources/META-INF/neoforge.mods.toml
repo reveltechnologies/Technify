@@ -1,0 +1,34 @@
+modLoader="lowcodefml"
+loaderVersion="${neoforge_loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/reveltechnologies/Technify/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+updateJSONURL="https://raw.githubusercontent.com/reveltechnologies/Technify/main/update.json"
+displayURL="https://github.com/reveltechnologies/Technify"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neoforge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${neoforge_minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="revel_lib"
+    type="required"
+    versionRange="[${revel_lib_version},)"
+    ordering="NONE"
+    side="BOTH"

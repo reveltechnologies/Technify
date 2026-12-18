@@ -15,3 +15,20 @@ desktop.ini
 .env
 .env.local
 *.log
+
+# Gradle & Java
+.gradle/
+build/
+out/
+run/
+run-data/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE metadata
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
