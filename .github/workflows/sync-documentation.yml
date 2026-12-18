@@ -45,7 +45,36 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check config.yaml
+        id: check_config
+        run: |
+          enabled=$(python3 - << 'EOF'
+          import os, re
+          enabled = "true"
+          if os.path.exists("config.yaml"):
+              with open("config.yaml", "r", encoding="utf-8") as f:
+                  in_section = False
+                  for line in f:
+                      if re.match(r'^documentation_sync:\s*', line):
+                          in_section = True
+                          continue
+                      if in_section:
+                          m = re.match(r'^\s+enabled:\s*(true|false)', line, re.IGNORECASE)
+                          if m:
+                              enabled = m.group(1).lower()
+                              break
+                          if re.match(r'^[a-zA-Z0-9_]+:', line):
+                              break
+          print(enabled)
+          EOF
+          )
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != "true" ]; then
+            echo "documentation_sync.enabled is $enabled in config.yaml. Skipping sync."
+          fi
+
       - name: Sync documentation across branches
+        if: steps.check_config.outputs.enabled == 'true'
         run: |
           set -e
 
