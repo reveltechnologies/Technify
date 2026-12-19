@@ -6,6 +6,7 @@
   "block.technify.monitor": "System Monitor",
   "block.technify.energy_switch": "Energy Switch",
   "block.technify.electric_furnace": "Electric Furnace",
+  "block.technify.energy_lamp": "Energy Lamp",
   "screen.technify.monitor": "System Monitor",
   "screen.technify.electric_furnace": "Electric Furnace"
 }

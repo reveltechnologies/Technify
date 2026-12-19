@@ -4,6 +4,7 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
+import com.reveltechnologies.technify.block.EnergyLampBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
@@ -15,6 +16,7 @@ public final class ModBlocks {
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
+    public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
 
     private ModBlocks() {
     }
@@ -25,5 +27,6 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(MONITOR, MonitorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_SWITCH, EnergySwitchBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
     }
 }

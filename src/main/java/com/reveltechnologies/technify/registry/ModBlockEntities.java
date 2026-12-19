@@ -5,6 +5,7 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityTypeSettings;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
+import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
@@ -16,6 +17,7 @@ public final class ModBlockEntities {
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
+    public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
 
     private ModBlockEntities() {
     }
@@ -63,6 +65,15 @@ public final class ModBlockEntities {
                 ELECTRIC_FURNACE,
                 BlockEntityTypeSettings.builder(ElectricFurnaceBlockEntity::new)
                         .addBlock(ModBlocks.ELECTRIC_FURNACE)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ENERGY_LAMP,
+                BlockEntityTypeSettings.builder(EnergyLampBlockEntity::new)
+                        .addBlock(ModBlocks.ENERGY_LAMP)
                         .tickServer(true)
                         .tickClient(false)
                         .build()
