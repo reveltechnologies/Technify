@@ -8,6 +8,7 @@ import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
+import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.FuelGeneratorBlockEntity;
 import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
@@ -22,6 +23,7 @@ public final class ModBlockEntities {
     public static final ResourceId LIGHTNING_COLLECTOR = ResourceId.of(TechnifyMod.MOD_ID, "lightning_collector");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
+    public static final ResourceId ENERGY_ROUTER = ResourceId.of(TechnifyMod.MOD_ID, "energy_router");
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
@@ -77,6 +79,16 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(false)
                         .renderer(EnergySwitchBlockEntity::renderOverlay)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ENERGY_ROUTER,
+                BlockEntityTypeSettings.builder(EnergyRouterBlockEntity::new)
+                        .addBlock(ModBlocks.ENERGY_ROUTER)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .renderer(EnergyRouterBlockEntity::renderOverlay)
                         .build()
         );
 

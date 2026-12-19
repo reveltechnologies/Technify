@@ -15,6 +15,7 @@
   "block.technify.collector_rod": "Lightning Collector Rod",
   "block.technify.monitor": "System Monitor",
   "block.technify.energy_switch": "Energy Switch",
+  "block.technify.energy_router": "Energy Router",
   "block.technify.energy_cog": "Energy Cog",
   "block.technify.hologram_armor_stand": "Hologram Armor Stand",
   "block.technify.charger": "Energy Charger",
@@ -24,5 +25,6 @@
   "screen.technify.monitor": "System Monitor",
   "screen.technify.electric_furnace": "Electric Furnace",
   "screen.technify.fuel_generator": "Fuel Generator",
-  "screen.technify.tech_pad": "Tech Pad"
+  "screen.technify.tech_pad": "Tech Pad",
+  "screen.technify.energy_router": "Energy Router"
 }

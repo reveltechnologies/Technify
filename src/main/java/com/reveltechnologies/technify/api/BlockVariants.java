@@ -80,7 +80,8 @@ public final class BlockVariants {
         if (context.heldItem().isEmpty() || !ModItems.TECH_PAD.equals(context.heldItem().itemId())) {
             return InteractionResult.PASS;
         }
-        if (!hasVariants(context.blockId())) {
+        ResourceId screenId = screenForTechPadTarget(context.blockId());
+        if (screenId == null) {
             return InteractionResult.PASS;
         }
         if (ItemBattery.getEnergy(context.heldItem()) <= 0L) {
@@ -91,22 +92,24 @@ public final class BlockVariants {
         }
         if (!context.isClientSide()) {
             context.world().playSound(context.pos(), OPEN_SOUND, 0.5f, 1.4f);
-            context.world().openScreen(ModScreens.TECH_PAD, context.pos());
+            context.world().openScreen(screenId, context.pos());
         }
         return InteractionResult.CONSUME;
     }
 
     /**
      * Item-side right-click interceptor for {@code ModItems.TECH_PAD}. When targeting a block with
-     * variants, opens the Tech Pad UI (or plays the depleted error tone) and returns
-     * {@link InteractionResult#CONSUME} so the target block's own UI/right-click action never runs.
+     * Tech Pad UI support, opens the appropriate Tech Pad screen (or plays the depleted error tone)
+     * and returns {@link InteractionResult#CONSUME} so the target block's own UI/right-click action
+     * never runs.
      */
     public static InteractionResult tryOpenTechPad(ItemUseContext context) {
         if (context.world() == null || context.clickedPos() == null) {
             return InteractionResult.PASS;
         }
         ResourceId targetBlockId = context.world().getBlockId(context.clickedPos());
-        if (!hasVariants(targetBlockId)) {
+        ResourceId screenId = screenForTechPadTarget(targetBlockId);
+        if (screenId == null) {
             return InteractionResult.PASS;
         }
         ItemStackData held = context.heldItem();
@@ -118,8 +121,18 @@ public final class BlockVariants {
         }
         if (!context.isClientSide()) {
             context.world().playSound(context.clickedPos(), OPEN_SOUND, 0.5f, 1.4f);
-            context.world().openScreen(ModScreens.TECH_PAD, context.clickedPos());
+            context.world().openScreen(screenId, context.clickedPos());
         }
         return InteractionResult.CONSUME;
+    }
+
+    private static ResourceId screenForTechPadTarget(ResourceId blockId) {
+        if (ModBlocks.ENERGY_ROUTER.equals(blockId)) {
+            return ModScreens.ENERGY_ROUTER_PAD;
+        }
+        if (hasVariants(blockId)) {
+            return ModScreens.TECH_PAD;
+        }
+        return null;
     }
 }

@@ -18,6 +18,7 @@ import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
+import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.FuelGeneratorBlockEntity;
@@ -249,6 +250,19 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addLine("State: " + (locked ? "LOCKED (Redstone)" : "OPEN (Back -> Front)"), locked ? 0xFF5555 : 0x55FF88)
                     .addLine("Sides: L=" + (energySwitch.isLeftPowered() ? "ON" : "OFF") + "  R=" + (energySwitch.isRightPowered() ? "ON" : "OFF"), 0xD8E6FF)
                     .addLine("Facing: " + energySwitch.getFacing().name(), 0xA8C0E0);
+        } else if (be instanceof EnergyRouterBlockEntity router) {
+            complexMachine = true;
+            boolean deadEnd = router.isDeadEnd();
+            warning = deadEnd;
+            float ratio = EnergyRouterBlockEntity.CAPACITY > 0L
+                    ? Math.min(1.0f, (float) router.getStoredEnergy() / (float) EnergyRouterBlockEntity.CAPACITY)
+                    : 0.0f;
+
+            builder = HudOverlaySpec.builder("Energy Router")
+                    .accentColor(deadEnd ? 0xFF6B35 : 0x66E0FF)
+                    .addBar("Buffer", ratio, deadEnd ? 0xFF6B35 : 0x38C6FF)
+                    .addLine("Outputs: " + router.getOutputSummary(), deadEnd ? 0xFF6B35 : 0x55FF88)
+                    .addLine("Facing: " + router.getFacing().name() + "  (Back: IN)", 0xA8C0E0);
         } else if (be instanceof EnergyLampBlockEntity lamp) {
             boolean lit = lamp.isLit();
             warning = !lit;
@@ -384,6 +398,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof EnergySwitchBlockEntity energySwitch) {
             return energySwitch.isLocked() ? 0xFF3B3B : 0x66E0FF;
+        }
+        if (be instanceof EnergyRouterBlockEntity router) {
+            return router.isDeadEnd() ? 0xFF6B35 : 0x66E0FF;
         }
         if (be instanceof ChargerBlockEntity charger) {
             return charger.isActivelyCharging() ? 0x44FF88 : (charger.getEnergy() > 0L ? 0x38C6FF : 0x64748B);

@@ -72,6 +72,22 @@ public final class LapisWireBlock {
             Direction facing = neighborState.get(EnergySwitchBlock.FACING);
             return sideOnNeighbor == facing || sideOnNeighbor == facing.opposite();
         }
+        if (ModBlocks.ENERGY_ROUTER.equals(neighborBlockId)) {
+            Direction facing = neighborState.get(EnergyRouterBlock.FACING);
+            if (sideOnNeighbor == facing.opposite()) {
+                return true;
+            }
+            if (sideOnNeighbor == facing) {
+                return neighborState.get(EnergyRouterBlock.OUT_FRONT);
+            }
+            if (sideOnNeighbor == facing.counterClockWise()) {
+                return neighborState.get(EnergyRouterBlock.OUT_LEFT);
+            }
+            if (sideOnNeighbor == facing.clockWise()) {
+                return neighborState.get(EnergyRouterBlock.OUT_RIGHT);
+            }
+            return false;
+        }
         return canConnectTo(neighborBlockId);
     }
 
