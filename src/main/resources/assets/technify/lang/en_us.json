@@ -1,6 +1,10 @@
 {
   "itemGroup.technify.main": "Technify",
   "item.technify.wrench": "Wrench",
+  "item.technify.diagnostic_scanner": "Diagnostic Scanner",
+  "tooltip.technify.diagnostic_scanner": "Hold in either hand to inspect machines and trace cables through walls.",
+  "subtitles.technify.scanner_hum": "Diagnostic scanner hums",
+  "subtitles.technify.scanner_alert": "Diagnostic scanner warning ping",
   "block.technify.lapis_wire": "Lapis Wire",
   "block.technify.solar_panel": "Solar Panel",
   "block.technify.monitor": "System Monitor",
