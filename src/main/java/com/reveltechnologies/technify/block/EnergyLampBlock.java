@@ -1,14 +1,13 @@
 package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
 import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
 import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
-import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
-import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 /**
@@ -27,11 +26,9 @@ public final class EnergyLampBlock {
                 .soundGroup(BlockSoundGroup.GLASS)
                 .renderLayer(BlockRenderLayer.SOLID)
                 .mapColorRgb(0x38B6FF)
-                .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.ENERGY_LAMP)
-                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_on"))
-                        .stateTexture("lit", "false", ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_off"))
-                        .stateTexture("lit", "true", ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_on"))
-                        .build())
+                .model(BlockModelSpec.cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_on"))
+                        .withStateTexture("lit", "false", ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_off"))
+                        .withStateTexture("lit", "true", ResourceId.of(TechnifyMod.MOD_ID, "revel/energy_lamp_on")))
                 .dropsSelf()
                 .addStateProperty(LIT)
                 .lightLevelProvider(state -> state.get(LIT) ? 15 : 0)

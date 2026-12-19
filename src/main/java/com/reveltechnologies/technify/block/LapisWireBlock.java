@@ -3,7 +3,6 @@ package com.reveltechnologies.technify.block;
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.block.BlockConnectionSpec;
-import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
 import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
 import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockShape;
@@ -42,7 +41,7 @@ public final class LapisWireBlock {
                 .renderLayer(BlockRenderLayer.CUTOUT)
                 .shape(BlockShape.box(0, 0, 0, 16, 1, 16))
                 .mapColorRgb(0x2455C8)
-                .model(BlockModelSpec.surfaceWire())
+                .surfaceWireModel()
                 .placedByItem(LAPIS_LAZULI_ITEM)
                 .dropsItem(LAPIS_LAZULI_ITEM)
                 .addStateProperty(ENERGY)
