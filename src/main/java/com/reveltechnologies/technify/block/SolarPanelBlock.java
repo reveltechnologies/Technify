@@ -1,24 +1,24 @@
 package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.ResourceId;
-import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
 import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
 import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockShape;
 import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.MiningTier;
 import com.reveltechnologies.revel_lib.api.block.MiningTool;
-import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
+import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 /**
- * Solar Panel generator block. Renders the static base pedestal as its block model and
- * dynamically tilts the upper photovoltaic panel between -12.5 and +12.5 degrees across the day.
+ * Solar Panel generator block. Uses a single unified Blockbench asset ({@code assets/technify/revel/solar_panel.json}
+ * and {@code solar_panel.png}); Revel Lib automatically splits {@code BottomStaticPart} and
+ * {@code TopDynamicMax12,5Degree}, generates blockstate/item models, and synthesizes loot tables.
  */
 public final class SolarPanelBlock {
-    public static final ResourceId BASE_MODEL = ResourceId.of(TechnifyMod.MOD_ID, "block/solar_panel_base");
-    public static final ResourceId TOP_MODEL = ResourceId.of(TechnifyMod.MOD_ID, "block/solar_panel_top");
+    public static final ResourceId TOP_MODEL = BlockbenchModelSpec.partModelId(ModBlocks.SOLAR_PANEL, "top");
 
     private static final BlockShape SHAPE = BlockShape.union(
             BlockShape.box(0, 0, 0, 16, 2, 16),
@@ -40,7 +40,11 @@ public final class SolarPanelBlock {
                 .noOcclusion()
                 .shape(SHAPE)
                 .mapColorRgb(0x2B4C7E)
-                .model(BlockModelSpec.custom(BASE_MODEL))
+                .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.SOLAR_PANEL)
+                        .baseGroup("BottomStaticPart")
+                        .partGroup("top", "TopDynamicMax12,5Degree")
+                        .build())
+                .dropsSelf()
                 .blockEntity(ModBlockEntities.SOLAR_PANEL)
                 .creativeTab(ModCreativeTabs.TECHNIFY)
                 .build();

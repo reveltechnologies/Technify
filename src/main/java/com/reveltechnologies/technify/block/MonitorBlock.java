@@ -1,8 +1,6 @@
 package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
-import com.reveltechnologies.revel_lib.api.ResourceId;
-import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
 import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
 import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockShape;
@@ -10,18 +8,19 @@ import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
 import com.reveltechnologies.revel_lib.api.block.MiningTier;
 import com.reveltechnologies.revel_lib.api.block.MiningTool;
-import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
+import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModScreens;
 
 /**
- * System Monitor block. Connects to any Technify energy system (or forms its own 1-node system
- * when placed alone) and opens a live telemetry screen when right-clicked.
+ * System Monitor block. Uses a single unified Blockbench asset ({@code assets/technify/revel/monitor.json}
+ * and {@code monitor.png}); Revel Lib automatically generates its directional blockstate, item model,
+ * and dual-version loot tables.
  */
 public final class MonitorBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
-    public static final ResourceId MODEL = ResourceId.of(TechnifyMod.MOD_ID, "block/monitor");
 
     private static final BlockShape SHAPE = BlockShape.union(
             BlockShape.box(0, 0, 0, 16, 4, 16),
@@ -43,7 +42,8 @@ public final class MonitorBlock {
                 .noOcclusion()
                 .shape(SHAPE)
                 .mapColorRgb(0x303846)
-                .model(BlockModelSpec.custom(MODEL))
+                .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.MONITOR).build())
+                .dropsSelf()
                 .addStateProperty(FACING)
                 .blockEntity(ModBlockEntities.MONITOR)
                 .screen(ModScreens.MONITOR)

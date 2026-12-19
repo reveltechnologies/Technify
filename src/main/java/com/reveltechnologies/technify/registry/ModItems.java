@@ -3,6 +3,7 @@ package com.reveltechnologies.technify.registry;
 import com.reveltechnologies.revel_lib.api.ItemSettings;
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.item.ItemModelSpec;
 import com.reveltechnologies.technify.TechnifyMod;
 
 public final class ModItems {
@@ -16,6 +17,7 @@ public final class ModItems {
                 WRENCH,
                 ItemSettings.builder()
                         .maxStackSize(1)
+                        .model(ItemModelSpec.unifiedGenerated(WRENCH))
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );
