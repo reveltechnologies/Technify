@@ -9,12 +9,14 @@ import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
+import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.block.SolarPanelBlockEntity;
 
 public final class ModBlockEntities {
     public static final ResourceId LAPIS_WIRE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_wire");
     public static final ResourceId SOLAR_PANEL = ResourceId.of(TechnifyMod.MOD_ID, "solar_panel");
+    public static final ResourceId LIGHTNING_COLLECTOR = ResourceId.of(TechnifyMod.MOD_ID, "lightning_collector");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
@@ -41,6 +43,15 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(true)
                         .renderer(SolarPanelBlockEntity::renderTopPanel)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                LIGHTNING_COLLECTOR,
+                BlockEntityTypeSettings.builder(LightningCollectorBlockEntity::new)
+                        .addBlock(ModBlocks.LIGHTNING_COLLECTOR)
+                        .tickServer(true)
+                        .tickClient(false)
                         .build()
         );
 

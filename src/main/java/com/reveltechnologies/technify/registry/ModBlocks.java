@@ -4,16 +4,20 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ChargerBlock;
+import com.reveltechnologies.technify.block.CollectorRodBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.EnergyLampBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.LapisWireBlock;
+import com.reveltechnologies.technify.block.LightningCollectorBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
 import com.reveltechnologies.technify.block.SolarPanelBlock;
 
 public final class ModBlocks {
     public static final ResourceId LAPIS_WIRE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_wire");
     public static final ResourceId SOLAR_PANEL = ResourceId.of(TechnifyMod.MOD_ID, "solar_panel");
+    public static final ResourceId LIGHTNING_COLLECTOR = ResourceId.of(TechnifyMod.MOD_ID, "lightning_collector");
+    public static final ResourceId COLLECTOR_ROD = ResourceId.of(TechnifyMod.MOD_ID, "collector_rod");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
@@ -26,6 +30,8 @@ public final class ModBlocks {
     public static void register() {
         RegistryService.INSTANCE.registerBlock(LAPIS_WIRE, LapisWireBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(SOLAR_PANEL, SolarPanelBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(LIGHTNING_COLLECTOR, LightningCollectorBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(COLLECTOR_ROD, CollectorRodBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(MONITOR, MonitorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_SWITCH, EnergySwitchBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(CHARGER, ChargerBlock.createSettings());

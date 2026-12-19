@@ -9,6 +9,8 @@
   "subtitles.technify.scanner_alert": "Diagnostic scanner warning ping",
   "block.technify.lapis_wire": "Lapis Wire",
   "block.technify.solar_panel": "Solar Panel",
+  "block.technify.lightning_collector": "Lightning Collector",
+  "block.technify.collector_rod": "Lightning Collector Rod",
   "block.technify.monitor": "System Monitor",
   "block.technify.energy_switch": "Energy Switch",
   "block.technify.charger": "Energy Charger",

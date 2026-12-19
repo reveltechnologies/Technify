@@ -1,0 +1,62 @@
+{
+  "credit": "Technify",
+  "texture_size": [16, 16],
+  "textures": {
+    "0": "technify:revel/collector_rod",
+    "particle": "technify:revel/collector_rod"
+  },
+  "elements": [
+    {
+      "name": "base_flange",
+      "from": [6.5, 0, 6.5],
+      "to": [9.5, 1, 9.5],
+      "faces": {
+        "north": {"uv": [6, 14, 10, 16], "texture": "#0"},
+        "east": {"uv": [6, 14, 10, 16], "texture": "#0"},
+        "south": {"uv": [6, 14, 10, 16], "texture": "#0"},
+        "west": {"uv": [6, 14, 10, 16], "texture": "#0"},
+        "up": {"uv": [6, 13, 10, 16], "texture": "#0"},
+        "down": {"uv": [6, 13, 10, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "shaft",
+      "from": [7, 1, 7],
+      "to": [9, 12, 9],
+      "faces": {
+        "north": {"uv": [7, 4, 9, 14], "texture": "#0"},
+        "east": {"uv": [7, 4, 9, 14], "texture": "#0"},
+        "south": {"uv": [7, 4, 9, 14], "texture": "#0"},
+        "west": {"uv": [7, 4, 9, 14], "texture": "#0"},
+        "up": {"uv": [7, 4, 9, 6], "texture": "#0"},
+        "down": {"uv": [7, 12, 9, 14], "texture": "#0"}
+      }
+    },
+    {
+      "name": "induction_collar",
+      "from": [6.5, 6, 6.5],
+      "to": [9.5, 7.5, 9.5],
+      "faces": {
+        "north": {"uv": [6, 7, 10, 9], "texture": "#0"},
+        "east": {"uv": [6, 7, 10, 9], "texture": "#0"},
+        "south": {"uv": [6, 7, 10, 9], "texture": "#0"},
+        "west": {"uv": [6, 7, 10, 9], "texture": "#0"},
+        "up": {"uv": [6, 7, 10, 9], "texture": "#0"},
+        "down": {"uv": [6, 7, 10, 9], "texture": "#0"}
+      }
+    },
+    {
+      "name": "conductor_head",
+      "from": [6, 12, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": {"uv": [6, 0, 10, 4], "texture": "#0"},
+        "east": {"uv": [6, 0, 10, 4], "texture": "#0"},
+        "south": {"uv": [6, 0, 10, 4], "texture": "#0"},
+        "west": {"uv": [6, 0, 10, 4], "texture": "#0"},
+        "up": {"uv": [6, 0, 10, 4], "texture": "#0"},
+        "down": {"uv": [6, 0, 10, 4], "texture": "#0"}
+      }
+    }
+  ]
+}

@@ -21,8 +21,10 @@ import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
+import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.block.SolarPanelBlockEntity;
+import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModItems;
 import com.reveltechnologies.technify.registry.ModSounds;
 
@@ -136,6 +138,13 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         if (!holdingScanner) {
             return Optional.empty();
         }
+        // Redirect inspection when looking at a collector rod mounted on top of a Lightning Collector
+        if (ModBlocks.COLLECTOR_ROD.equals(world.getBlockId(lookedPos))) {
+            BlockPos below = lookedPos.relative(Direction.DOWN);
+            if (ModBlocks.LIGHTNING_COLLECTOR.equals(world.getBlockId(below))) {
+                lookedPos = below;
+            }
+        }
         if (!EnergyNetwork.isSystemNode(world, lookedPos)) {
             return Optional.empty();
         }
@@ -178,6 +187,37 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addLine("Energy: " + formatEnergy(panel.getEnergy()) + " / " + formatEnergy(panel.getCapacity()) + " E", 0xD8E6FF)
                     .addLine("Output: +" + gen + " E/t", gen > 0L ? 0x55FF88 : 0x8A93A3)
                     .addLine("Sky: " + skyState, warning ? 0xFFAA33 : (sunny ? 0x66E0FF : 0x8A93A3));
+        } else if (be instanceof LightningCollectorBlockEntity collector) {
+            complexMachine = true;
+            boolean hasRod = LightningCollectorBlockEntity.hasRod(world, lookedPos);
+            boolean canSeeSky = world.canSeeSky(lookedPos.relative(Direction.UP));
+            boolean thundering = world.isThundering();
+            warning = (!hasRod || !canSeeSky);
+
+            int pct = Math.round(collector.getFillRatio() * 100.0f);
+            int barColor = collector.getEnergy() > 0L ? 0x44DDFF : 0x4A5A70;
+            String rodStatus;
+            int rodStatusColor;
+            if (!hasRod) {
+                rodStatus = "Rod: Missing (Place Copper Rod)";
+                rodStatusColor = 0xFF6B35;
+            } else if (!canSeeSky) {
+                rodStatus = "Rod: Sky Blocked";
+                rodStatusColor = 0xFFAA33;
+            } else if (thundering) {
+                rodStatus = "Rod: Active (Attracting Lightning)";
+                rodStatusColor = 0x55FF88;
+            } else {
+                rodStatus = "Rod: Armed (Waiting for Storm)";
+                rodStatusColor = 0x66E0FF;
+            }
+
+            builder = HudOverlaySpec.builder("Lightning Collector")
+                    .accentColor(warning ? 0xFF6B35 : (collector.getEnergy() > 0L ? 0x44DDFF : 0x66E0FF))
+                    .addBar("Charge", collector.getFillRatio(), barColor)
+                    .addLine("Stored: " + formatEnergy(collector.getEnergy()) + " / " + formatEnergy(collector.getCapacity()) + " E (" + pct + "%)", 0xD8E6FF)
+                    .addLine("Output: +" + collector.getLastOutputPerTick() + " E/t  Decay: -" + LightningCollectorBlockEntity.PASSIVE_DECAY_PER_TICK + " E/t", collector.getEnergy() > 0L ? 0x66E0FF : 0x8A93A3)
+                    .addLine(rodStatus, rodStatusColor);
         } else if (be instanceof EnergySwitchBlockEntity energySwitch) {
             complexMachine = true;
             boolean locked = energySwitch.isLocked();
@@ -288,6 +328,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof SolarPanelBlockEntity) {
             return 0x55FF88;
+        }
+        if (be instanceof LightningCollectorBlockEntity collector) {
+            return collector.getEnergy() > 0L ? 0x44DDFF : 0x6B7A90;
         }
         if (be instanceof EnergySwitchBlockEntity energySwitch) {
             return energySwitch.isLocked() ? 0xFF3B3B : 0x66E0FF;
