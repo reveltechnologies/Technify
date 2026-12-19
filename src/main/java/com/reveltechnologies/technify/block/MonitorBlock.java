@@ -54,6 +54,7 @@ public final class MonitorBlock {
                 .addStateProperty(FACING)
                 .addStateProperty(POWERED)
                 .lightLevelProvider(state -> state.get(POWERED) ? 7 : 0)
+                .comparatorOutput(MonitorBlockEntity::getComparatorSignal)
                 .blockEntity(ModBlockEntities.MONITOR)
                 .screen(ModScreens.MONITOR)
                 .creativeTab(ModCreativeTabs.TECHNIFY)
