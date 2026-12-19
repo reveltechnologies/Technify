@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "technify:block/monitor"
+    },
+    "facing=east": {
+      "model": "technify:block/monitor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "technify:block/monitor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "technify:block/monitor",
+      "y": 270
+    }
+  }
+}

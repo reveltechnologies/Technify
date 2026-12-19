@@ -189,6 +189,11 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
     }
 
     @Override
+    public long getGenerationPerTick(WorldAccess world, BlockPos pos) {
+        return isSunny(world, pos) ? computeGenerationPerTick(world.getDayTime()) : 0L;
+    }
+
+    @Override
     public void save(DataTag tag) {
         tag.putLong(TAG_ENERGY, energy);
     }

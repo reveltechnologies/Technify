@@ -1,5 +1,8 @@
 {
+  "itemGroup.technify.main": "Technify",
   "item.technify.wrench": "Wrench",
   "block.technify.lapis_wire": "Lapis Wire",
-  "block.technify.solar_panel": "Solar Panel"
+  "block.technify.solar_panel": "Solar Panel",
+  "block.technify.monitor": "System Monitor",
+  "screen.technify.monitor": "System Monitor"
 }

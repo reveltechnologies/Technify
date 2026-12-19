@@ -1,0 +1,24 @@
+package com.reveltechnologies.technify.registry;
+
+import com.reveltechnologies.revel_lib.api.RegistryService;
+import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.item.CreativeTabSettings;
+import com.reveltechnologies.technify.TechnifyMod;
+
+public final class ModCreativeTabs {
+    public static final ResourceId TECHNIFY = ResourceId.of(TechnifyMod.MOD_ID, "main");
+
+    private ModCreativeTabs() {
+    }
+
+    public static void register() {
+        RegistryService.INSTANCE.registerCreativeTab(
+                TECHNIFY,
+                CreativeTabSettings.builder("itemGroup.technify.main", ModBlocks.MONITOR)
+                        .addEntry(ModBlocks.MONITOR, 0)
+                        .addEntry(ModBlocks.SOLAR_PANEL, 10)
+                        .addEntry(ModItems.WRENCH, 20)
+                        .build()
+        );
+    }
+}

@@ -10,6 +10,7 @@ import com.reveltechnologies.revel_lib.api.block.MiningTier;
 import com.reveltechnologies.revel_lib.api.block.MiningTool;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
+import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 /**
  * Solar Panel generator block. Renders the static base pedestal as its block model and
@@ -41,6 +42,7 @@ public final class SolarPanelBlock {
                 .mapColorRgb(0x2B4C7E)
                 .model(BlockModelSpec.custom(BASE_MODEL))
                 .blockEntity(ModBlockEntities.SOLAR_PANEL)
+                .creativeTab(ModCreativeTabs.TECHNIFY)
                 .build();
     }
 }

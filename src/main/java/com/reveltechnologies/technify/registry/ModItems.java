@@ -2,17 +2,22 @@ package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.ItemSettings;
 import com.reveltechnologies.revel_lib.api.RegistryService;
+import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.technify.TechnifyMod;
 
 public final class ModItems {
+    public static final ResourceId WRENCH = ResourceId.of(TechnifyMod.MOD_ID, "wrench");
+
     private ModItems() {
     }
 
     public static void register() {
         RegistryService.INSTANCE.registerItem(
-                TechnifyMod.MOD_ID,
-                "wrench",
-                new ItemSettings(1, false)
+                WRENCH,
+                ItemSettings.builder()
+                        .maxStackSize(1)
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
         );
     }
 }

@@ -7,6 +7,7 @@ import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
+import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.registry.ModBlocks;
 
 import java.util.ArrayDeque;
@@ -200,6 +201,166 @@ public final class EnergyNetwork {
         float ratio = Math.min(1.0f, Math.max(0.0f, (float) energy / (float) capacity));
         int scaled = Math.round(ratio * 15.0f);
         return Math.max(1, Math.min(15, scaled));
+    }
+
+    /**
+     * Traverses every connected Technify system block (wires, generators, consumers, monitors)
+     * starting from {@code start}. Any system block placed individually forms its own 1-node system.
+     */
+    public static Set<BlockPos> findSystemBlocks(WorldAccess world, BlockPos start, int maxNodes) {
+        Set<BlockPos> visited = new LinkedHashSet<>();
+        if (!isSystemNode(world, start)) {
+            return visited;
+        }
+
+        Queue<BlockPos> queue = new ArrayDeque<>();
+        visited.add(start);
+        queue.add(start);
+
+        while (!queue.isEmpty() && visited.size() < maxNodes) {
+            BlockPos current = queue.poll();
+            boolean currentIsWire = isWire(world, current);
+
+            for (Direction dir : Direction.values()) {
+                BlockPos next = current.relative(dir);
+                if (!visited.contains(next) && isSystemNode(world, next)) {
+                    visited.add(next);
+                    queue.add(next);
+                    if (visited.size() >= maxNodes) {
+                        return visited;
+                    }
+                }
+            }
+
+            // Redstone-style vertical wire climbing
+            if (currentIsWire) {
+                for (Direction dir : HORIZONTAL_DIRECTIONS) {
+                    BlockPos side = current.relative(dir);
+
+                    BlockPos upSide = side.relative(Direction.UP);
+                    if (!visited.contains(upSide) && !world.isBlockOpaque(current.relative(Direction.UP)) && isWire(world, upSide)) {
+                        visited.add(upSide);
+                        queue.add(upSide);
+                        if (visited.size() >= maxNodes) {
+                            return visited;
+                        }
+                    }
+
+                    BlockPos downSide = side.relative(Direction.DOWN);
+                    if (!visited.contains(downSide) && !world.isBlockOpaque(side) && isWire(world, downSide)) {
+                        visited.add(downSide);
+                        queue.add(downSide);
+                        if (visited.size() >= maxNodes) {
+                            return visited;
+                        }
+                    }
+                }
+            }
+        }
+
+        return visited;
+    }
+
+    /**
+     * Collects a live telemetry snapshot of the energy system containing {@code origin}.
+     */
+    public static SystemSnapshot inspectSystem(WorldAccess world, BlockPos origin) {
+        Set<BlockPos> nodes = findSystemBlocks(world, origin, MAX_NODES);
+        if (nodes.isEmpty()) {
+            return SystemSnapshot.EMPTY;
+        }
+
+        long totalEnergy = 0L;
+        long totalCapacity = 0L;
+        long generationPerTick = 0L;
+        long usagePerTick = 0L;
+        int wireCount = 0;
+        int generatorCount = 0;
+        int consumerCount = 0;
+        int monitorCount = 0;
+
+        for (BlockPos pos : nodes) {
+            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
+            if (beOpt.isEmpty()) {
+                continue;
+            }
+            BlockEntityInstance be = beOpt.get();
+            if (be instanceof LapisWireBlockEntity wire) {
+                wireCount++;
+                totalEnergy += wire.getEnergy();
+                totalCapacity += wire.getCapacity();
+            } else if (be instanceof MonitorBlockEntity) {
+                monitorCount++;
+            } else if (be instanceof EnergyStorage storage) {
+                totalEnergy += storage.getEnergy();
+                totalCapacity += storage.getCapacity();
+                long gen = storage.getGenerationPerTick(world, pos);
+                long use = storage.getUsagePerTick(world, pos);
+                generationPerTick += gen;
+                usagePerTick += use;
+                if (storage.canExtract() && !storage.canInsert()) {
+                    generatorCount++;
+                } else if (storage.canInsert() && !storage.canExtract()) {
+                    consumerCount++;
+                } else {
+                    if (gen > 0L) generatorCount++;
+                    if (use > 0L) consumerCount++;
+                }
+            }
+        }
+
+        int visualLevel = computeVisualLevel(totalEnergy, totalCapacity);
+        return new SystemSnapshot(
+                totalEnergy,
+                totalCapacity,
+                generationPerTick,
+                usagePerTick,
+                nodes.size(),
+                wireCount,
+                generatorCount,
+                consumerCount,
+                monitorCount,
+                visualLevel
+        );
+    }
+
+    public static boolean isSystemNode(WorldAccess world, BlockPos pos) {
+        ResourceId id = world.getBlockId(pos);
+        if (ModBlocks.LAPIS_WIRE.equals(id) || ModBlocks.MONITOR.equals(id)) {
+            return true;
+        }
+        Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
+        return beOpt.isPresent() && beOpt.get() instanceof EnergyStorage;
+    }
+
+    public record SystemSnapshot(
+            long totalEnergy,
+            long totalCapacity,
+            long generationPerTick,
+            long usagePerTick,
+            int totalNodes,
+            int wireCount,
+            int generatorCount,
+            int consumerCount,
+            int monitorCount,
+            int visualLevel
+    ) {
+        public static final SystemSnapshot EMPTY = new SystemSnapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+        public long netPerTick() {
+            return generationPerTick - usagePerTick;
+        }
+
+        public float fillRatio() {
+            if (totalCapacity <= 0L) {
+                return 0.0f;
+            }
+            return Math.min(1.0f, Math.max(0.0f, (float) totalEnergy / (float) totalCapacity));
+        }
+
+        public int fillPercent() {
+            return Math.round(fillRatio() * 100.0f);
+        }
     }
 
     private static boolean isWire(WorldAccess world, BlockPos pos) {

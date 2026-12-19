@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0.2] - 2026-12-19
+
+### Added
+- **System Monitor** (`technify:monitor`): System telemetry block (`MonitorBlock`, `MonitorBlockEntity`, `MonitorScreen`) using the `monitor.json` model and `monitor.png` texture; connects to Technify energy systems (or forms its own standalone 1-node system when placed individually) and opens a live UI showing energy, capacity, fill percentage, generation, usage, net flow, and node counts.
+- **Technify Creative Tab** (`technify:main`): Custom creative mode tab (`ModCreativeTabs`) using the System Monitor as its icon and containing all Technify blocks and items (`monitor`, `solar_panel`, `wrench`).
+- **System Telemetry** (`EnergyNetwork.inspectSystem`, `EnergyStorage.getGenerationPerTick`/`getUsagePerTick`): Unified graph traversal across wires, generators, consumers, and monitors.
+- **Maven Publishing**: Configured `maven-publish` and `withSourcesJar()` in `build.gradle` (`com.reveltechnologies:technify`) for GitHub Packages.
+- **Manual Release & Package Workflows**: Added `build-and-release.yml` (manual JAR build and release asset upload/replace) and `publish-package.yml` (manual GitHub Packages publish).
+
+### Changed
+- Updated GitHub Actions in `build.yml` and `codeql.yml` (`actions/checkout@v7`, `actions/setup-java@v6`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`).
+
+### Fixed
+- Updated `release-from-changelog.yml` version regex to support 4-part version numbers (e.g. `1.0.0.1`, `1.0.0.2`).
+
 ## [1.0.0.1] - 2026-12-19
 
 ### Added
