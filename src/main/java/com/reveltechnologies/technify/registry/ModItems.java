@@ -11,11 +11,15 @@ import com.reveltechnologies.revel_lib.api.item.WearableSettings;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
+import com.reveltechnologies.technify.item.LaserPointerItem;
 
 public final class ModItems {
     public static final ResourceId DIAGNOSTIC_SCANNER = ResourceId.of(TechnifyMod.MOD_ID, "diagnostic_scanner");
     public static final ResourceId VISOR = ResourceId.of(TechnifyMod.MOD_ID, "visor");
     public static final ResourceId TECH_PAD = ResourceId.of(TechnifyMod.MOD_ID, "tech_pad");
+    public static final ResourceId LASER_POINTER = LaserPointerItem.Variant.CYAN.itemId();
+    public static final ResourceId HOLOGRAPHIC_LASER_POINTER = LaserPointerItem.Variant.HOLOGRAPHIC.itemId();
+    public static final ResourceId LASER_POINTERS_TAG = ResourceId.of(TechnifyMod.MOD_ID, "laser_pointers");
     public static final long DIAGNOSTIC_SCANNER_CAPACITY = 10_000L;
     public static final long DIAGNOSTIC_SCANNER_CHARGE_RATE = 100L;
     public static final long VISOR_CAPACITY = 20_000L;
@@ -78,5 +82,11 @@ public final class ModItems {
                         .build()
         );
         ItemBattery.register(TECH_PAD, TECH_PAD_CAPACITY, TECH_PAD_CHARGE_RATE);
+
+        for (LaserPointerItem.Variant variant : LaserPointerItem.Variant.values()) {
+            ResourceId id = variant.itemId();
+            RegistryService.INSTANCE.registerItem(id, LaserPointerItem.createSettings(variant));
+            ItemBattery.register(id, LaserPointerItem.CAPACITY, LaserPointerItem.CHARGE_RATE);
+        }
     }
 }

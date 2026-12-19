@@ -6,6 +6,7 @@ import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModItems;
+import com.reveltechnologies.technify.registry.ModRecipes;
 import com.reveltechnologies.technify.registry.ModScreens;
 import com.reveltechnologies.technify.registry.ModSounds;
 
@@ -17,6 +18,7 @@ public class TechnifyMod implements RevelLibMod {
         ModSounds.register();
         ModItems.register();
         ModBlocks.register();
+        ModRecipes.register();
         ModBlockEntities.register();
         ModScreens.register();
         ModCreativeTabs.register();
