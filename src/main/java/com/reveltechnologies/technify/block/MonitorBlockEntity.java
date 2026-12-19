@@ -10,10 +10,32 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 /**
  * Block entity for the System Monitor. Participates passively in connected Technify energy systems
- * (exposing {@link EnergyStorage} with 0 capacity so wires and machines seamlessly link to it)
+ * (exposing {@link EnergyStorage} with 0 capacity so wires and machines seamlessly link to it),
+ * tracks whether the system has energy to toggle {@link MonitorBlock#POWERED},
  * and provides live {@link EnergyNetwork.SystemSnapshot} telemetry.
  */
 public final class MonitorBlockEntity implements BlockEntityInstance, EnergyStorage {
+    private int tickCounter;
+    private boolean powered;
+
+    @Override
+    public void tickServer(WorldAccess world, BlockPos pos) {
+        tickCounter++;
+        if (tickCounter != 1 && tickCounter % 5 != 0) {
+            return;
+        }
+        EnergyNetwork.SystemSnapshot snap = EnergyNetwork.inspectSystem(world, pos);
+        boolean hasEnergy = snap.totalEnergy() > 0L || snap.generationPerTick() > 0L;
+        if (world.getBlockState(pos).get(MonitorBlock.POWERED) != hasEnergy) {
+            world.setBlockStateProperty(pos, MonitorBlock.POWERED, hasEnergy);
+        }
+        this.powered = hasEnergy;
+    }
+
+    public boolean isPowered() {
+        return powered;
+    }
+
     public EnergyNetwork.SystemSnapshot inspect(WorldAccess world, BlockPos pos) {
         return EnergyNetwork.inspectSystem(world, pos);
     }

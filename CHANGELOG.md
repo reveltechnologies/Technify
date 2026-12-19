@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0.4] - 2026-12-19
+
+### Added
+- **Energy Switch** (`technify:energy_switch`): Blackish repeater-style directional energy switch and redstone circuit toggle (`EnergySwitchBlock`, `EnergySwitchBlockEntity`) with unified `assets/technify/revel/energy_switch.json` and 32×32 `energy_switch.png` texture.
+  - Connects Lapis Wire exclusively on its Back (input) and Front (output) sides (South/North when facing North) and Redstone on its Left/Right sides (West/East when facing North).
+  - Transmits energy from Back to Front by default with dynamic dark-blue to glowing light-blue energy channel/torches and dynamic light emission (`0..15`).
+  - Side indicator triangles stay dark red when unpowered and turn bright glowing red when powered by redstone on that side; powering either side locks transfer, engages the lock bar, and isolates the front and back Lapis networks into two separate energy systems.
+- **Electric Furnace** (`technify:electric_furnace`): Modern technological furnace (`ElectricFurnaceBlock`, `ElectricFurnaceBlockEntity`, `ElectricFurnaceScreen`) consuming `20 E/t` from the connected energy system to smelt standard recipes ~1.43× faster than a vanilla furnace (140 ticks vs 200 ticks), with only Input and Output slots (no fuel slot).
+  - Dynamically changes texture and emitted light level across 4 states: `offline` (light `0`), `low_power` (warning amber-red LED & dim coils, light `3`), `standby` (powered & ready cyan LED, light `4`), and `working` (glowing plasma-cyan/orange induction core, light `13`).
+- Added Energy Switch and Electric Furnace to the Technify creative tab (`ModCreativeTabs`) and `en_us.json`.
+
+### Changed
+- **System Monitor**: Upgraded the entire monitor casing texture from pure black to brushed dark gunmetal steel with beveled edges, cooling vents, and a rear power port, with an animated idle screen and pulsing side LEDs (`monitor_on.png` / `.mcmeta`, light `7`) when powered and a dark standby screen with a gently blinking red LED (`monitor_off.png` / `.mcmeta`, light `0`) when unpowered; removed the old unused `monitor.png` and added an `ONLINE` / `OFFLINE - NO ENERGY` status label to `MonitorScreen`.
+- **Solar Panel**: Upgraded `solar_panel.png` with deep-blue monocrystalline photovoltaic cells, silver busbars, glass reflection highlights, dark titanium frame, brushed gunmetal underside/base with corner bolts, and glowing lapis energy output ports; added `solar_panel_closed.png` and an `active` state so when not generating energy (night, rain, or blocked sky) the cells close under dark protective shutters, energy accents turn dark, and tilt smoothly resets to `0°`.
+- Updated `EnergyNetwork` and `LapisWireBlock` for directional Back/Front switch bridging and redstone-locked system isolation.
+- Updated `revel_lib_version` to `1.0.0.6` in `gradle.properties`.
+
 ## [1.0.0.3] - 2026-12-19
 
 ### Changed

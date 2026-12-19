@@ -4,6 +4,8 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityTypeSettings;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
+import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.block.SolarPanelBlockEntity;
@@ -12,6 +14,8 @@ public final class ModBlockEntities {
     public static final ResourceId LAPIS_WIRE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_wire");
     public static final ResourceId SOLAR_PANEL = ResourceId.of(TechnifyMod.MOD_ID, "solar_panel");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
+    public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
+    public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
 
     private ModBlockEntities() {
     }
@@ -40,7 +44,26 @@ public final class ModBlockEntities {
                 MONITOR,
                 BlockEntityTypeSettings.builder(MonitorBlockEntity::new)
                         .addBlock(ModBlocks.MONITOR)
-                        .tickServer(false)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ENERGY_SWITCH,
+                BlockEntityTypeSettings.builder(EnergySwitchBlockEntity::new)
+                        .addBlock(ModBlocks.ENERGY_SWITCH)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .renderer(EnergySwitchBlockEntity::renderOverlay)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ELECTRIC_FURNACE,
+                BlockEntityTypeSettings.builder(ElectricFurnaceBlockEntity::new)
+                        .addBlock(ModBlocks.ELECTRIC_FURNACE)
+                        .tickServer(true)
                         .tickClient(false)
                         .build()
         );

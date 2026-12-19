@@ -4,5 +4,8 @@
   "block.technify.lapis_wire": "Lapis Wire",
   "block.technify.solar_panel": "Solar Panel",
   "block.technify.monitor": "System Monitor",
-  "screen.technify.monitor": "System Monitor"
+  "block.technify.energy_switch": "Energy Switch",
+  "block.technify.electric_furnace": "Electric Furnace",
+  "screen.technify.monitor": "System Monitor",
+  "screen.technify.electric_furnace": "Electric Furnace"
 }

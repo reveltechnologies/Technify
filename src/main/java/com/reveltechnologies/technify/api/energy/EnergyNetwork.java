@@ -5,6 +5,8 @@ import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.block.EnergySwitchBlock;
+import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
@@ -223,7 +225,7 @@ public final class EnergyNetwork {
 
             for (Direction dir : Direction.values()) {
                 BlockPos next = current.relative(dir);
-                if (!visited.contains(next) && isSystemNode(world, next)) {
+                if (!visited.contains(next) && canTraverseSystemEdge(world, current, next, dir)) {
                     visited.add(next);
                     queue.add(next);
                     if (visited.size() >= maxNodes) {
@@ -289,6 +291,11 @@ public final class EnergyNetwork {
                 wireCount++;
                 totalEnergy += wire.getEnergy();
                 totalCapacity += wire.getCapacity();
+            } else if (be instanceof EnergySwitchBlockEntity repeater) {
+                if (!repeater.isLocked()) {
+                    totalEnergy += repeater.getStoredEnergy();
+                    totalCapacity += EnergySwitchBlockEntity.CAPACITY;
+                }
             } else if (be instanceof MonitorBlockEntity) {
                 monitorCount++;
             } else if (be instanceof EnergyStorage storage) {
@@ -326,11 +333,52 @@ public final class EnergyNetwork {
 
     public static boolean isSystemNode(WorldAccess world, BlockPos pos) {
         ResourceId id = world.getBlockId(pos);
-        if (ModBlocks.LAPIS_WIRE.equals(id) || ModBlocks.MONITOR.equals(id)) {
+        if (ModBlocks.LAPIS_WIRE.equals(id)
+                || ModBlocks.MONITOR.equals(id)
+                || ModBlocks.ENERGY_SWITCH.equals(id)) {
             return true;
         }
         Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
         return beOpt.isPresent() && beOpt.get() instanceof EnergyStorage;
+    }
+
+    /**
+     * Determines whether system traversal can step from {@code from} to {@code to} along {@code dir}.
+     * Unlocked {@link EnergySwitchBlock}s only bridge along their Front/Back axis; when locked by
+     * side redstone, traversal stops so both sides remain completely independent systems.
+     */
+    private static boolean canTraverseSystemEdge(WorldAccess world, BlockPos from, BlockPos to, Direction dir) {
+        if (!isSystemNode(world, to)) {
+            return false;
+        }
+
+        if (ModBlocks.ENERGY_SWITCH.equals(world.getBlockId(from))) {
+            if (!isSwitchOpenOnSide(world, from, dir)) {
+                return false;
+            }
+        }
+
+        if (ModBlocks.ENERGY_SWITCH.equals(world.getBlockId(to))) {
+            if (!isSwitchOpenOnSide(world, to, dir.opposite())) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean isSwitchOpenOnSide(WorldAccess world, BlockPos repeaterPos, Direction side) {
+        Optional<BlockEntityInstance> beOpt = world.getBlockEntity(repeaterPos);
+        if (beOpt.isPresent() && beOpt.get() instanceof EnergySwitchBlockEntity repeater) {
+            if (repeater.isLocked()) {
+                return false;
+            }
+            Direction facing = repeater.getFacing();
+            return side == facing || side == facing.opposite();
+        }
+        Direction facing = world.getBlockState(repeaterPos).get(EnergySwitchBlock.FACING);
+        boolean locked = world.getBlockState(repeaterPos).get(EnergySwitchBlock.LOCKED);
+        return !locked && (side == facing || side == facing.opposite());
     }
 
     public record SystemSnapshot(

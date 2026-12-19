@@ -1,5 +1,6 @@
 package com.reveltechnologies.technify.block;
 
+import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.block.BlockConnectionSpec;
 import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
@@ -8,6 +9,7 @@ import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockShape;
 import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
+import com.reveltechnologies.revel_lib.api.block.BlockStateSnapshot;
 import com.reveltechnologies.revel_lib.api.block.PushReaction;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
@@ -49,7 +51,7 @@ public final class LapisWireBlock {
                 .connection(BlockConnectionSpec.builder(BlockConnectionSpec.Form.SURFACE_WIRE)
                         .thicknessPixels(4.0)
                         .climbBlocks(true)
-                        .connectsTo(LapisWireBlock::canConnectTo)
+                        .connectsTo(LapisWireBlock::canConnectToSide)
                         .build())
                 .blockEntity(ModBlockEntities.LAPIS_WIRE)
                 .build();
@@ -58,6 +60,18 @@ public final class LapisWireBlock {
     public static boolean canConnectTo(ResourceId neighborBlockId) {
         return ModBlocks.LAPIS_WIRE.equals(neighborBlockId)
                 || TechnifyMod.MOD_ID.equals(neighborBlockId.namespace());
+    }
+
+    public static boolean canConnectToSide(
+            ResourceId neighborBlockId,
+            BlockStateSnapshot neighborState,
+            Direction sideOnNeighbor
+    ) {
+        if (ModBlocks.ENERGY_SWITCH.equals(neighborBlockId)) {
+            Direction facing = neighborState.get(EnergySwitchBlock.FACING);
+            return sideOnNeighbor == facing || sideOnNeighbor == facing.opposite();
+        }
+        return canConnectTo(neighborBlockId);
     }
 
     /**

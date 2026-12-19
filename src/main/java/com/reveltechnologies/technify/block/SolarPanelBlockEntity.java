@@ -37,12 +37,18 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
     private float prevTiltDegrees;
     private float tiltDegrees;
     private boolean tiltInitialized;
+    private boolean clientActive;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
         boolean dirty = false;
+        boolean sunny = isSunny(world, pos);
 
-        if (isSunny(world, pos) && energy < CAPACITY) {
+        if (world.getBlockState(pos).get(SolarPanelBlock.ACTIVE) != sunny) {
+            world.setBlockStateProperty(pos, SolarPanelBlock.ACTIVE, sunny);
+        }
+
+        if (sunny && energy < CAPACITY) {
             long generated = computeGenerationPerTick(world.getDayTime());
             if (generated > 0L) {
                 long before = energy;
@@ -82,14 +88,19 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void tickClient(WorldAccess world, BlockPos pos) {
-        float target = computeTiltDegrees(world.getDayTime());
+        boolean sunny = isSunny(world, pos);
+        float target = sunny ? computeTiltDegrees(world.getDayTime()) : 0.0f;
+        this.clientActive = sunny;
         if (!tiltInitialized) {
             prevTiltDegrees = target;
             tiltDegrees = target;
             tiltInitialized = true;
         } else {
             prevTiltDegrees = tiltDegrees;
-            tiltDegrees = target;
+            tiltDegrees += (target - tiltDegrees) * 0.2f;
+            if (Math.abs(target - tiltDegrees) < 0.05f) {
+                tiltDegrees = target;
+            }
         }
     }
 
@@ -100,18 +111,23 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
             float partialTick,
             List<RenderCommand> out
     ) {
+        boolean active = (entity instanceof SolarPanelBlockEntity panel && panel.tiltInitialized)
+                ? panel.clientActive
+                : isSunny(world, pos);
+
         float angle;
         if (entity instanceof SolarPanelBlockEntity panel && panel.tiltInitialized) {
             angle = panel.prevTiltDegrees + (panel.tiltDegrees - panel.prevTiltDegrees) * partialTick;
         } else {
-            angle = computeTiltDegrees(world.getDayTime());
+            angle = active ? computeTiltDegrees(world.getDayTime()) : 0.0f;
         }
 
+        ResourceId topModel = active ? SolarPanelBlock.TOP_ACTIVE_MODEL : SolarPanelBlock.TOP_CLOSED_MODEL;
         PartTransform transform = PartTransform.builder()
                 .pivot(0.5, PIVOT_Y, 0.5)
                 .rotate(angle, 0.0f, 0.0f)
                 .build();
-        out.add(RenderCommand.model(SolarPanelBlock.TOP_MODEL, transform));
+        out.add(RenderCommand.model(topModel, transform));
     }
 
     public static boolean isSunny(WorldAccess world, BlockPos pos) {
@@ -139,7 +155,7 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
     /**
      * Maps time of day to the panel's tilt angle in [-12.5, +12.5] degrees:
      * -12.5° at sunrise (0), 0° at noon (6000), +12.5° at sunset (12000),
-     * then smoothly returns to -12.5° overnight.
+     * and resets to 0° at night.
      */
     public static float computeTiltDegrees(long dayTime) {
         long timeOfDay = Math.floorMod(dayTime, DAY_LENGTH_TICKS);
@@ -147,8 +163,7 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
             float progress = (float) timeOfDay / (float) DAYTIME_END_TICKS;
             return -MAX_TILT_DEGREES + (2.0f * MAX_TILT_DEGREES * progress);
         }
-        float nightProgress = (float) (timeOfDay - DAYTIME_END_TICKS) / (float) (DAY_LENGTH_TICKS - DAYTIME_END_TICKS);
-        return MAX_TILT_DEGREES - (2.0f * MAX_TILT_DEGREES * nightProgress);
+        return 0.0f;
     }
 
     @Override

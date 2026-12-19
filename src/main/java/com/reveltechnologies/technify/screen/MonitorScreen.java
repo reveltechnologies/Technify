@@ -57,6 +57,10 @@ public final class MonitorScreen implements ScreenHandler {
         int netColor = net > 0L ? 0x55FF88 : (net < 0L ? 0xFF5555 : 0x66E0FF);
         String netPrefix = net > 0L ? "+" : "";
 
+        boolean online = energy > 0L || generation > 0L;
+        String powerStatus = online ? "ONLINE" : "OFFLINE - NO ENERGY";
+        int powerColor = online ? 0x55FF88 : 0xFF5555;
+
         String energyLine = "Energy: " + formatEnergy(energy) + " / " + formatEnergy(capacity) + " E (" + fillPercent + "%)";
         String genLine = "Generation: +" + formatEnergy(generation) + " E/t";
         String useLine = "Usage: -" + formatEnergy(usage) + " E/t";
@@ -81,6 +85,7 @@ public final class MonitorScreen implements ScreenHandler {
                 .addWidget(LabelWidget.colored("net_lbl", 40, 72, netLine, netColor))
                 .addWidget(LabelWidget.colored("nodes_lbl", 40, 90, nodesLine, 0xD8E6FF))
                 .addWidget(LabelWidget.colored("devices_lbl", 40, 104, devicesLine, 0xA8C0E0))
+                .addWidget(LabelWidget.colored("power_lbl", 40, 122, powerStatus, powerColor))
                 .addWidget(ButtonWidget.of("refresh_btn", 148, 118, 64, 18, "Refresh", ACTION_REFRESH))
                 .build();
     }

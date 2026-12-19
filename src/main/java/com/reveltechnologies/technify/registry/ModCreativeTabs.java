@@ -17,6 +17,8 @@ public final class ModCreativeTabs {
                 CreativeTabSettings.builder("itemGroup.technify.main", ModBlocks.MONITOR)
                         .addEntry(ModBlocks.MONITOR, 0)
                         .addEntry(ModBlocks.SOLAR_PANEL, 10)
+                        .addEntry(ModBlocks.ENERGY_SWITCH, 15)
+                        .addEntry(ModBlocks.ELECTRIC_FURNACE, 18)
                         .addEntry(ModItems.WRENCH, 20)
                         .build()
         );
