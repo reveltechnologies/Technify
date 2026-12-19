@@ -7,10 +7,13 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.hud.HudOverlayProvider;
 import com.reveltechnologies.revel_lib.api.hud.HudOverlaySpec;
+import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
+import com.reveltechnologies.technify.api.energy.ItemBattery;
+import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
@@ -36,6 +39,65 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
 
     public static void register() {
         RegistryService.INSTANCE.registerHudOverlay(ID, new DiagnosticScannerHud());
+    }
+
+    @Override
+    public Optional<HudOverlaySpec> evaluate(
+            WorldAccess world,
+            BlockPos lookedPos,
+            Direction lookedFace,
+            ItemStackData mainHand,
+            ItemStackData offHand
+    ) {
+        ItemStackData scannerStack = null;
+        if (mainHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(mainHand.itemId())) {
+            scannerStack = mainHand;
+        } else if (offHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(offHand.itemId())) {
+            scannerStack = offHand;
+        }
+        if (scannerStack == null) {
+            return Optional.empty();
+        }
+
+        if (ItemBattery.getEnergy(scannerStack) <= 0L) {
+            return Optional.of(HudOverlaySpec.builder("Diagnostic Scanner")
+                    .accentColor(0xFF5555)
+                    .addBar("Battery", 0.0f, 0xFF4444)
+                    .addLine("Battery Empty - Place on Charger", 0xFF5555)
+                    .hasWarning(true)
+                    .lockAlertSound(ModSounds.SCANNER_ALERT, 0.35f, 1.85f)
+                    .build());
+        }
+
+        Optional<HudOverlaySpec> baseOpt = evaluate(
+                world,
+                lookedPos,
+                lookedFace,
+                mainHand != null ? mainHand.itemId() : ResourceId.minecraft("air"),
+                offHand != null ? offHand.itemId() : ResourceId.minecraft("air")
+        );
+        if (baseOpt.isEmpty()) {
+            return Optional.empty();
+        }
+
+        HudOverlaySpec base = baseOpt.get();
+        int scannerPct = ItemBattery.getFillPercent(scannerStack);
+        int pctColor = scannerPct < 20 ? 0xFF6B35 : 0xA8C0E0;
+
+        HudOverlaySpec.Builder withBattery = HudOverlaySpec.builder(base.title())
+                .accentColor(base.accentColorRgb())
+                .hasWarning(base.hasWarning());
+        base.bars().forEach(b -> withBattery.addBar(b.label(), b.ratio(), b.fillColorRgb()));
+        base.lines().forEach(l -> withBattery.addLine(l.text(), l.colorRgb()));
+        withBattery.addLine("Scanner Battery: " + scannerPct + "%", pctColor);
+        base.highlights().forEach(h -> withBattery.addHighlight(h.pos(), h.colorRgb(), h.alpha(), h.throughWalls()));
+        if (base.ambientSoundId() != null) {
+            withBattery.ambientSound(base.ambientSoundId(), base.ambientVolume(), base.ambientPitch());
+        }
+        if (base.lockAlertSoundId() != null) {
+            withBattery.lockAlertSound(base.lockAlertSoundId(), base.alertVolume(), base.alertPitch());
+        }
+        return Optional.of(withBattery.build());
     }
 
     @Override
@@ -116,6 +178,30 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", lamp.getFillRatio(), lit ? 0x66F0FF : 0x4A5A70)
                     .addLine("State: " + (lit ? "LIT (-" + EnergyLampBlockEntity.ENERGY_PER_TICK + " E/t)" : "OFF"), lit ? 0x66F0FF : 0xFF9955)
                     .addLine("Energy: " + formatEnergy(lamp.getEnergy()) + " / " + formatEnergy(lamp.getCapacity()) + " E", 0xD8E6FF);
+        } else if (be instanceof ChargerBlockEntity charger) {
+            complexMachine = true;
+            ItemStackData stored = charger.getStoredItem();
+            boolean hasItem = !stored.isEmpty();
+            boolean hasPower = charger.getEnergy() > 0L;
+            boolean needsCharge = hasItem && ItemBattery.isRechargeable(stored) && ItemBattery.getFillRatio(stored) < 1.0f;
+            warning = (!hasPower && needsCharge);
+
+            builder = HudOverlaySpec.builder("Energy Charger")
+                    .accentColor(warning ? 0xFF6B35 : (charger.isActivelyCharging() ? 0x44FF88 : 0x66E0FF))
+                    .addBar("Buffer", charger.getFillRatio(), hasPower ? 0x38C6FF : 0x4A5A70)
+                    .addLine("Buffer: " + formatEnergy(charger.getEnergy()) + " / " + formatEnergy(charger.getCapacity()) + " E", 0xD8E6FF);
+            if (hasItem) {
+                int itemPct = ItemBattery.getFillPercent(stored);
+                int itemColor = itemPct < 30 ? 0xFF4444 : (itemPct <= 80 ? 0x38C6FF : 0x44FF88);
+                builder.addBar("Item", ItemBattery.getFillRatio(stored), itemColor)
+                        .addLine("Docked: " + stored.itemId().path() + " (" + itemPct + "%)", itemColor)
+                        .addLine(charger.isActivelyCharging()
+                                ? "Charging: -" + charger.getLastChargeRate() + " E/t"
+                                : (warning ? "No Energy!" : "Charged / Idle"),
+                                charger.isActivelyCharging() ? 0x44FF88 : (warning ? 0xFF6B35 : 0xA8C0E0));
+            } else {
+                builder.addLine("Docked: Empty", 0x8A93A3);
+            }
         } else if (be instanceof MonitorBlockEntity) {
             complexMachine = true;
             EnergyNetwork.SystemSnapshot snap = EnergyNetwork.inspectSystem(world, lookedPos);
@@ -182,6 +268,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof EnergySwitchBlockEntity energySwitch) {
             return energySwitch.isLocked() ? 0xFF3B3B : 0x66E0FF;
+        }
+        if (be instanceof ChargerBlockEntity charger) {
+            return charger.isActivelyCharging() ? 0x44FF88 : (charger.getEnergy() > 0L ? 0x38C6FF : 0x64748B);
         }
         if (be instanceof MonitorBlockEntity) {
             return 0x66C8FF;

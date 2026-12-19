@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                         .addEntry(ModItems.DIAGNOSTIC_SCANNER, 5)
                         .addEntry(ModBlocks.SOLAR_PANEL, 10)
                         .addEntry(ModBlocks.ENERGY_SWITCH, 15)
+                        .addEntry(ModBlocks.CHARGER, 17)
                         .addEntry(ModBlocks.ELECTRIC_FURNACE, 18)
                         .addEntry(ModBlocks.ENERGY_LAMP, 19)
                         .addEntry(ModItems.WRENCH, 20)

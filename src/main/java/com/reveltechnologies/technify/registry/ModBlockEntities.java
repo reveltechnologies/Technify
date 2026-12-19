@@ -4,6 +4,7 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityTypeSettings;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
@@ -16,6 +17,7 @@ public final class ModBlockEntities {
     public static final ResourceId SOLAR_PANEL = ResourceId.of(TechnifyMod.MOD_ID, "solar_panel");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
+    public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
 
@@ -58,6 +60,16 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(false)
                         .renderer(EnergySwitchBlockEntity::renderOverlay)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                CHARGER,
+                BlockEntityTypeSettings.builder(ChargerBlockEntity::new)
+                        .addBlock(ModBlocks.CHARGER)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .renderer(ChargerBlockEntity::renderCharger)
                         .build()
         );
 
