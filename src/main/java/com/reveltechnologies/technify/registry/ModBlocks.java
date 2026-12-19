@@ -9,6 +9,7 @@ import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.EnergyCogBlock;
 import com.reveltechnologies.technify.block.EnergyLampBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
+import com.reveltechnologies.technify.block.FuelGeneratorBlock;
 import com.reveltechnologies.technify.block.HologramArmorStandBlock;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LightningCollectorBlock;
@@ -26,6 +27,7 @@ public final class ModBlocks {
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
+    public static final ResourceId FUEL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "fuel_generator");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
 
     private ModBlocks() {
@@ -42,6 +44,7 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(HOLOGRAM_ARMOR_STAND, HologramArmorStandBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(CHARGER, ChargerBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(FUEL_GENERATOR, FuelGeneratorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
     }
 }

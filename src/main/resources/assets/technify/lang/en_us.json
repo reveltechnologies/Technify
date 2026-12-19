@@ -6,7 +6,7 @@
   "item.technify.tech_pad": "Tech Pad",
   "tooltip.technify.diagnostic_scanner": "Hold in either hand to inspect machines and trace cables through walls.",
   "tooltip.technify.visor": "Wear on head for hands-free machine diagnostics and cable tracing.",
-  "tooltip.technify.tech_pad": "A rechargeable handheld tablet. Charge on an Energy Charger.",
+  "tooltip.technify.tech_pad": "Right-click supported machines to switch between their variants.",
   "subtitles.technify.scanner_hum": "Diagnostic scanner hums",
   "subtitles.technify.scanner_alert": "Diagnostic scanner warning ping",
   "block.technify.lapis_wire": "Lapis Wire",
@@ -19,7 +19,10 @@
   "block.technify.hologram_armor_stand": "Hologram Armor Stand",
   "block.technify.charger": "Energy Charger",
   "block.technify.electric_furnace": "Electric Furnace",
+  "block.technify.fuel_generator": "Fuel Generator",
   "block.technify.energy_lamp": "Energy Lamp",
   "screen.technify.monitor": "System Monitor",
-  "screen.technify.electric_furnace": "Electric Furnace"
+  "screen.technify.electric_furnace": "Electric Furnace",
+  "screen.technify.fuel_generator": "Fuel Generator",
+  "screen.technify.tech_pad": "Tech Pad"
 }

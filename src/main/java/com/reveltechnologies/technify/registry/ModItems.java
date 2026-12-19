@@ -1,11 +1,15 @@
 package com.reveltechnologies.technify.registry;
 
+import com.reveltechnologies.revel_lib.api.InteractionResult;
 import com.reveltechnologies.revel_lib.api.ItemSettings;
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.item.ItemBehavior;
 import com.reveltechnologies.revel_lib.api.item.ItemModelSpec;
+import com.reveltechnologies.revel_lib.api.item.ItemUseContext;
 import com.reveltechnologies.revel_lib.api.item.WearableSettings;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 
 public final class ModItems {
@@ -74,6 +78,12 @@ public final class ModItems {
                         .model(ItemModelSpec.unifiedGenerated(TECH_PAD)
                                 .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/tech_pad_off")))
                         .addTooltipKey("tooltip.technify.tech_pad")
+                        .behavior(new ItemBehavior() {
+                            @Override
+                            public InteractionResult onUseOnBlock(ItemUseContext context) {
+                                return BlockVariants.tryOpenTechPad(context);
+                            }
+                        })
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );

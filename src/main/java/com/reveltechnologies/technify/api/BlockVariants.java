@@ -1,0 +1,125 @@
+package com.reveltechnologies.technify.api;
+
+import com.reveltechnologies.revel_lib.api.InteractionResult;
+import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockUseContext;
+import com.reveltechnologies.revel_lib.api.item.ItemStackData;
+import com.reveltechnologies.revel_lib.api.item.ItemUseContext;
+import com.reveltechnologies.technify.api.energy.ItemBattery;
+import com.reveltechnologies.technify.registry.ModBlocks;
+import com.reveltechnologies.technify.registry.ModItems;
+import com.reveltechnologies.technify.registry.ModScreens;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Registry of interchangeable Technify block variants selectable through the Tech Pad UI.
+ */
+public final class BlockVariants {
+    private static final ResourceId ERROR_SOUND = ResourceId.minecraft("block.note_block.bass");
+    private static final ResourceId OPEN_SOUND = ResourceId.minecraft("ui.button.click");
+
+    private static final Map<ResourceId, List<ResourceId>> GROUPS = new ConcurrentHashMap<>();
+    private static final Map<ResourceId, String> NAMES = new ConcurrentHashMap<>();
+    private static final Map<ResourceId, String> DESCRIPTIONS = new ConcurrentHashMap<>();
+
+    static {
+        registerGroup(ModBlocks.ELECTRIC_FURNACE, ModBlocks.FUEL_GENERATOR);
+        describe(ModBlocks.ELECTRIC_FURNACE, "Electric Furnace", "Consumes 20 E/t to smelt items");
+        describe(ModBlocks.FUEL_GENERATOR, "Fuel Generator", "Burns fuel to generate +35 E/t");
+    }
+
+    private BlockVariants() {
+    }
+
+    public static void registerGroup(ResourceId... variants) {
+        if (variants == null || variants.length < 2) {
+            return;
+        }
+        List<ResourceId> group = List.copyOf(List.of(variants));
+        for (ResourceId id : group) {
+            GROUPS.put(id, group);
+        }
+    }
+
+    public static void describe(ResourceId blockId, String displayName, String shortDescription) {
+        NAMES.put(blockId, displayName);
+        DESCRIPTIONS.put(blockId, shortDescription);
+    }
+
+    public static List<ResourceId> getVariantsFor(ResourceId blockId) {
+        return blockId != null ? GROUPS.getOrDefault(blockId, List.of()) : List.of();
+    }
+
+    public static boolean hasVariants(ResourceId blockId) {
+        return getVariantsFor(blockId).size() > 1;
+    }
+
+    public static String displayNameFor(ResourceId blockId) {
+        if (blockId == null) {
+            return "Unknown";
+        }
+        return NAMES.getOrDefault(blockId, blockId.path());
+    }
+
+    public static String descriptionFor(ResourceId blockId) {
+        if (blockId == null) {
+            return "";
+        }
+        return DESCRIPTIONS.getOrDefault(blockId, "");
+    }
+
+    /**
+     * Checks if the player right-clicked a variant-capable block while holding the Tech Pad,
+     * and opens the Tech Pad variant switcher UI when charged. Returns {@link InteractionResult#CONSUME}
+     * so the target block's default screen or right-click action does not execute.
+     */
+    public static InteractionResult tryOpenTechPad(BlockUseContext context) {
+        if (context.heldItem().isEmpty() || !ModItems.TECH_PAD.equals(context.heldItem().itemId())) {
+            return InteractionResult.PASS;
+        }
+        if (!hasVariants(context.blockId())) {
+            return InteractionResult.PASS;
+        }
+        if (ItemBattery.getEnergy(context.heldItem()) <= 0L) {
+            if (!context.isClientSide()) {
+                context.world().playSound(context.pos(), ERROR_SOUND, 0.5f, 0.6f);
+            }
+            return InteractionResult.CONSUME;
+        }
+        if (!context.isClientSide()) {
+            context.world().playSound(context.pos(), OPEN_SOUND, 0.5f, 1.4f);
+            context.world().openScreen(ModScreens.TECH_PAD, context.pos());
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    /**
+     * Item-side right-click interceptor for {@code ModItems.TECH_PAD}. When targeting a block with
+     * variants, opens the Tech Pad UI (or plays the depleted error tone) and returns
+     * {@link InteractionResult#CONSUME} so the target block's own UI/right-click action never runs.
+     */
+    public static InteractionResult tryOpenTechPad(ItemUseContext context) {
+        if (context.world() == null || context.clickedPos() == null) {
+            return InteractionResult.PASS;
+        }
+        ResourceId targetBlockId = context.world().getBlockId(context.clickedPos());
+        if (!hasVariants(targetBlockId)) {
+            return InteractionResult.PASS;
+        }
+        ItemStackData held = context.heldItem();
+        if (!held.isEmpty() && ItemBattery.getEnergy(held) <= 0L) {
+            if (!context.isClientSide()) {
+                context.world().playSound(context.clickedPos(), ERROR_SOUND, 0.5f, 0.6f);
+            }
+            return InteractionResult.CONSUME;
+        }
+        if (!context.isClientSide()) {
+            context.world().playSound(context.clickedPos(), OPEN_SOUND, 0.5f, 1.4f);
+            context.world().openScreen(ModScreens.TECH_PAD, context.clickedPos());
+        }
+        return InteractionResult.CONSUME;
+    }
+}

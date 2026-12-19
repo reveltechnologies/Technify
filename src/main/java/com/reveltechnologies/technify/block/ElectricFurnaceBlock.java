@@ -1,16 +1,20 @@
 package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
+import com.reveltechnologies.revel_lib.api.InteractionResult;
 import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockBehavior;
 import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
 import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
 import com.reveltechnologies.revel_lib.api.block.BlockStateSnapshot;
+import com.reveltechnologies.revel_lib.api.block.BlockUseContext;
 import com.reveltechnologies.revel_lib.api.block.MiningTier;
 import com.reveltechnologies.revel_lib.api.block.MiningTool;
 import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
@@ -58,6 +62,12 @@ public final class ElectricFurnaceBlock {
                 .lightLevelProvider(ElectricFurnaceBlock::lightLevelForState)
                 .blockEntity(ModBlockEntities.ELECTRIC_FURNACE)
                 .screen(ModScreens.ELECTRIC_FURNACE)
+                .behavior(new BlockBehavior() {
+                    @Override
+                    public InteractionResult onUse(BlockUseContext context) {
+                        return BlockVariants.tryOpenTechPad(context);
+                    }
+                })
                 .creativeTab(ModCreativeTabs.TECHNIFY)
                 .build();
     }

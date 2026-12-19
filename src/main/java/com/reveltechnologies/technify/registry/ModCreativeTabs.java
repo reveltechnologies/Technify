@@ -26,8 +26,9 @@ public final class ModCreativeTabs {
                         .addEntry(ModBlocks.HOLOGRAM_ARMOR_STAND, 16)
                         .addEntry(ModBlocks.CHARGER, 17)
                         .addEntry(ModBlocks.ELECTRIC_FURNACE, 18)
-                        .addEntry(ModBlocks.ENERGY_LAMP, 19)
-                        .addEntry(ModItems.WRENCH, 20)
+                        .addEntry(ModBlocks.FUEL_GENERATOR, 19)
+                        .addEntry(ModBlocks.ENERGY_LAMP, 20)
+                        .addEntry(ModItems.WRENCH, 25)
                         .build()
         );
     }

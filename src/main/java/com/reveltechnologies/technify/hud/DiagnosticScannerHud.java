@@ -20,6 +20,7 @@ import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
+import com.reveltechnologies.technify.block.FuelGeneratorBlockEntity;
 import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
@@ -176,6 +177,20 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addLine("Buffer: " + formatEnergy(furnace.getEnergy()) + " / " + formatEnergy(furnace.getCapacity()) + " E", 0xD8E6FF)
                     .addLine("Status: " + status.name().replace('_', ' '), warning ? 0xFF6B35 : (status == ElectricFurnaceBlock.FurnaceStatus.WORKING ? 0x55FF88 : 0x66E0FF))
                     .addLine("Usage: -" + furnace.getUsagePerTick(world, lookedPos) + " E/t", 0xFF9955);
+        } else if (be instanceof FuelGeneratorBlockEntity gen) {
+            complexMachine = true;
+            boolean burning = gen.isBurning();
+            warning = (!burning && gen.getEnergy() < gen.getCapacity());
+            float burnRatio = gen.getBurnTotal() > 0 && burning
+                    ? Math.min(1.0f, (float) gen.getBurnRemaining() / (float) gen.getBurnTotal())
+                    : 0.0f;
+
+            builder = HudOverlaySpec.builder("Fuel Generator")
+                    .accentColor(burning ? 0xFFAA33 : 0x8A93A3)
+                    .addBar("Buffer", gen.getFillRatio(), burning ? 0x38C6FF : 0x4A5A70)
+                    .addBar("Fuel", burnRatio, 0xFFAA33)
+                    .addLine("Energy: " + formatEnergy(gen.getEnergy()) + " / " + formatEnergy(gen.getCapacity()) + " E", 0xD8E6FF)
+                    .addLine("Output: +" + gen.getGenerationPerTick(world, lookedPos) + " E/t  State: " + (burning ? "BURNING" : "IDLE"), burning ? 0xFFAA33 : 0x8A93A3);
         } else if (be instanceof SolarPanelBlockEntity panel) {
             complexMachine = true;
             boolean sunny = SolarPanelBlockEntity.isSunny(world, lookedPos);
@@ -378,6 +393,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof ElectricFurnaceBlockEntity furnace) {
             return furnace.getStatus() == ElectricFurnaceBlock.FurnaceStatus.LOW_POWER ? 0xFF6B35 : 0xFFAA44;
+        }
+        if (be instanceof FuelGeneratorBlockEntity gen) {
+            return gen.isBurning() ? 0xFF9933 : 0x64748B;
         }
         if (be instanceof EnergyLampBlockEntity lamp) {
             return lamp.isLit() ? 0x66F0FF : 0x64748B;

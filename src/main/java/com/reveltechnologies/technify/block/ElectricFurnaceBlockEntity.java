@@ -33,10 +33,14 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
     private static final String TAG_COOK_PROGRESS = "cookProgress";
     private static final String TAG_COOK_TOTAL = "cookTotal";
     private static final String TAG_STATUS = "status";
+    private static final ResourceId SPARK_PARTICLE = ResourceId.minecraft("electric_spark");
+    private static final ResourceId SMOKE_PARTICLE = ResourceId.minecraft("smoke");
+    private static final ResourceId CRACKLE_SOUND = ResourceId.minecraft("block.furnace.fire_crackle");
 
     private long energy;
     private int cookProgress;
     private int cookTimeTotal = DEFAULT_COOK_TIME;
+    private int effectTick;
     private ElectricFurnaceBlock.FurnaceStatus status = ElectricFurnaceBlock.FurnaceStatus.OFFLINE;
 
     private ItemStackData inputStack = ItemStackData.EMPTY;
@@ -63,6 +67,22 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
                 cookProgress++;
                 nextStatus = ElectricFurnaceBlock.FurnaceStatus.WORKING;
                 dirty = true;
+
+                effectTick++;
+                if (effectTick % 8 == 0) {
+                    Direction facing = world.getBlockState(pos).get(ElectricFurnaceBlock.FACING);
+                    if (facing == Direction.UP || facing == Direction.DOWN) {
+                        facing = Direction.NORTH;
+                    }
+                    double fx = pos.x() + 0.5 + facing.stepX() * 0.54;
+                    double fy = pos.y() + 0.45;
+                    double fz = pos.z() + 0.5 + facing.stepZ() * 0.54;
+                    world.spawnParticle(SPARK_PARTICLE, fx, fy, fz, 0.0, 0.02, 0.0);
+                    world.spawnParticle(SMOKE_PARTICLE, pos.x() + 0.5, pos.y() + 1.05, pos.z() + 0.5, 0.0, 0.03, 0.0);
+                }
+                if (effectTick % 32 == 0) {
+                    world.playSound(pos, CRACKLE_SOUND, 0.35f, 1.2f);
+                }
 
                 if (cookProgress >= cookTimeTotal) {
                     completeSmelt(recipe);
