@@ -1,0 +1,96 @@
+package com.reveltechnologies.technify.block;
+
+import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockConnectionSpec;
+import com.reveltechnologies.revel_lib.api.block.BlockModelSpec;
+import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
+import com.reveltechnologies.revel_lib.api.block.BlockSettings;
+import com.reveltechnologies.revel_lib.api.block.BlockShape;
+import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
+import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
+import com.reveltechnologies.revel_lib.api.block.PushReaction;
+import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.registry.ModBlockEntities;
+import com.reveltechnologies.technify.registry.ModBlocks;
+
+/**
+ * Redstone-style surface wire placed with vanilla Lapis Lazuli.
+ * Shifts from dark lapis blue (0) to glowing light blue (15) and emits light based on network energy.
+ */
+public final class LapisWireBlock {
+    public static final int MAX_VISUAL_LEVEL = 15;
+
+    public static final BlockStateProperty<Integer> ENERGY =
+            BlockStateProperty.integer("energy", 0, MAX_VISUAL_LEVEL, 0);
+
+    public static final ResourceId LAPIS_LAZULI_ITEM = ResourceId.of("minecraft", "lapis_lazuli");
+
+    private static final int[] ENERGY_COLORS = buildColorPalette();
+
+    private LapisWireBlock() {
+    }
+
+    public static BlockSettings createSettings() {
+        return BlockSettings.builder()
+                .instabreak()
+                .noCollision()
+                .noOcclusion()
+                .pushReaction(PushReaction.DESTROY)
+                .soundGroup(BlockSoundGroup.STONE)
+                .renderLayer(BlockRenderLayer.CUTOUT)
+                .shape(BlockShape.box(0, 0, 0, 16, 1, 16))
+                .mapColorRgb(0x2455C8)
+                .model(BlockModelSpec.custom(ResourceId.of(TechnifyMod.MOD_ID, "block/lapis_wire_dot")))
+                .placedByItem(LAPIS_LAZULI_ITEM)
+                .addStateProperty(ENERGY)
+                .lightLevelProvider(state -> lightLevelForEnergy(state.get(ENERGY)))
+                .tintProvider(state -> colorForEnergyLevel(state.get(ENERGY)))
+                .connection(BlockConnectionSpec.builder(BlockConnectionSpec.Form.SURFACE_WIRE)
+                        .thicknessPixels(4.0)
+                        .climbBlocks(true)
+                        .connectsTo(LapisWireBlock::canConnectTo)
+                        .build())
+                .blockEntity(ModBlockEntities.LAPIS_WIRE)
+                .build();
+    }
+
+    public static boolean canConnectTo(ResourceId neighborBlockId) {
+        return ModBlocks.LAPIS_WIRE.equals(neighborBlockId)
+                || TechnifyMod.MOD_ID.equals(neighborBlockId.namespace());
+    }
+
+    /**
+     * Returns the light level (0..15) emitted by the wire for the given energy level.
+     */
+    public static int lightLevelForEnergy(int energyLevel) {
+        return Math.max(0, Math.min(MAX_VISUAL_LEVEL, energyLevel));
+    }
+
+    /**
+     * Returns the RGB tint (0xRRGGBB) for the given energy level (0..15):
+     * dark lapis blue at 0, transitioning smoothly to bright glowing light blue at 15.
+     */
+    public static int colorForEnergyLevel(int energyLevel) {
+        int clamped = Math.max(0, Math.min(MAX_VISUAL_LEVEL, energyLevel));
+        return ENERGY_COLORS[clamped];
+    }
+
+    private static int[] buildColorPalette() {
+        int[] colors = new int[MAX_VISUAL_LEVEL + 1];
+        // Level 0: unpowered dark lapis blue (#10205C)
+        colors[0] = 0x10205C;
+
+        // Levels 1..15: interpolate from energized cobalt blue (#1C40AF) to bright light blue (#66E0FF)
+        int startR = 0x1C, startG = 0x40, startB = 0xAF;
+        int endR = 0x66, endG = 0xE0, endB = 0xFF;
+
+        for (int level = 1; level <= MAX_VISUAL_LEVEL; level++) {
+            float t = (float) (level - 1) / (float) (MAX_VISUAL_LEVEL - 1);
+            int r = Math.round(startR + (endR - startR) * t);
+            int g = Math.round(startG + (endG - startG) * t);
+            int b = Math.round(startB + (endB - startB) * t);
+            colors[level] = (r << 16) | (g << 8) | b;
+        }
+        return colors;
+    }
+}

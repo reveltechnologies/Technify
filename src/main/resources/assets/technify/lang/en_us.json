@@ -1,3 +1,5 @@
 {
-  "item.technify.wrench": "Wrench"
+  "item.technify.wrench": "Wrench",
+  "block.technify.lapis_wire": "Lapis Wire",
+  "block.technify.solar_panel": "Solar Panel"
 }

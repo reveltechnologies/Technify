@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "technify:block/solar_panel_base"
+    }
+  }
+}
