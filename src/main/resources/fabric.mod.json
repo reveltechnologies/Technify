@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/reveltechnologies/Technify",
+    "sources": "https://github.com/reveltechnologies/Technify",
+    "issues": "https://github.com/reveltechnologies/Technify/issues"
+  },
+  "license": "${mod_license}",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.20.1",
+    "java": ">=17",
+    "revel_lib": ">=${revel_lib_version}"
+  },
+  "suggests": {
+    "trinkets": "*",
+    "create": "*"
+  }
+}
