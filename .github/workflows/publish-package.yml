@@ -24,10 +24,43 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Extract version changelog for package description
+        id: changelog
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          version = ""
+          with open("gradle.properties", "r", encoding="utf-8") as f:
+              for line in f:
+                  if line.startswith("mod_version="):
+                      version = line.split("=", 1)[1].strip()
+                      break
+
+          desc = ""
+          if version and os.path.exists("CHANGELOG.md"):
+              with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+                  content = f.read()
+              pattern = r'^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.-]+)?)\]?(?:\s+-\s+[^\n]+)?'
+              matches = list(re.finditer(pattern, content, flags=re.MULTILINE))
+              for i, m in enumerate(matches):
+                  if m.group(1) == version:
+                      start = m.end()
+                      end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
+                      desc = content[start:end].strip()
+                      break
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("description<<EOF_DESC\n")
+              out.write(desc + "\n")
+              out.write("EOF_DESC\n")
+          EOF
+
       - name: Publish to GitHub Packages
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_DESCRIPTION: ${{ steps.changelog.outputs.description }}
         run: |
           chmod +x ./gradlew
           ./gradlew publish

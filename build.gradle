@@ -90,7 +90,7 @@ publishing {
             from components.java
             pom {
                 name = mod_name
-                description = mod_description
+                description = project.findProperty("packageDescription") ?: System.getenv("PACKAGE_DESCRIPTION") ?: mod_description
                 url = 'https://github.com/reveltechnologies/Technify'
                 licenses {
                     license {
