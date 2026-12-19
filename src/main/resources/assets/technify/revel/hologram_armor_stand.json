@@ -1,0 +1,190 @@
+{
+  "credit": "Technify",
+  "texture_size": [32, 32],
+  "textures": {
+    "0": "technify:revel/hologram_armor_stand_on",
+    "particle": "technify:revel/hologram_armor_stand_on"
+  },
+  "elements": [
+    {
+      "name": "base_plinth",
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": {"uv": [0, 12, 7, 14], "texture": "#0"},
+        "east": {"uv": [0, 12, 7, 14], "texture": "#0"},
+        "south": {"uv": [0, 12, 7, 14], "texture": "#0"},
+        "west": {"uv": [0, 12, 7, 14], "texture": "#0"},
+        "up": {"uv": [0, 0, 8, 8], "texture": "#0"},
+        "down": {"uv": [0, 8, 8, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "emitter_deck",
+      "from": [2, 2, 2],
+      "to": [14, 3.5, 14],
+      "faces": {
+        "north": {"uv": [0, 10, 7, 12], "texture": "#0"},
+        "east": {"uv": [0, 10, 7, 12], "texture": "#0"},
+        "south": {"uv": [0, 10, 7, 12], "texture": "#0"},
+        "west": {"uv": [0, 10, 7, 12], "texture": "#0"},
+        "up": {"uv": [0, 0, 8, 8], "texture": "#0"},
+        "down": {"uv": [0, 8, 8, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "holo_lens",
+      "from": [4, 3.5, 4],
+      "to": [12, 4, 12],
+      "faces": {
+        "north": {"uv": [2, 2, 6, 3], "texture": "#0"},
+        "east": {"uv": [2, 2, 6, 3], "texture": "#0"},
+        "south": {"uv": [2, 2, 6, 3], "texture": "#0"},
+        "west": {"uv": [2, 2, 6, 3], "texture": "#0"},
+        "up": {"uv": [2, 2, 6, 6], "texture": "#0"},
+        "down": {"uv": [2, 2, 6, 6], "texture": "#0"}
+      }
+    },
+    {
+      "name": "holo_beam",
+      "from": [6, 4, 6],
+      "to": [10, 6, 10],
+      "faces": {
+        "north": {"uv": [9, 13, 15, 16], "texture": "#0"},
+        "east": {"uv": [9, 13, 15, 16], "texture": "#0"},
+        "south": {"uv": [9, 13, 15, 16], "texture": "#0"},
+        "west": {"uv": [9, 13, 15, 16], "texture": "#0"},
+        "up": {"uv": [9, 13, 15, 16], "texture": "#0"},
+        "down": {"uv": [9, 13, 15, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "left_leg",
+      "from": [5, 6, 7],
+      "to": [7, 16, 9],
+      "faces": {
+        "north": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "east": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "south": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "west": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "up": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "down": {"uv": [8, 8, 16, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "right_leg",
+      "from": [9, 6, 7],
+      "to": [11, 16, 9],
+      "faces": {
+        "north": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "east": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "south": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "west": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "up": {"uv": [8, 8, 16, 16], "texture": "#0"},
+        "down": {"uv": [8, 8, 16, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "waist",
+      "from": [5, 16, 6.5],
+      "to": [11, 18, 9.5],
+      "faces": {
+        "north": {"uv": [8, 6, 16, 10], "texture": "#0"},
+        "east": {"uv": [8, 6, 16, 10], "texture": "#0"},
+        "south": {"uv": [8, 6, 16, 10], "texture": "#0"},
+        "west": {"uv": [8, 6, 16, 10], "texture": "#0"},
+        "up": {"uv": [8, 6, 16, 10], "texture": "#0"},
+        "down": {"uv": [8, 6, 16, 10], "texture": "#0"}
+      }
+    },
+    {
+      "name": "torso",
+      "from": [4, 18, 6.5],
+      "to": [12, 25, 9.5],
+      "faces": {
+        "north": {"uv": [8, 2, 16, 10], "texture": "#0"},
+        "east": {"uv": [8, 2, 16, 10], "texture": "#0"},
+        "south": {"uv": [8, 2, 16, 10], "texture": "#0"},
+        "west": {"uv": [8, 2, 16, 10], "texture": "#0"},
+        "up": {"uv": [8, 2, 16, 10], "texture": "#0"},
+        "down": {"uv": [8, 2, 16, 10], "texture": "#0"}
+      }
+    },
+    {
+      "name": "left_arm",
+      "from": [2, 18, 7],
+      "to": [4, 25, 9],
+      "faces": {
+        "north": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "east": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "south": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "west": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "up": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "down": {"uv": [8, 4, 16, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "right_arm",
+      "from": [12, 18, 7],
+      "to": [14, 25, 9],
+      "faces": {
+        "north": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "east": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "south": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "west": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "up": {"uv": [8, 4, 16, 12], "texture": "#0"},
+        "down": {"uv": [8, 4, 16, 12], "texture": "#0"}
+      }
+    },
+    {
+      "name": "head",
+      "from": [6, 25, 6],
+      "to": [10, 30, 10],
+      "faces": {
+        "north": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "east": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "south": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "west": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "up": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "down": {"uv": [8, 0, 16, 8], "texture": "#0"}
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Base",
+      "origin": [8, 0, 8],
+      "children": [0, 1, 2]
+    },
+    {
+      "name": "Hologram",
+      "origin": [8, 4, 8],
+      "children": [3, 4, 5, 6, 7, 8, 9, 10]
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 1.5, 0],
+      "scale": [0.32, 0.32, 0.32]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 1.0, 0],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "ground": {
+      "translation": [0, 2, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "gui": {
+      "rotation": [25, 225, 0],
+      "translation": [0, -2.2, 0],
+      "scale": [0.46, 0.46, 0.46]
+    },
+    "fixed": {
+      "translation": [0, -2.0, 0],
+      "scale": [0.42, 0.42, 0.42]
+    }
+  }
+}

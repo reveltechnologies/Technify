@@ -21,6 +21,7 @@ public final class ModCreativeTabs {
                         .addEntry(ModBlocks.SOLAR_PANEL, 10)
                         .addEntry(ModBlocks.LIGHTNING_COLLECTOR, 12)
                         .addEntry(ModBlocks.ENERGY_SWITCH, 15)
+                        .addEntry(ModBlocks.HOLOGRAM_ARMOR_STAND, 16)
                         .addEntry(ModBlocks.CHARGER, 17)
                         .addEntry(ModBlocks.ELECTRIC_FURNACE, 18)
                         .addEntry(ModBlocks.ENERGY_LAMP, 19)

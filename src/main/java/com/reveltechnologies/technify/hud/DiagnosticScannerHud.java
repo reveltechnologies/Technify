@@ -19,6 +19,7 @@ import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
+import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
@@ -241,6 +242,29 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", lamp.getFillRatio(), lit ? 0x66F0FF : 0x4A5A70)
                     .addLine("State: " + (lit ? "LIT (-" + EnergyLampBlockEntity.ENERGY_PER_TICK + " E/t)" : "OFF"), lit ? 0x66F0FF : 0xFF9955)
                     .addLine("Energy: " + formatEnergy(lamp.getEnergy()) + " / " + formatEnergy(lamp.getCapacity()) + " E", 0xD8E6FF);
+        } else if (be instanceof HologramArmorStandBlockEntity stand) {
+            boolean active = stand.isHologramActive();
+            int equipped = stand.getEquippedCount();
+            warning = !active;
+
+            String armorLine;
+            int armorColor;
+            if (active) {
+                armorLine = "Armor: " + equipped + " / 4 slots equipped";
+                armorColor = equipped > 0 ? 0x66F0FF : 0xA8C0E0;
+            } else if (equipped > 0) {
+                armorLine = "Armor: " + equipped + " stored (Hidden - Restore Power)";
+                armorColor = 0xFF6B35;
+            } else {
+                armorLine = "Armor: Empty";
+                armorColor = 0x8A93A3;
+            }
+
+            builder = HudOverlaySpec.builder("Hologram Armor Stand")
+                    .accentColor(active ? 0x66EEFF : 0xFF5555)
+                    .addBar("Buffer", stand.getFillRatio(), active ? 0x66EEFF : 0x4A5A70)
+                    .addLine("State: " + (active ? "ACTIVE (-" + HologramArmorStandBlockEntity.ENERGY_PER_TICK + " E/t)" : "OFFLINE (No Energy)"), active ? 0x55FF88 : 0xFF5555)
+                    .addLine(armorLine, armorColor);
         } else if (be instanceof ChargerBlockEntity charger) {
             complexMachine = true;
             ItemStackData stored = charger.getStoredItem();
@@ -346,6 +370,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof EnergyLampBlockEntity lamp) {
             return lamp.isLit() ? 0x66F0FF : 0x64748B;
+        }
+        if (be instanceof HologramArmorStandBlockEntity stand) {
+            return stand.isHologramActive() ? 0x66EEFF : 0x64748B;
         }
         if (be instanceof EnergyStorage storage) {
             if (storage.canExtract() && !storage.canInsert()) {

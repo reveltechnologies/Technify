@@ -8,6 +8,7 @@ import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
+import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
@@ -19,6 +20,7 @@ public final class ModBlockEntities {
     public static final ResourceId LIGHTNING_COLLECTOR = ResourceId.of(TechnifyMod.MOD_ID, "lightning_collector");
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
+    public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
@@ -71,6 +73,16 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(false)
                         .renderer(EnergySwitchBlockEntity::renderOverlay)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                HOLOGRAM_ARMOR_STAND,
+                BlockEntityTypeSettings.builder(HologramArmorStandBlockEntity::new)
+                        .addBlock(ModBlocks.HOLOGRAM_ARMOR_STAND)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .renderer(HologramArmorStandBlockEntity::renderHologram)
                         .build()
         );
 
