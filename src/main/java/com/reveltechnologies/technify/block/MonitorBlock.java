@@ -17,7 +17,7 @@ import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModScreens;
 
 /**
- * System Monitor block. Uses a single unified Blockbench asset ({@code assets/technify/revel/monitor.json})
+ * System Monitor block. Uses a single unified Blockbench asset ({@code assets/technify/blocks/monitor.json})
  * with animated {@code monitor_on.png} and standby {@code monitor_off.png} state textures;
  * Revel Lib automatically generates its directional blockstate, item model, and dual-version loot tables.
  */
@@ -46,9 +46,9 @@ public final class MonitorBlock {
                 .shape(SHAPE)
                 .mapColorRgb(0x303846)
                 .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.MONITOR)
-                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "revel/monitor_on"))
-                        .stateTexture("powered", "false", ResourceId.of(TechnifyMod.MOD_ID, "revel/monitor_off"))
-                        .stateTexture("powered", "true", ResourceId.of(TechnifyMod.MOD_ID, "revel/monitor_on"))
+                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "blocks/monitor_on"))
+                        .stateTexture("powered", "false", ResourceId.of(TechnifyMod.MOD_ID, "blocks/monitor_off"))
+                        .stateTexture("powered", "true", ResourceId.of(TechnifyMod.MOD_ID, "blocks/monitor_on"))
                         .build())
                 .dropsSelf()
                 .addStateProperty(FACING)

@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
                         .addEntry(ModBlocks.MONITOR, 0)
                         .addEntry(ModItems.DIAGNOSTIC_SCANNER, 5)
                         .addEntry(ModItems.VISOR, 6)
+                        .addEntry(ModItems.TECH_PAD, 7)
                         .addEntry(ModBlocks.SOLAR_PANEL, 10)
                         .addEntry(ModBlocks.LIGHTNING_COLLECTOR, 12)
                         .addEntry(ModBlocks.ENERGY_SWITCH, 15)

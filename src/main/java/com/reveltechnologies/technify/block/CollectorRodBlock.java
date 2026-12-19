@@ -29,8 +29,8 @@ public final class CollectorRodBlock {
     }
 
     public static BlockSettings createSettings() {
-        ResourceId texIdle = ResourceId.of(TechnifyMod.MOD_ID, "revel/collector_rod");
-        ResourceId texPowered = ResourceId.of(TechnifyMod.MOD_ID, "revel/collector_rod_powered");
+        ResourceId texIdle = ResourceId.of(TechnifyMod.MOD_ID, "blocks/collector_rod");
+        ResourceId texPowered = ResourceId.of(TechnifyMod.MOD_ID, "blocks/collector_rod_powered");
 
         return BlockSettings.builder()
                 .strength(3.0f, 6.0f)

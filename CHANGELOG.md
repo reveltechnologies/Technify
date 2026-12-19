@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0.4] - 2026-12-19
 
 ### Added
-- **Energy Switch** (`technify:energy_switch`): Blackish repeater-style directional energy switch and redstone circuit toggle (`EnergySwitchBlock`, `EnergySwitchBlockEntity`) with unified `assets/technify/revel/energy_switch.json` and 32×32 `energy_switch.png` texture.
+- **Energy Switch** (`technify:energy_switch`): Blackish repeater-style directional energy switch and redstone circuit toggle (`EnergySwitchBlock`, `EnergySwitchBlockEntity`) with unified `assets/technify/blocks/energy_switch.json` and 32×32 `energy_switch.png` texture.
   - Connects Lapis Wire exclusively on its Back (input) and Front (output) sides (South/North when facing North) and Redstone on its Left/Right sides (West/East when facing North).
   - Transmits energy from Back to Front by default with dynamic dark-blue to glowing light-blue energy channel/torches and dynamic light emission (`0..15`).
   - Side indicator triangles stay dark red when unpowered and turn bright glowing red when powered by redstone on that side; powering either side locks transfer, engages the lock bar, and isolates the front and back Lapis networks into two separate energy systems.
@@ -23,13 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - On older versions without `minecraft:lightning_rod`, automatically spawns its built-in rod on placement and removes it when broken without dropping a rod.
   - Captures `+50,000 E` per lightning strike (up to `100,000 E` capacity), discharges slowly (`80 E/t` max) to connected systems, passively decays (`10 E/t`) even when unused, and reports live charge, output, decay, and rod/sky status in `DiagnosticScannerHud` (including when looking at the mounted rod).
 - **Hologram Armor Stand** (`technify:hologram_armor_stand`): Block-based armor stand (`HologramArmorStandBlock`, `HologramArmorStandBlockEntity`) with a gunmetal emitter pedestal (`Base`) and an animated translucent glowing cyan hologram figure (`Hologram`) from `hologram_armor_stand.json` (`hologram_armor_stand_off.png` / 8-frame `hologram_armor_stand_on.png` + `.mcmeta`). Consumes `2 E/t` from a connected energy system; right-click to equip, swap, or remove armor. When power is lost, the pedestal remains while the hologram and all armor vanish without dropping and cannot be seen, taken, or replaced until power returns. Integrated into `DiagnosticScannerHud` with live status and hidden-armor warnings.
-- Added Energy Switch, Hologram Armor Stand, Lightning Collector, Energy Charger, Electric Furnace, Energy Lamp, Diagnostic Scanner, and Visor to the Technify creative tab (`ModCreativeTabs`) and `en_us.json`.
+- **Tech Pad** (`technify:tech_pad`): Sleek rounded gunmetal handheld tablet (`15,000 E` rechargeable battery via `ItemBattery` & Energy Charger, `120 E/t` max charge rate) with an idle-animated cyan dashboard screen (`tech_pad.png`/`.mcmeta`, 8 frames) and unpowered dark glass screen texture (`tech_pad_off.png`) when depleted.
+- Added Energy Switch, Hologram Armor Stand, Lightning Collector, Energy Charger, Electric Furnace, Energy Lamp, Diagnostic Scanner, Visor, and Tech Pad to the Technify creative tab (`ModCreativeTabs`) and `en_us.json`.
 
 ### Changed
 - **System Monitor**: Upgraded the entire monitor casing texture from pure black to brushed dark gunmetal steel with beveled edges, cooling vents, and a rear power port, with an animated idle screen and pulsing side LEDs (`monitor_on.png` / `.mcmeta`, light `7`) when powered and a dark standby screen with a gently blinking red LED (`monitor_off.png` / `.mcmeta`, light `0`) when unpowered; removed the old unused `monitor.png`, added an `ONLINE` / `OFFLINE - NO ENERGY` status label to `MonitorScreen`, and added redstone comparator output (`0..15`) proportional to the percentage of system energy flow being used (`0` when there is no energy or no usage).
 - **Solar Panel**: Upgraded `solar_panel.png` with deep-blue monocrystalline photovoltaic cells, silver busbars, glass reflection highlights, dark titanium frame, brushed gunmetal underside/base with corner bolts, and glowing lapis energy output ports; added `solar_panel_closed.png` and an `active` state so when not generating energy (night, rain, or blocked sky) the cells close under dark protective shutters, energy accents turn dark, and tilt smoothly resets to `0°`.
 - Updated `EnergyNetwork` and `LapisWireBlock` for directional Back/Front switch bridging, redstone-locked system isolation, and connecting Lapis Wire to vanilla Lapis Lazuli Blocks (`minecraft:lapis_block`), which explode like TNT (`power 4.0`) if the connected system's total energy exceeds `100,000 E`.
 - Updated `revel_lib_version` to `1.0.0.6` in `gradle.properties`.
+- **Unified Asset Folders**: Migrated all block and item assets from `assets/technify/revel/` to vanilla-like `assets/technify/blocks/` and `assets/technify/items/`.
 
 ## [1.0.0.3] - 2026-12-19
 

@@ -2,8 +2,8 @@
   "credit": "Technify",
   "texture_size": [32, 32],
   "textures": {
-    "0": "technify:revel/hologram_armor_stand_on",
-    "particle": "technify:revel/hologram_armor_stand_on"
+    "0": "technify:blocks/hologram_armor_stand_on",
+    "particle": "technify:blocks/hologram_armor_stand_on"
   },
   "elements": [
     {

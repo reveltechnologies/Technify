@@ -40,13 +40,13 @@ public final class LightningCollectorBlock {
     }
 
     public static BlockSettings createSettings() {
-        ResourceId top = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_top");
-        ResourceId bottom = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_bottom");
-        ResourceId side0 = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_side_0");
-        ResourceId side1 = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_side_1");
-        ResourceId side2 = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_side_2");
-        ResourceId side3 = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_side_3");
-        ResourceId side4 = ResourceId.of(TechnifyMod.MOD_ID, "revel/lightning_collector_side_4");
+        ResourceId top = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_top");
+        ResourceId bottom = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_bottom");
+        ResourceId side0 = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_side_0");
+        ResourceId side1 = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_side_1");
+        ResourceId side2 = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_side_2");
+        ResourceId side3 = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_side_3");
+        ResourceId side4 = ResourceId.of(TechnifyMod.MOD_ID, "blocks/lightning_collector_side_4");
 
         BlockModelSpec model = BlockModelSpec.cubeBottomTop(side0, bottom, top)
                 .withStateTextures("charge", "0", Map.of("side", side0))

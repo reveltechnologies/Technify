@@ -15,7 +15,7 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 /**
- * Solar Panel generator block. Uses a single unified Blockbench asset ({@code assets/technify/revel/solar_panel.json})
+ * Solar Panel generator block. Uses a single unified Blockbench asset ({@code assets/technify/blocks/solar_panel.json})
  * with open ({@code solar_panel.png}) and closed shutter ({@code solar_panel_closed.png}) state textures;
  * Revel Lib automatically splits {@code BottomStaticPart} and {@code TopDynamicMax12,5Degree},
  * generates blockstate/item models, and synthesizes loot tables.
@@ -50,9 +50,9 @@ public final class SolarPanelBlock {
                 .shape(SHAPE)
                 .mapColorRgb(0x2B4C7E)
                 .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.SOLAR_PANEL)
-                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "revel/solar_panel"))
-                        .stateTexture("active", "false", ResourceId.of(TechnifyMod.MOD_ID, "revel/solar_panel_closed"))
-                        .stateTexture("active", "true", ResourceId.of(TechnifyMod.MOD_ID, "revel/solar_panel"))
+                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "blocks/solar_panel"))
+                        .stateTexture("active", "false", ResourceId.of(TechnifyMod.MOD_ID, "blocks/solar_panel_closed"))
+                        .stateTexture("active", "true", ResourceId.of(TechnifyMod.MOD_ID, "blocks/solar_panel"))
                         .baseGroup("BottomStaticPart")
                         .partGroup("top", "TopDynamicMax12,5Degree")
                         .build())
