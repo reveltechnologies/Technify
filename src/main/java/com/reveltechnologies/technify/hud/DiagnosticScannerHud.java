@@ -16,6 +16,7 @@ import com.reveltechnologies.technify.api.energy.ItemBattery;
 import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
+import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
@@ -242,6 +243,16 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", lamp.getFillRatio(), lit ? 0x66F0FF : 0x4A5A70)
                     .addLine("State: " + (lit ? "LIT (-" + EnergyLampBlockEntity.ENERGY_PER_TICK + " E/t)" : "OFF"), lit ? 0x66F0FF : 0xFF9955)
                     .addLine("Energy: " + formatEnergy(lamp.getEnergy()) + " / " + formatEnergy(lamp.getCapacity()) + " E", 0xD8E6FF);
+        } else if (be instanceof EnergyCogBlockEntity cog) {
+            complexMachine = true;
+            boolean spinning = cog.isActive();
+            warning = !spinning;
+
+            builder = HudOverlaySpec.builder("Energy Cog")
+                    .accentColor(spinning ? 0x66E0FF : 0x8A93A3)
+                    .addBar("Buffer", cog.getFillRatio(), spinning ? 0x38C6FF : 0x4A5A70)
+                    .addLine("Output: " + (int) cog.getStressCapacity() + " SU @ " + (int) cog.getGeneratedRpm() + " RPM", spinning ? 0x55FF88 : 0x8A93A3)
+                    .addLine("Usage: -" + cog.getUsagePerTick(world, lookedPos) + " E/t  State: " + (spinning ? "SPINNING" : "OFFLINE"), spinning ? 0x66E0FF : 0xFF9955);
         } else if (be instanceof HologramArmorStandBlockEntity stand) {
             boolean active = stand.isHologramActive();
             int equipped = stand.getEquippedCount();
@@ -370,6 +381,9 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         }
         if (be instanceof EnergyLampBlockEntity lamp) {
             return lamp.isLit() ? 0x66F0FF : 0x64748B;
+        }
+        if (be instanceof EnergyCogBlockEntity cog) {
+            return cog.isActive() ? 0x66E0FF : 0x64748B;
         }
         if (be instanceof HologramArmorStandBlockEntity stand) {
             return stand.isHologramActive() ? 0x66EEFF : 0x64748B;
