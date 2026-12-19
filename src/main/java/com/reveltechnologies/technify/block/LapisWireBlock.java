@@ -25,6 +25,7 @@ public final class LapisWireBlock {
             BlockStateProperty.integer("energy", 0, MAX_VISUAL_LEVEL, 0);
 
     public static final ResourceId LAPIS_LAZULI_ITEM = ResourceId.of("minecraft", "lapis_lazuli");
+    public static final ResourceId LAPIS_BLOCK = ResourceId.minecraft("lapis_block");
 
     private static final int[] ENERGY_COLORS = buildColorPalette();
 
@@ -58,6 +59,7 @@ public final class LapisWireBlock {
 
     public static boolean canConnectTo(ResourceId neighborBlockId) {
         return ModBlocks.LAPIS_WIRE.equals(neighborBlockId)
+                || LAPIS_BLOCK.equals(neighborBlockId)
                 || TechnifyMod.MOD_ID.equals(neighborBlockId.namespace());
     }
 

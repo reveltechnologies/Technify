@@ -26,6 +26,8 @@ import java.util.Set;
  */
 public final class EnergyNetwork {
     public static final int MAX_NODES = 1024;
+    public static final long LAPIS_BLOCK_EXPLOSION_THRESHOLD = 100_000L;
+    public static final float LAPIS_BLOCK_EXPLOSION_POWER = 4.0f;
     private static final Direction[] HORIZONTAL_DIRECTIONS = {
             Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST
     };
@@ -192,6 +194,27 @@ public final class EnergyNetwork {
             int currentStateLevel = world.getBlockState(node.pos).get(LapisWireBlock.ENERGY);
             if (currentStateLevel != visualLevel) {
                 world.setBlockStateProperty(node.pos, LapisWireBlock.ENERGY, visualLevel);
+            }
+        }
+
+        // 5. Detonate adjacent vanilla Lapis Lazuli Blocks like TNT when system energy exceeds 100,000 E
+        Set<BlockPos> adjacentLapisBlocks = new LinkedHashSet<>();
+        for (WireNode node : nodes) {
+            for (Direction dir : Direction.values()) {
+                BlockPos neighborPos = node.pos.relative(dir);
+                if (!networkPositions.contains(neighborPos)
+                        && LapisWireBlock.LAPIS_BLOCK.equals(world.getBlockId(neighborPos))) {
+                    adjacentLapisBlocks.add(neighborPos);
+                }
+            }
+        }
+        if (!adjacentLapisBlocks.isEmpty()) {
+            long systemEnergy = inspectSystem(world, callerPos).totalEnergy();
+            if (systemEnergy > LAPIS_BLOCK_EXPLOSION_THRESHOLD) {
+                for (BlockPos lapisPos : adjacentLapisBlocks) {
+                    world.removeBlock(lapisPos);
+                    world.explode(lapisPos, LAPIS_BLOCK_EXPLOSION_POWER, false, true);
+                }
             }
         }
     }
