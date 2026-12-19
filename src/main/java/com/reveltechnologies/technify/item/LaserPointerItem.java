@@ -146,7 +146,7 @@ public final class LaserPointerItem {
     private static DataTag copyTag(DataTag source) {
         DataTag copy = new DataTag();
         if (source != null) {
-            source.all().forEach((k, v) -> {
+            source.asMap().forEach((k, v) -> {
                 if (v instanceof Boolean b) copy.putBoolean(k, b);
                 else if (v instanceof Integer i) copy.putInt(k, i);
                 else if (v instanceof Long l) copy.putLong(k, l);
