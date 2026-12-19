@@ -47,20 +47,32 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             BlockPos lookedPos,
             Direction lookedFace,
             ItemStackData mainHand,
-            ItemStackData offHand
+            ItemStackData offHand,
+            ItemStackData headItem
     ) {
-        ItemStackData scannerStack = null;
+        ItemStackData deviceStack = null;
+        String deviceName = null;
+        String batteryLabel = null;
+
         if (mainHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(mainHand.itemId())) {
-            scannerStack = mainHand;
+            deviceStack = mainHand;
+            deviceName = "Diagnostic Scanner";
+            batteryLabel = "Scanner Battery: ";
         } else if (offHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(offHand.itemId())) {
-            scannerStack = offHand;
+            deviceStack = offHand;
+            deviceName = "Diagnostic Scanner";
+            batteryLabel = "Scanner Battery: ";
+        } else if (headItem != null && ModItems.VISOR.equals(headItem.itemId())) {
+            deviceStack = headItem;
+            deviceName = "Visor";
+            batteryLabel = "Visor Battery: ";
         }
-        if (scannerStack == null) {
+        if (deviceStack == null) {
             return Optional.empty();
         }
 
-        if (ItemBattery.getEnergy(scannerStack) <= 0L) {
-            return Optional.of(HudOverlaySpec.builder("Diagnostic Scanner")
+        if (ItemBattery.getEnergy(deviceStack) <= 0L) {
+            return Optional.of(HudOverlaySpec.builder(deviceName)
                     .accentColor(0xFF5555)
                     .addBar("Battery", 0.0f, 0xFF4444)
                     .addLine("Battery Empty - Place on Charger", 0xFF5555)
@@ -73,23 +85,23 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                 world,
                 lookedPos,
                 lookedFace,
-                mainHand != null ? mainHand.itemId() : ResourceId.minecraft("air"),
-                offHand != null ? offHand.itemId() : ResourceId.minecraft("air")
+                ModItems.DIAGNOSTIC_SCANNER,
+                ResourceId.minecraft("air")
         );
         if (baseOpt.isEmpty()) {
             return Optional.empty();
         }
 
         HudOverlaySpec base = baseOpt.get();
-        int scannerPct = ItemBattery.getFillPercent(scannerStack);
-        int pctColor = scannerPct < 20 ? 0xFF6B35 : 0xA8C0E0;
+        int pct = ItemBattery.getFillPercent(deviceStack);
+        int pctColor = pct < 20 ? 0xFF6B35 : 0xA8C0E0;
 
         HudOverlaySpec.Builder withBattery = HudOverlaySpec.builder(base.title())
                 .accentColor(base.accentColorRgb())
                 .hasWarning(base.hasWarning());
         base.bars().forEach(b -> withBattery.addBar(b.label(), b.ratio(), b.fillColorRgb()));
         base.lines().forEach(l -> withBattery.addLine(l.text(), l.colorRgb()));
-        withBattery.addLine("Scanner Battery: " + scannerPct + "%", pctColor);
+        withBattery.addLine(batteryLabel + pct + "%", pctColor);
         base.highlights().forEach(h -> withBattery.addHighlight(h.pos(), h.colorRgb(), h.alpha(), h.throughWalls()));
         if (base.ambientSoundId() != null) {
             withBattery.ambientSound(base.ambientSoundId(), base.ambientVolume(), base.ambientPitch());
@@ -98,6 +110,17 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             withBattery.lockAlertSound(base.lockAlertSoundId(), base.alertVolume(), base.alertPitch());
         }
         return Optional.of(withBattery.build());
+    }
+
+    @Override
+    public Optional<HudOverlaySpec> evaluate(
+            WorldAccess world,
+            BlockPos lookedPos,
+            Direction lookedFace,
+            ItemStackData mainHand,
+            ItemStackData offHand
+    ) {
+        return evaluate(world, lookedPos, lookedFace, mainHand, offHand, ItemStackData.EMPTY);
     }
 
     @Override
