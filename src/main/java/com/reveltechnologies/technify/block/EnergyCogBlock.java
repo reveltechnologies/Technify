@@ -17,7 +17,6 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-import com.reveltechnologies.technify.registry.ModItems;
 
 import java.util.Optional;
 
@@ -26,8 +25,7 @@ import java.util.Optional;
  * cogwheel and output rotational Stress Units (SU) and RPM through Revel Lib's optional
  * {@code KineticOutput} capability.
  *
- * <p>Right-click with a Wrench (or sneak-right-click with an empty hand) to reverse the rotation
- * direction.</p>
+ * <p>Sneak-right-click with an empty hand to reverse the rotation direction.</p>
  */
 public final class EnergyCogBlock {
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);
@@ -79,9 +77,7 @@ public final class EnergyCogBlock {
     }
 
     private static InteractionResult handleUse(BlockUseContext context) {
-        boolean isWrench = !context.heldItem().isEmpty() && ModItems.WRENCH.equals(context.heldItem().itemId());
-        boolean isSneakEmpty = context.isSneaking() && context.heldItem().isEmpty();
-        if (!isWrench && !isSneakEmpty) {
+        if (!context.isSneaking() || !context.heldItem().isEmpty()) {
             return InteractionResult.PASS;
         }
         Optional<BlockEntityInstance> beOpt = context.world().getBlockEntity(context.pos());

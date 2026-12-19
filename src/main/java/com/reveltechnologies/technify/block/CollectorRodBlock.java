@@ -50,6 +50,7 @@ public final class CollectorRodBlock {
                         .build())
                 .dropsItem(LightningCollectorBlock.VANILLA_LIGHTNING_ROD)
                 .addStateProperty(POWERED)
+                .attractsLightning(true)
                 .lightLevelProvider(state -> state.get(POWERED) ? 15 : 0)
                 .behavior(new Behavior())
                 .build();

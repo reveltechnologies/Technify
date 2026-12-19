@@ -13,7 +13,6 @@ import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 
 public final class ModItems {
-    public static final ResourceId WRENCH = ResourceId.of(TechnifyMod.MOD_ID, "wrench");
     public static final ResourceId DIAGNOSTIC_SCANNER = ResourceId.of(TechnifyMod.MOD_ID, "diagnostic_scanner");
     public static final ResourceId VISOR = ResourceId.of(TechnifyMod.MOD_ID, "visor");
     public static final ResourceId TECH_PAD = ResourceId.of(TechnifyMod.MOD_ID, "tech_pad");
@@ -28,15 +27,6 @@ public final class ModItems {
     }
 
     public static void register() {
-        RegistryService.INSTANCE.registerItem(
-                WRENCH,
-                ItemSettings.builder()
-                        .maxStackSize(1)
-                        .handheldIcon(WRENCH)
-                        .creativeTab(ModCreativeTabs.TECHNIFY)
-                        .build()
-        );
-
         RegistryService.INSTANCE.registerItem(
                 DIAGNOSTIC_SCANNER,
                 ItemSettings.builder()

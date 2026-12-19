@@ -1,6 +1,5 @@
 {
   "itemGroup.technify.main": "Technify",
-  "item.technify.wrench": "Wrench",
   "item.technify.diagnostic_scanner": "Diagnostic Scanner",
   "item.technify.visor": "Visor",
   "item.technify.tech_pad": "Tech Pad",
@@ -22,6 +21,8 @@
   "block.technify.electric_furnace": "Electric Furnace",
   "block.technify.fuel_generator": "Fuel Generator",
   "block.technify.energy_lamp": "Energy Lamp",
+  "block.technify.holographic_glass": "Holographic Glass",
+  "block.technify.holographic_glass_pane": "Holographic Glass Pane",
   "screen.technify.monitor": "System Monitor",
   "screen.technify.electric_furnace": "Electric Furnace",
   "screen.technify.fuel_generator": "Fuel Generator",

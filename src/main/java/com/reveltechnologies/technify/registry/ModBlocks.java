@@ -12,6 +12,8 @@ import com.reveltechnologies.technify.block.EnergyRouterBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
 import com.reveltechnologies.technify.block.FuelGeneratorBlock;
 import com.reveltechnologies.technify.block.HologramArmorStandBlock;
+import com.reveltechnologies.technify.block.HolographicGlassBlock;
+import com.reveltechnologies.technify.block.HolographicGlassPaneBlock;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LightningCollectorBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
@@ -31,6 +33,8 @@ public final class ModBlocks {
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId FUEL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "fuel_generator");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
+    public static final ResourceId HOLOGRAPHIC_GLASS = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass");
+    public static final ResourceId HOLOGRAPHIC_GLASS_PANE = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass_pane");
 
     private ModBlocks() {
     }
@@ -49,5 +53,7 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(FUEL_GENERATOR, FuelGeneratorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS, HolographicGlassBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS_PANE, HolographicGlassPaneBlock.createSettings());
     }
 }
