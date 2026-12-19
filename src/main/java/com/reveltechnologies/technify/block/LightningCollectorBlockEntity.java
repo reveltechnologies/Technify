@@ -27,6 +27,7 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
     private static final String TAG_ENERGY = "energy";
     private static final String TAG_COOLDOWN = "storm_cooldown";
     private static final String TAG_FLASH = "rod_flash";
+    private static final String TAG_BUILT_IN_ROD = "builtInRodSpawned";
 
     private static final ResourceId THUNDER_SOUND = ResourceId.minecraft("entity.lightning_bolt.thunder");
     private static final ResourceId SPARK_PARTICLE = ResourceId.minecraft("electric_spark");
@@ -39,6 +40,7 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
     private int stormStrikeCooldown = 120;
     private int rodFlashTicks;
     private long lastOutputPerTick;
+    private boolean builtInRodSpawned;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
@@ -51,6 +53,16 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
         if (hasVanillaRod && LightningCollectorBlock.VANILLA_LIGHTNING_ROD.equals(aboveId)) {
             world.setBlock(rodPos, ModBlocks.COLLECTOR_ROD);
             aboveId = ModBlocks.COLLECTOR_ROD;
+        } else if (!hasVanillaRod) {
+            // Legacy MC version without copper lightning rods: ensure built-in rod spawns when space is clear
+            if (ModBlocks.COLLECTOR_ROD.equals(aboveId)) {
+                builtInRodSpawned = true;
+            } else if (!builtInRodSpawned && world.isAir(rodPos)) {
+                world.setBlock(rodPos, ModBlocks.COLLECTOR_ROD);
+                aboveId = ModBlocks.COLLECTOR_ROD;
+                builtInRodSpawned = true;
+                dirty = true;
+            }
         }
 
         boolean hasRod = ModBlocks.COLLECTOR_ROD.equals(aboveId);
@@ -224,6 +236,7 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
         tag.putLong(TAG_ENERGY, energy);
         tag.putInt(TAG_COOLDOWN, stormStrikeCooldown);
         tag.putInt(TAG_FLASH, rodFlashTicks);
+        tag.putBoolean(TAG_BUILT_IN_ROD, builtInRodSpawned);
     }
 
     @Override
@@ -231,5 +244,6 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
         this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.stormStrikeCooldown = Math.max(1, tag.getInt(TAG_COOLDOWN, 120));
         this.rodFlashTicks = Math.max(0, tag.getInt(TAG_FLASH, 0));
+        this.builtInRodSpawned = tag.getBoolean(TAG_BUILT_IN_ROD, false);
     }
 }
