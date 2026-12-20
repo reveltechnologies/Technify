@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.api.energy;
+﻿package com.reveltechnologies.technify.api.energy;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -54,7 +54,6 @@ public final class EnergyNetwork {
         while (!queue.isEmpty() && visited.size() < maxNodes) {
             BlockPos current = queue.poll();
 
-            // Direct 6-way neighbors
             for (Direction dir : Direction.values()) {
                 BlockPos next = current.relative(dir);
                 if (!visited.contains(next) && isWire(world, next)) {
@@ -66,11 +65,9 @@ public final class EnergyNetwork {
                 }
             }
 
-            // Redstone-style climbing: step up or step down 1 block across horizontal directions
             for (Direction dir : HORIZONTAL_DIRECTIONS) {
                 BlockPos side = current.relative(dir);
 
-                // Climb up onto an adjacent solid block if there is no solid block directly above current
                 BlockPos upSide = side.relative(Direction.UP);
                 if (!visited.contains(upSide) && !world.isBlockOpaque(current.relative(Direction.UP)) && isWire(world, upSide)) {
                     visited.add(upSide);
@@ -80,7 +77,6 @@ public final class EnergyNetwork {
                     }
                 }
 
-                // Climb down off an edge if the side block is not opaque
                 BlockPos downSide = side.relative(Direction.DOWN);
                 if (!visited.contains(downSide) && !world.isBlockOpaque(side) && isWire(world, downSide)) {
                     visited.add(downSide);
@@ -127,7 +123,6 @@ public final class EnergyNetwork {
             return;
         }
 
-        // 1. Collect adjacent non-wire energy endpoints (providers & consumers)
         List<EnergyStorage> providers = new ArrayList<>();
         List<EnergyStorage> consumers = new ArrayList<>();
         Set<BlockPos> checkedEndpoints = new LinkedHashSet<>();
@@ -151,7 +146,6 @@ public final class EnergyNetwork {
             }
         }
 
-        // 2. Pull energy from adjacent providers into the wire network
         long freeSpace = totalCapacity - totalEnergy;
         if (freeSpace > 0L && !providers.isEmpty()) {
             for (EnergyStorage provider : providers) {
@@ -166,7 +160,6 @@ public final class EnergyNetwork {
             }
         }
 
-        // 3. Push energy from the wire network into adjacent consumers
         if (totalEnergy > 0L && !consumers.isEmpty()) {
             long share = Math.max(1L, Math.min(totalEnergy, LapisWireBlockEntity.TRANSFER_RATE) / consumers.size());
             for (EnergyStorage consumer : consumers) {
@@ -181,7 +174,6 @@ public final class EnergyNetwork {
             }
         }
 
-        // 4. Equalize total energy across all wire nodes and sync blockstate visual/light level
         int nodeCount = nodes.size();
         long basePerNode = totalEnergy / nodeCount;
         long remainder = totalEnergy % nodeCount;
@@ -199,7 +191,6 @@ public final class EnergyNetwork {
             }
         }
 
-        // 5. Detonate adjacent vanilla Lapis Lazuli Blocks like TNT when system energy exceeds 100,000 E
         Set<BlockPos> adjacentLapisBlocks = new LinkedHashSet<>();
         for (WireNode node : nodes) {
             for (Direction dir : Direction.values()) {
@@ -259,7 +250,6 @@ public final class EnergyNetwork {
                 }
             }
 
-            // Redstone-style vertical wire climbing
             if (currentIsWire) {
                 for (Direction dir : HORIZONTAL_DIRECTIONS) {
                     BlockPos side = current.relative(dir);

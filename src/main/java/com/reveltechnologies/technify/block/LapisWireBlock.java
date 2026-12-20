@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -109,10 +109,8 @@ public final class LapisWireBlock {
 
     private static int[] buildColorPalette() {
         int[] colors = new int[MAX_VISUAL_LEVEL + 1];
-        // Level 0: unpowered dark lapis blue (#10205C)
         colors[0] = 0x10205C;
 
-        // Levels 1..15: interpolate from energized cobalt blue (#1C40AF) to bright light blue (#66E0FF)
         int startR = 0x1C, startG = 0x40, startB = 0xAF;
         int endR = 0x66, endG = 0xE0, endB = 0xFF;
 

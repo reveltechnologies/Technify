@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -86,7 +86,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
             sync = true;
         }
 
-        // Push energy out to adjacent EnergyStorage neighbors
         if (energy > 0L) {
             for (Direction side : Direction.values()) {
                 if (energy <= 0L) {
@@ -180,7 +179,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
         return active;
     }
 
-    // --- KineticInput ---
 
     @Override
     public float getStressImpact() {
@@ -212,7 +210,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
         return true;
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -256,7 +253,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
         return lastGenerationPerTick;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {

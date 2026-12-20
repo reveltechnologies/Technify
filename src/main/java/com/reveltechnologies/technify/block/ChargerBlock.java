@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.InteractionResult;
@@ -109,7 +109,6 @@ public final class ChargerBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // Charger currently holds an item: return to empty hand or swap with another rechargeable item
         if (held.isEmpty()) {
             if (!context.isClientSide()) {
                 context.setHeldItem(stored);

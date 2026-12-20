@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -46,7 +46,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
     public void tickServer(WorldAccess world, BlockPos pos) {
         boolean dirty = false;
 
-        // Start burning a new fuel item if idle and buffer has room
         if (burnRemaining <= 0 && energy < CAPACITY && !fuelStack.isEmpty()) {
             int burnTime = resolveBurnTime(world, fuelStack.itemId());
             if (burnTime > 0) {
@@ -91,7 +90,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
             }
         }
 
-        // Push energy out to adjacent EnergyStorage neighbors
         if (energy > 0L) {
             for (Direction side : Direction.values()) {
                 if (energy <= 0L) {
@@ -161,7 +159,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
         return burnTotal;
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -210,7 +207,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
         return 0L;
     }
 
-    // --- ItemInventory (1 fuel input slot) ---
 
     @Override
     public int getSlotCount() {
@@ -244,7 +240,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
         return slot == SLOT_FUEL;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {

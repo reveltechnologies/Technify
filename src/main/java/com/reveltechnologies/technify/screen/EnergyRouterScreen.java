@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.screen;
+﻿package com.reveltechnologies.technify.screen;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -80,11 +80,8 @@ public final class EnergyRouterScreen implements ScreenHandler {
                 .syncIntervalTicks(2)
                 .showPlayerInventory(false)
                 .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD // ROUTER", 0x66E0FF))
-                // Top-down block preview (48x48 centered at x=76, y=48)
                 .addWidget(new PanelWidget("top_base", 76, 48, 48, 48, 0x1A1E28, 0x3C465A))
-                // Fixed Back input channel (always cyan, not editable)
                 .addWidget(new PanelWidget("top_back", 95, 76, 10, 20, CHANNEL_ON_FILL, CHANNEL_ON_BORDER))
-                // Dynamic Front / Left / Right output channels mirroring draft buttons
                 .addWidget(new PanelWidget(
                         "top_front", 95, 48, 10, 18,
                         draftFront ? CHANNEL_ON_FILL : CHANNEL_OFF_FILL,
@@ -100,9 +97,7 @@ public final class EnergyRouterScreen implements ScreenHandler {
                         draftRight ? CHANNEL_ON_FILL : CHANNEL_OFF_FILL,
                         draftRight ? CHANNEL_ON_BORDER : CHANNEL_OFF_BORDER
                 ))
-                // Central glowing hub
                 .addWidget(new PanelWidget("top_hub", 93, 65, 14, 14, 0x66E0FF, 0xA8F4FF))
-                // Green/Red output toggle buttons
                 .addWidget(ButtonWidget.colored(
                         "btn_front", 80, 31, 40, 14, "FRONT", "toggle_front",
                         draftFront ? COLOR_GREEN : COLOR_RED

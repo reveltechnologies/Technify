@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.registry;
+﻿package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.InteractionResult;
 import com.reveltechnologies.revel_lib.api.ItemSettings;
@@ -22,7 +22,6 @@ public final class ModItems {
     public static final ResourceId HOLOGRAPHIC_LASER_POINTER = LaserPointerItem.Variant.HOLOGRAPHIC.itemId();
     public static final ResourceId LASER_POINTERS_TAG = ResourceId.of(TechnifyMod.MOD_ID, "laser_pointers");
 
-    // Crafting resources & components (library items)
     public static final ResourceId RAW_TITANIUM = ResourceId.of(TechnifyMod.MOD_ID, "raw_titanium");
     public static final ResourceId TITANIUM_INGOT = ResourceId.of(TechnifyMod.MOD_ID, "titanium_ingot");
     public static final ResourceId TITANIUM_PLATE = ResourceId.of(TechnifyMod.MOD_ID, "titanium_plate");

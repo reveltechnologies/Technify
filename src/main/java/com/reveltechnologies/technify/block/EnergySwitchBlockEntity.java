@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -72,7 +72,6 @@ public final class EnergySwitchBlockEntity implements BlockEntityInstance {
         int nextVisual = 0;
 
         if (!lockedNow) {
-            // 1. Pull energy from Back neighbor
             BlockPos backPos = pos.relative(backDir);
             Optional<EnergyStorage> backCap = world.getCapability(backPos, EnergyStorage.CAPABILITY_ID, frontDir);
             if (backCap.isPresent()) {
@@ -88,7 +87,6 @@ public final class EnergySwitchBlockEntity implements BlockEntityInstance {
                 }
             }
 
-            // 2. Push energy to Front neighbor
             if (energy > 0L) {
                 BlockPos frontPos = pos.relative(frontDir);
                 Optional<EnergyStorage> frontCap = world.getCapability(frontPos, EnergyStorage.CAPABILITY_ID, backDir);
@@ -114,7 +112,6 @@ public final class EnergySwitchBlockEntity implements BlockEntityInstance {
             syncNeeded = true;
         }
 
-        // Sync blockstate properties for tinting, lighting, and connections
         if (state.get(EnergySwitchBlock.LEFT_POWERED) != leftNow) {
             world.setBlockStateProperty(pos, EnergySwitchBlock.LEFT_POWERED, leftNow);
         }

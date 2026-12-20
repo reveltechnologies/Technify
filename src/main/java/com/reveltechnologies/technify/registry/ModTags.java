@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.registry;
+﻿package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -22,7 +22,6 @@ public final class ModTags {
     }
 
     public static void register() {
-        // Technify bridge tags (our items + optional #c: / #forge: common tags)
         RegistryService.INSTANCE.registerItemTag(
                 ItemTagSpec.builder(TITANIUM_INGOTS)
                         .addItem(ModItems.TITANIUM_INGOT)
@@ -72,7 +71,6 @@ public final class ModTags {
                         .build()
         );
 
-        // Publish Technify's Titanium into standard common tags for other mods
         publishCommon(ModItems.TITANIUM_INGOT, "c:ingots/titanium", "forge:ingots/titanium", "c:titanium_ingots");
         publishCommon(ModItems.TITANIUM_PLATE, "c:plates/titanium", "forge:plates/titanium", "c:titanium_plates");
         publishCommon(ModItems.RAW_TITANIUM, "c:raw_materials/titanium", "forge:raw_materials/titanium");

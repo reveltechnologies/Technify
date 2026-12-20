@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.item;
+﻿package com.reveltechnologies.technify.item;
 
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
@@ -56,7 +56,6 @@ public final class EnergyCellChargingRecipe implements DynamicRecipeHandler {
                 slotB = i;
                 stackB = stack;
             } else {
-                // More than 2 items in grid
                 return null;
             }
         }
@@ -90,7 +89,6 @@ public final class EnergyCellChargingRecipe implements DynamicRecipeHandler {
             donorSlot = slotB;
             donor = stackB;
         } else {
-            // Two batteries: charge the first one in the grid from the second
             targetSlot = slotA;
             target = stackA;
             donorSlot = slotB;

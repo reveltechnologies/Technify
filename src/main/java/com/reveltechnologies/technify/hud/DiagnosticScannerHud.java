@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.hud;
+﻿package com.reveltechnologies.technify.hud;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -145,7 +145,6 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         if (!holdingScanner) {
             return Optional.empty();
         }
-        // Redirect inspection when looking at a collector rod mounted on top of a Lightning Collector
         if (ModBlocks.COLLECTOR_ROD.equals(world.getBlockId(lookedPos))) {
             BlockPos below = lookedPos.relative(Direction.DOWN);
             if (ModBlocks.LIGHTNING_COLLECTOR.equals(world.getBlockId(below))) {
@@ -394,7 +393,6 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             }
         }
 
-        // Highlight connected cables & machines through walls with thin colored wireframes
         Set<BlockPos> connected = EnergyNetwork.findSystemBlocks(world, lookedPos, MAX_HIGHLIGHT_NODES);
         for (BlockPos nodePos : connected) {
             int color = wireframeColorFor(world, nodePos);

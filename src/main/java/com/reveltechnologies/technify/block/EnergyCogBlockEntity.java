@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -125,7 +125,6 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
         this.reversed = !this.reversed;
     }
 
-    // --- KineticOutput ---
 
     @Override
     public float getGeneratedRpm() {
@@ -147,7 +146,6 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
         return true;
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -191,7 +189,6 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
         return active ? ENERGY_PER_TICK : 0L;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {

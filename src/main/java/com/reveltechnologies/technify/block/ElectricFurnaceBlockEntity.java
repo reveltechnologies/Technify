@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /**
  * Block entity for {@link ElectricFurnaceBlock}.
- * Features 2 slots only (Input and Output — no fuel slot), smelts at ~1.43x vanilla speed
+ * Features 2 slots only (Input and Output â€” no fuel slot), smelts at ~1.43x vanilla speed
  * (140 ticks for standard 200-tick recipes), consumes {@value #ENERGY_PER_TICK} E/t while working,
  * and updates its visual/light state based on working and energy sufficiency.
  */
@@ -89,7 +89,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
                     cookProgress = 0;
                 }
             } else {
-                // Item is ready to smelt, but not enough energy is coming in
                 if (cookProgress > 0) {
                     cookProgress--;
                     dirty = true;
@@ -151,7 +150,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
         return status;
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -195,7 +193,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
         return status == ElectricFurnaceBlock.FurnaceStatus.WORKING ? ENERGY_PER_TICK : 0L;
     }
 
-    // --- ItemInventory (Input + Output only, no fuel slot) ---
 
     @Override
     public int getSlotCount() {
@@ -237,7 +234,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
         return slot == SLOT_OUTPUT;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {

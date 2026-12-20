@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -110,7 +110,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
             default -> 0.0f;
         };
 
-        // 1. Render the placed item inside the top charging prongs
         PartTransform itemTransform = PartTransform.builder()
                 .translate(0.5, 1.15, 0.5)
                 .pivot(0.5, 0.5, 0.5)
@@ -119,11 +118,9 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
                 .build();
         out.add(RenderCommand.item(item.itemId(), itemTransform));
 
-        // 2. Render live glowing battery % bar on the front of the bottom block
         float fill = ItemBattery.getFillRatio(item);
         if (fill > 0.0f) {
             int barColor = fill < 0.3f ? 0xFF4444 : (fill <= 0.8f ? 0x38C6FF : 0x44FF88);
-            // Scale along X anchored at the bar's left edge (x = 3/16) in local model space
             double anchorX = 3.0 / 16.0;
             double barShift = anchorX * (1.0 - fill);
             PartTransform barTransform = PartTransform.builder()
@@ -152,7 +149,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
         return lastChargeRate;
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -196,7 +192,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
         return activelyCharging ? lastChargeRate : 0L;
     }
 
-    // --- ItemInventory (1 slot for the rechargeable item) ---
 
     @Override
     public int getSlotCount() {
@@ -230,7 +225,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
         return slot == 0;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {

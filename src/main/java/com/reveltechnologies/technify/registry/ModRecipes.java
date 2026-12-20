@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.registry;
+﻿package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -71,7 +71,6 @@ public final class ModRecipes {
         Ingredient tiBlock = tag(ModTags.TITANIUM_BLOCKS);
         Ingredient rawTiBlock = tag(ModTags.RAW_TITANIUM_BLOCKS);
 
-        // --- Laser Pointer direct recipes (all 17 variants) + recolor & reset ---
         for (LaserPointerItem.Variant variant : LaserPointerItem.Variant.values()) {
             shaped(
                     variant.itemPath(),
@@ -113,29 +112,24 @@ public final class ModRecipes {
                 mc("glass_pane")
         );
 
-        // --- Dynamic crafting-grid battery charging ---
         RegistryService.INSTANCE.registerRecipe(RecipeSpec.dynamic(
                 id("energy_cell_charging"),
                 new EnergyCellChargingRecipe()
         ));
 
-        // --- Raw Titanium & Ores -> Titanium Ingot (accepts any mod's titanium via tags) ---
         smeltAndBlast("raw_titanium", rawTi, ModItems.TITANIUM_INGOT, 0.7f);
         smeltAndBlast("titanium_ores", tiOre, ModItems.TITANIUM_INGOT, 0.7f);
 
-        // --- Raw Titanium Block <-> Raw Titanium ---
         shaped("raw_titanium_block", ModBlocks.RAW_TITANIUM_BLOCK,
                 List.of("RRR", "RRR", "RRR"),
                 Map.of('R', rawTi));
         shapeless("raw_titanium_from_block", ModItems.RAW_TITANIUM, 9, rawTiBlock);
 
-        // --- Titanium Block <-> Titanium Ingots ---
         shaped("titanium_block", ModBlocks.TITANIUM_BLOCK,
                 List.of("III", "III", "III"),
                 Map.of('I', tiIngot));
         shapeless("titanium_ingot_from_block", ModItems.TITANIUM_INGOT, 9, tiBlock);
 
-        // --- Tier 1: Starter Components & Resources (vanilla + Technify) ---
         shapeless("lapis_dust", ModItems.LAPIS_DUST, 2, mc("lapis_lazuli"), mc("redstone"));
 
         shaped("copper_wire_spool", ModItems.COPPER_WIRE_SPOOL, 2,
@@ -166,7 +160,6 @@ public final class ModRecipes {
                 List.of(" C ", "PLP", "PRP"),
                 Map.of('C', mc("copper_ingot"), 'P', tiPlate, 'L', item(ModItems.LAPIS_CORE), 'R', mc("redstone")));
 
-        // --- Tier 2: Powered Crafting Tools (consume energy via craftEnergyCost) ---
         shaped("arc_welder", ModItems.ARC_WELDER,
                 List.of(" FI", " PE", "N  "),
                 Map.of('F', mc("flint_and_steel"), 'I', item(ModItems.INDUCTION_COIL), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'N', mc("iron_ingot")));
@@ -175,7 +168,6 @@ public final class ModRecipes {
                 List.of(" SD", " CE", "N  "),
                 Map.of('S', mc("shears"), 'D', mc("diamond"), 'C', item(ModItems.CIRCUIT_BOARD), 'E', item(ModItems.ENERGY_CELL), 'N', mc("iron_ingot")));
 
-        // --- Tier 2: Advanced Components (require Arc Welder or Precision Cutter) ---
         shaped("machine_casing", ModItems.MACHINE_CASING,
                 List.of("PNP", "NWN", "PNP"),
                 Map.of('P', tiPlate, 'N', mc("iron_ingot"), 'W', item(ModItems.ARC_WELDER)));
@@ -196,7 +188,6 @@ public final class ModRecipes {
                 List.of(" DK", "EGE", "PCP"),
                 Map.of('D', item(ModItems.LASER_DIODE), 'K', item(ModItems.PRECISION_CUTTER), 'E', mc("ender_pearl"), 'G', item(ModBlocks.HOLOGRAPHIC_GLASS), 'P', tiPlate, 'C', item(ModItems.CIRCUIT_BOARD)));
 
-        // --- Glass ---
         shaped("holographic_glass", ModBlocks.HOLOGRAPHIC_GLASS, 8,
                 List.of("GGG", "GLG", "GGG"),
                 Map.of('G', mc("glass"), 'L', item(ModItems.LAPIS_DUST)));
@@ -204,7 +195,6 @@ public final class ModRecipes {
                 List.of("GGG", "GGG"),
                 Map.of('G', item(ModBlocks.HOLOGRAPHIC_GLASS)));
 
-        // --- Tier 1: Starter Blocks & Machines ---
         shaped("fuel_generator", ModBlocks.FUEL_GENERATOR,
                 List.of("NWN", "IFI", "PSP"),
                 Map.of('N', mc("iron_ingot"), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'I', item(ModItems.INDUCTION_COIL), 'F', mc("furnace"), 'P', tiPlate, 'S', mc("smooth_stone")));
@@ -225,7 +215,6 @@ public final class ModRecipes {
                 List.of(" D ", "DRD", " D "),
                 Map.of('D', item(ModItems.LAPIS_DUST), 'R', mc("redstone_lamp")));
 
-        // --- Tier 2: Machines & Tools ---
         shaped("solar_panel", ModBlocks.SOLAR_PANEL,
                 List.of("VVV", "PMP", "WDW"),
                 Map.of('V', item(ModItems.PHOTOVOLTAIC_CELL), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'D', mc("daylight_detector")));
@@ -262,7 +251,6 @@ public final class ModRecipes {
                 List.of("PNP", "CSC", "PEP"),
                 Map.of('P', tiPlate, 'N', mc("iron_ingot"), 'C', item(ModItems.CIRCUIT_BOARD), 'S', item(ModItems.DISPLAY_SCREEN), 'E', item(ModItems.ENERGY_CELL)));
 
-        // --- Tier 3: High-Power & End-Game ---
         shaped("lightning_collector", ModBlocks.LIGHTNING_COLLECTOR,
                 List.of("IUI", "OMO", "PBP"),
                 Map.of('I', item(ModItems.INDUCTION_COIL), 'U', mc("copper_block"), 'O', mc("obsidian"), 'M', item(ModItems.MACHINE_CASING), 'P', tiPlate, 'B', item(ModItems.CAPACITOR_BANK)));
@@ -275,7 +263,6 @@ public final class ModRecipes {
                 List.of(" H ", "SAS", "LML"),
                 Map.of('H', item(ModItems.HOLOGRAM_EMITTER), 'S', item(ModBlocks.HOLOGRAPHIC_GLASS_PANE), 'A', mc("armor_stand"), 'L', mc("smooth_stone_slab"), 'M', item(ModItems.MACHINE_CASING)));
 
-        // --- Recipe Viewer (JEI / REI / EMI) Charging Info & Indicators ---
         RecipeViewerInfoSpec.Builder chargerInfo = RecipeViewerInfoSpec.builder(id("charger_info"))
                 .workstation(ModBlocks.CHARGER)
                 .titleKey("jei.technify.charger.title")
@@ -316,7 +303,6 @@ public final class ModRecipes {
                         .build()
         );
 
-        // --- Tech Pad Variant Conversions & Energy Router Config ---
         ItemStackData chargedTechPad = ItemBattery.withEnergy(ModItems.TECH_PAD, ModItems.TECH_PAD_CAPACITY);
         RecipeViewerInfoSpec.Builder techPadVariants = RecipeViewerInfoSpec.builder(id("tech_pad_variants"))
                 .workstation(ModItems.TECH_PAD)

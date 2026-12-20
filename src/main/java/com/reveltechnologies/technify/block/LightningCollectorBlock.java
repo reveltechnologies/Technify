@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -107,10 +107,8 @@ public final class LightningCollectorBlock {
                 return;
             }
             if (context.world().isBlockRegistered(VANILLA_LIGHTNING_ROD)) {
-                // Restore the player's vanilla copper lightning rod without breaking it
                 context.world().setBlock(above, VANILLA_LIGHTNING_ROD);
             } else {
-                // Legacy version without vanilla lightning rod: remove the built-in rod too
                 context.world().removeBlock(above);
             }
         }

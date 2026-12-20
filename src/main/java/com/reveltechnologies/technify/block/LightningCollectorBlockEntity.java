@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -49,12 +49,10 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
         boolean hasVanillaRod = world.isBlockRegistered(LightningCollectorBlock.VANILLA_LIGHTNING_ROD);
         ResourceId aboveId = world.getBlockId(rodPos);
 
-        // Retexture player-placed vanilla copper lightning rod into the Technify collector rod
         if (hasVanillaRod && LightningCollectorBlock.VANILLA_LIGHTNING_ROD.equals(aboveId)) {
             world.setBlock(rodPos, ModBlocks.COLLECTOR_ROD);
             aboveId = ModBlocks.COLLECTOR_ROD;
         } else if (!hasVanillaRod) {
-            // Legacy MC version without copper lightning rods: ensure built-in rod spawns when space is clear
             if (ModBlocks.COLLECTOR_ROD.equals(aboveId)) {
                 builtInRodSpawned = true;
             } else if (!builtInRodSpawned && world.isAir(rodPos)) {
@@ -67,7 +65,6 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
 
         boolean hasRod = ModBlocks.COLLECTOR_ROD.equals(aboveId);
 
-        // Handle lightning rod powered flash decay
         if (rodFlashTicks > 0) {
             rodFlashTicks--;
             dirty = true;
@@ -76,7 +73,6 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
             }
         }
 
-        // Attract lightning strikes during thunderstorms when a rod is mounted and can see the sky
         if (hasRod && world.isThundering() && world.canSeeSky(rodPos)) {
             stormStrikeCooldown--;
             dirty = true;
@@ -87,7 +83,6 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
             }
         }
 
-        // Slowly push energy to adjacent systems and always apply passive decay
         lastOutputPerTick = 0L;
         if (energy > 0L) {
             long remainingBudget = Math.min(energy, MAX_EXTRACT_PER_TICK);

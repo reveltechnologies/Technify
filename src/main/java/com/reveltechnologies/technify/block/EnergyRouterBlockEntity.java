@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -56,7 +56,6 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
         Direction backDir = currentFacing.opposite();
         int nextVisual = 0;
 
-        // 1. Pull energy from fixed Back input side
         BlockPos backPos = pos.relative(backDir);
         Optional<EnergyStorage> backCap = world.getCapability(backPos, EnergyStorage.CAPABILITY_ID, currentFacing);
         if (backCap.isPresent()) {
@@ -72,7 +71,6 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
             }
         }
 
-        // 2. Push energy ONLY to enabled output sides (if all disabled, acts as a dead end)
         List<Direction> enabledDirs = getEnabledOutputDirections();
         if (energy > 0L && !enabledDirs.isEmpty()) {
             long share = Math.max(1L, Math.min(energy, TRANSFER_RATE) / enabledDirs.size());
