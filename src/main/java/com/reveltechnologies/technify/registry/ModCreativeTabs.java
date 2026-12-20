@@ -35,22 +35,27 @@ public final class ModCreativeTabs {
                 .addEntry(ModBlocks.ENERGY_LAMP, 23)
                 .addEntry(ModBlocks.HOLOGRAPHIC_GLASS, 24)
                 .addEntry(ModBlocks.HOLOGRAPHIC_GLASS_PANE, 25)
-                .addEntry(ModItems.GUNMETAL_INGOT, 26)
-                .addEntry(ModItems.GUNMETAL_PLATE, 27)
-                .addEntry(ModItems.MACHINE_CASING, 28)
-                .addEntry(ModItems.LAPIS_DUST, 29)
-                .addEntry(ModItems.LAPIS_CORE, 30)
-                .addEntry(ModItems.ENERGY_CELL, 31)
-                .addEntry(ModItems.CAPACITOR_BANK, 32)
-                .addEntry(ModItems.CIRCUIT_BOARD, 33)
-                .addEntry(ModItems.DISPLAY_SCREEN, 34)
-                .addEntry(ModItems.PHOTOVOLTAIC_CELL, 35)
-                .addEntry(ModItems.INDUCTION_COIL, 36)
-                .addEntry(ModItems.COPPER_WIRE_SPOOL, 37)
-                .addEntry(ModItems.HOLOGRAM_EMITTER, 38)
-                .addEntry(ModItems.LASER_DIODE, 39);
+                .addEntry(ModBlocks.TITANIUM_ORE, 26)
+                .addEntry(ModBlocks.DEEPSLATE_TITANIUM_ORE, 27)
+                .addEntry(ModBlocks.RAW_TITANIUM_BLOCK, 28)
+                .addEntry(ModBlocks.TITANIUM_BLOCK, 29)
+                .addEntry(ModItems.RAW_TITANIUM, 30)
+                .addEntry(ModItems.TITANIUM_INGOT, 31)
+                .addEntry(ModItems.TITANIUM_PLATE, 32)
+                .addEntry(ModItems.MACHINE_CASING, 33)
+                .addEntry(ModItems.LAPIS_DUST, 34)
+                .addEntry(ModItems.LAPIS_CORE, 35)
+                .addEntry(ModItems.ENERGY_CELL, 36)
+                .addEntry(ModItems.CAPACITOR_BANK, 37)
+                .addEntry(ModItems.CIRCUIT_BOARD, 38)
+                .addEntry(ModItems.DISPLAY_SCREEN, 39)
+                .addEntry(ModItems.PHOTOVOLTAIC_CELL, 40)
+                .addEntry(ModItems.INDUCTION_COIL, 41)
+                .addEntry(ModItems.COPPER_WIRE_SPOOL, 42)
+                .addEntry(ModItems.HOLOGRAM_EMITTER, 43)
+                .addEntry(ModItems.LASER_DIODE, 44);
 
-        int pointerOrder = 50;
+        int pointerOrder = 55;
         for (LaserPointerItem.Variant variant : LaserPointerItem.Variant.values()) {
             if (variant == LaserPointerItem.Variant.CYAN || variant == LaserPointerItem.Variant.HOLOGRAPHIC) {
                 continue;

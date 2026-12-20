@@ -4,9 +4,11 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -42,6 +44,21 @@ public final class ItemBattery {
 
     public static Optional<BatterySpec> getSpec(ResourceId itemId) {
         return itemId != null ? Optional.ofNullable(SPECS.get(itemId)) : Optional.empty();
+    }
+
+    public static Set<ResourceId> getRegisteredIds() {
+        return Collections.unmodifiableSet(SPECS.keySet());
+    }
+
+    public static ItemStackData withEnergy(ResourceId itemId, long energy) {
+        BatterySpec spec = SPECS.get(itemId);
+        if (spec == null) {
+            return ItemStackData.of(itemId, 1);
+        }
+        long clamped = Math.max(0L, Math.min(spec.capacity(), energy));
+        DataTag tag = new DataTag();
+        tag.putLong(TAG_ENERGY, clamped);
+        return ItemStackData.of(itemId, 1).withData(tag);
     }
 
     public static boolean isRechargeable(ItemStackData stack) {

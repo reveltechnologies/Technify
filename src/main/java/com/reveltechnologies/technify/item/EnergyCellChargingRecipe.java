@@ -1,7 +1,9 @@
 package com.reveltechnologies.technify.item;
 
+import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.resource.DynamicRecipeHandler;
+import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 import com.reveltechnologies.technify.registry.ModItems;
 
@@ -125,5 +127,53 @@ public final class EnergyCellChargingRecipe implements DynamicRecipeHandler {
             );
         }
         return remaining;
+    }
+
+    @Override
+    public List<DisplayExample> getDisplayExamples() {
+        List<DisplayExample> examples = new ArrayList<>();
+        ResourceId[] targets = {
+                ModItems.DIAGNOSTIC_SCANNER,
+                ModItems.VISOR,
+                ModItems.TECH_PAD,
+                ModItems.ARC_WELDER,
+                ModItems.PRECISION_CUTTER,
+                ModItems.LASER_POINTER,
+                ModItems.HOLOGRAPHIC_LASER_POINTER
+        };
+        ItemStackData fullCell = ItemBattery.withEnergy(ModItems.ENERGY_CELL, ModItems.ENERGY_CELL_CAPACITY);
+        ItemStackData fullBank = ItemBattery.withEnergy(ModItems.CAPACITOR_BANK, ModItems.CAPACITOR_BANK_CAPACITY);
+
+        for (ResourceId target : targets) {
+            ItemStackData emptyTarget = ItemBattery.withEnergy(target, 0L);
+            ItemStackData fromCell = ItemBattery.chargeInstant(emptyTarget, ModItems.ENERGY_CELL_CAPACITY).stack();
+            examples.add(new DisplayExample(
+                    ResourceId.of(TechnifyMod.MOD_ID, "charge_" + target.path() + "_with_cell"),
+                    List.of(emptyTarget, fullCell),
+                    fromCell,
+                    "jei.technify.charging.non_battery"
+            ));
+            ItemStackData fromBank = ItemBattery.chargeInstant(emptyTarget, ModItems.CAPACITOR_BANK_CAPACITY).stack();
+            examples.add(new DisplayExample(
+                    ResourceId.of(TechnifyMod.MOD_ID, "charge_" + target.path() + "_with_bank"),
+                    List.of(emptyTarget, fullBank),
+                    fromBank,
+                    "jei.technify.charging.non_battery"
+            ));
+        }
+
+        examples.add(new DisplayExample(
+                ResourceId.of(TechnifyMod.MOD_ID, "charge_cell_with_cell"),
+                List.of(ItemBattery.withEnergy(ModItems.ENERGY_CELL, 0L), fullCell),
+                fullCell,
+                "jei.technify.charging.two_batteries"
+        ));
+        examples.add(new DisplayExample(
+                ResourceId.of(TechnifyMod.MOD_ID, "charge_bank_with_cell"),
+                List.of(ItemBattery.withEnergy(ModItems.CAPACITOR_BANK, 0L), fullCell),
+                ItemBattery.withEnergy(ModItems.CAPACITOR_BANK, ModItems.ENERGY_CELL_CAPACITY),
+                "jei.technify.charging.two_batteries"
+        ));
+        return examples;
     }
 }

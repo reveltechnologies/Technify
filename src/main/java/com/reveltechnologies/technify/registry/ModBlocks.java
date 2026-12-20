@@ -2,6 +2,10 @@ package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockSettings;
+import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
+import com.reveltechnologies.revel_lib.api.block.MiningTier;
+import com.reveltechnologies.revel_lib.api.block.MiningTool;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ChargerBlock;
 import com.reveltechnologies.technify.block.CollectorRodBlock;
@@ -37,6 +41,10 @@ public final class ModBlocks {
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
     public static final ResourceId HOLOGRAPHIC_GLASS = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass");
     public static final ResourceId HOLOGRAPHIC_GLASS_PANE = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass_pane");
+    public static final ResourceId TITANIUM_ORE = ResourceId.of(TechnifyMod.MOD_ID, "titanium_ore");
+    public static final ResourceId DEEPSLATE_TITANIUM_ORE = ResourceId.of(TechnifyMod.MOD_ID, "deepslate_titanium_ore");
+    public static final ResourceId RAW_TITANIUM_BLOCK = ResourceId.of(TechnifyMod.MOD_ID, "raw_titanium_block");
+    public static final ResourceId TITANIUM_BLOCK = ResourceId.of(TechnifyMod.MOD_ID, "titanium_block");
 
     private ModBlocks() {
     }
@@ -58,5 +66,61 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS, HolographicGlassBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS_PANE, HolographicGlassPaneBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(
+                TITANIUM_ORE,
+                BlockSettings.builder()
+                        .strength(3.0f, 3.0f)
+                        .requiresCorrectToolForDrops()
+                        .miningTool(MiningTool.PICKAXE)
+                        .miningTier(MiningTier.IRON)
+                        .soundGroup(BlockSoundGroup.STONE)
+                        .mapColorRgb(0x6E7278)
+                        .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/titanium_ore"))
+                        .dropsItem(ModItems.RAW_TITANIUM)
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
+        RegistryService.INSTANCE.registerBlock(
+                DEEPSLATE_TITANIUM_ORE,
+                BlockSettings.builder()
+                        .strength(4.5f, 3.0f)
+                        .requiresCorrectToolForDrops()
+                        .miningTool(MiningTool.PICKAXE)
+                        .miningTier(MiningTier.IRON)
+                        .soundGroup(BlockSoundGroup.DEEPSLATE)
+                        .mapColorRgb(0x4B4E54)
+                        .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/deepslate_titanium_ore"))
+                        .dropsItem(ModItems.RAW_TITANIUM)
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
+        RegistryService.INSTANCE.registerBlock(
+                RAW_TITANIUM_BLOCK,
+                BlockSettings.builder()
+                        .strength(5.0f, 6.0f)
+                        .requiresCorrectToolForDrops()
+                        .miningTool(MiningTool.PICKAXE)
+                        .miningTier(MiningTier.IRON)
+                        .soundGroup(BlockSoundGroup.STONE)
+                        .mapColorRgb(0x66707E)
+                        .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/raw_titanium_block"))
+                        .dropsSelf()
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
+        RegistryService.INSTANCE.registerBlock(
+                TITANIUM_BLOCK,
+                BlockSettings.builder()
+                        .strength(5.0f, 6.0f)
+                        .requiresCorrectToolForDrops()
+                        .miningTool(MiningTool.PICKAXE)
+                        .miningTier(MiningTier.IRON)
+                        .soundGroup(BlockSoundGroup.METAL)
+                        .mapColorRgb(0x6A7B92)
+                        .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/titanium_block"))
+                        .dropsSelf()
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
     }
 }

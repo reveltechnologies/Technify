@@ -22,9 +22,10 @@ public final class ModItems {
     public static final ResourceId HOLOGRAPHIC_LASER_POINTER = LaserPointerItem.Variant.HOLOGRAPHIC.itemId();
     public static final ResourceId LASER_POINTERS_TAG = ResourceId.of(TechnifyMod.MOD_ID, "laser_pointers");
 
-    // Crafting resources & components (library items; no recipes yet)
-    public static final ResourceId GUNMETAL_INGOT = ResourceId.of(TechnifyMod.MOD_ID, "gunmetal_ingot");
-    public static final ResourceId GUNMETAL_PLATE = ResourceId.of(TechnifyMod.MOD_ID, "gunmetal_plate");
+    // Crafting resources & components (library items)
+    public static final ResourceId RAW_TITANIUM = ResourceId.of(TechnifyMod.MOD_ID, "raw_titanium");
+    public static final ResourceId TITANIUM_INGOT = ResourceId.of(TechnifyMod.MOD_ID, "titanium_ingot");
+    public static final ResourceId TITANIUM_PLATE = ResourceId.of(TechnifyMod.MOD_ID, "titanium_plate");
     public static final ResourceId MACHINE_CASING = ResourceId.of(TechnifyMod.MOD_ID, "machine_casing");
     public static final ResourceId LAPIS_DUST = ResourceId.of(TechnifyMod.MOD_ID, "lapis_dust");
     public static final ResourceId LAPIS_CORE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_core");
@@ -126,8 +127,9 @@ public final class ModItems {
             ItemBattery.register(id, LaserPointerItem.CAPACITY, LaserPointerItem.CHARGE_RATE);
         }
 
-        registerComponent(GUNMETAL_INGOT);
-        registerComponent(GUNMETAL_PLATE);
+        registerComponent(RAW_TITANIUM);
+        registerComponent(TITANIUM_INGOT);
+        registerComponent(TITANIUM_PLATE);
         registerComponent(MACHINE_CASING);
         registerComponent(LAPIS_DUST, ComponentItemBehaviors.consumableEnergyKick(50L));
         registerComponent(LAPIS_CORE, ComponentItemBehaviors.consumableEnergyKick(100L));

@@ -9,6 +9,8 @@ import com.reveltechnologies.technify.registry.ModItems;
 import com.reveltechnologies.technify.registry.ModRecipes;
 import com.reveltechnologies.technify.registry.ModScreens;
 import com.reveltechnologies.technify.registry.ModSounds;
+import com.reveltechnologies.technify.registry.ModTags;
+import com.reveltechnologies.technify.registry.ModWorldgen;
 
 public class TechnifyMod implements RevelLibMod {
     public static final String MOD_ID = "technify";
@@ -18,6 +20,8 @@ public class TechnifyMod implements RevelLibMod {
         ModSounds.register();
         ModItems.register();
         ModBlocks.register();
+        ModWorldgen.register();
+        ModTags.register();
         ModRecipes.register();
         ModBlockEntities.register();
         ModScreens.register();
