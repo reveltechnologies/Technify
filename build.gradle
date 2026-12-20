@@ -123,3 +123,5 @@ publishing {
         }
     }
 }
+
+apply from: file('gradle/revel-runclient.gradle')

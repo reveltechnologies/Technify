@@ -36,6 +36,10 @@ for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
 
+if not defined JAVA_HOME (
+    for /d %%d in ("C:\Program Files\Eclipse Adoptium\jdk-21*") do if exist "%%~fd\bin\java.exe" set "JAVA_HOME=%%~fd"
+)
+
 @rem Find java.exe
 if defined JAVA_HOME goto findJavaFromJavaHome
 
@@ -68,8 +72,11 @@ goto fail
 :execute
 @rem Setup the command line
 
-set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
+set CLASSPATH=gradle\wrapper\gradle-wrapper.jar
+if not exist "%CLASSPATH%" set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
 
+
+if not defined GRADLE_USER_HOME if exist "C:\Users\Public\.gradle" set GRADLE_USER_HOME=C:\Users\Public\.gradle
 
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*

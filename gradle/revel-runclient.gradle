@@ -1,0 +1,678 @@
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.regex.Pattern
+
+def requestedTasks = new ArrayList<String>(gradle.startParameter.taskNames)
+def wantsRunClient = requestedTasks.any { it.equalsIgnoreCase('runclient') }
+
+def parsedLoader = (project.findProperty('loader') ?: '').toString().trim()
+def parsedMcVersion = (project.findProperty('mc') ?: project.findProperty('mcVersion') ?: '').toString().trim()
+
+def mcPattern = ~/^(\d+\.\d+(?:\.\d+)*(?:-[a-zA-Z0-9._-]+)?|\d+w\d+[a-z])$/
+def loaderPattern = ~/^[a-zA-Z][a-zA-Z0-9_-]*$/
+
+if (wantsRunClient) {
+    for (String token : requestedTasks) {
+        if (token.equalsIgnoreCase('runclient')) {
+            continue
+        }
+        if (token.startsWith(':')) {
+            continue
+        }
+        if (parsedMcVersion.isEmpty() && (token ==~ mcPattern)) {
+            parsedMcVersion = token
+            if (tasks.findByName(token) == null) {
+                tasks.register(token) {
+                    group = 'verification'
+                    description = 'Internal argument placeholder for runclient'
+                }
+            }
+        } else if (parsedLoader.isEmpty() && (token ==~ loaderPattern) && tasks.findByName(token) == null) {
+            parsedLoader = token.toLowerCase(Locale.ROOT)
+            tasks.register(token) {
+                group = 'verification'
+                description = 'Internal argument placeholder for runclient'
+            }
+        }
+    }
+}
+
+def parseVersionTuple = { String raw ->
+    if (raw == null) {
+        return null
+    }
+    def cleaned = raw.trim()
+    if (cleaned.startsWith('v') || cleaned.startsWith('V')) {
+        cleaned = cleaned.substring(1)
+    }
+    def dashIdx = cleaned.indexOf('-')
+    if (dashIdx >= 0) {
+        cleaned = cleaned.substring(0, dashIdx)
+    }
+    if (!(cleaned ==~ /^\d+(?:\.\d+)*$/)) {
+        return null
+    }
+    def parts = cleaned.tokenize('.').collect { it as int }
+    while (parts.size() < 4) {
+        parts.add(0)
+    }
+    return [
+            raw  : raw.trim(),
+            base4: parts.subList(0, 4),
+            sub  : parts.size() >= 5 ? parts[4] : 0,
+            parts: parts
+    ]
+}
+
+def compareBase4 = { List<Integer> a, List<Integer> b ->
+    for (int i = 0; i < 4; i++) {
+        int cmp = Integer.compare(a[i], b[i])
+        if (cmp != 0) {
+            return cmp
+        }
+    }
+    return 0
+}
+
+def compareFullVersion = { List<Integer> a, List<Integer> b ->
+    int len = Math.max(a.size(), b.size())
+    for (int i = 0; i < len; i++) {
+        int av = i < a.size() ? a[i] : 0
+        int bv = i < b.size() ? b[i] : 0
+        int cmp = Integer.compare(av, bv)
+        if (cmp != 0) {
+            return cmp
+        }
+    }
+    return 0
+}
+
+def isInRange = { List<Integer> candidateBase4, List<Integer> minVer, List<Integer> maxVer ->
+    return compareBase4(candidateBase4, minVer) >= 0 && compareBase4(candidateBase4, maxVer) < 0
+}
+
+def detectJavaVersion = { String mcVer, Properties branchProps ->
+    for (String key : ['java_version', 'javaVersion']) {
+        def val = branchProps?.getProperty(key)?.trim()
+        if (val && (val ==~ /^\d+$/)) {
+            return val as int
+        }
+    }
+    def cleaned = mcVer.tokenize('-')[0]
+    def parts = cleaned.tokenize('.')
+    if (parts.size() >= 2 && (parts[0] ==~ /^\d+$/) && (parts[1] ==~ /^\d+$/)) {
+        int major = parts[0] as int
+        int minor = parts[1] as int
+        int patch = (parts.size() >= 3 && (parts[2] ==~ /^\d+$/)) ? (parts[2] as int) : 0
+        if (major > 1 || minor > 20 || (minor == 20 && patch >= 5)) {
+            return 21
+        }
+    }
+    return 17
+}
+
+def resolveGithubToken = {
+    def token = project.findProperty('gpr.key')?.toString()?.trim()
+    if (!token) {
+        token = System.getenv('GITHUB_TOKEN')?.trim()
+    }
+    return token ?: null
+}
+
+def fetchUrl = { String urlString, boolean githubApi = false ->
+    String current = urlString
+    String token = resolveGithubToken()
+    for (int redirects = 0; redirects < 6; redirects++) {
+        def conn = (HttpURLConnection) new URL(current).openConnection()
+        conn.instanceFollowRedirects = false
+        conn.connectTimeout = 15000
+        conn.readTimeout = 30000
+        conn.setRequestProperty('User-Agent', 'Revel-Lib-RunClient')
+        if (githubApi) {
+            conn.setRequestProperty('Accept', 'application/vnd.github+json')
+        }
+        if (token && (current.contains('api.github.com') || current.contains('github.com'))) {
+            conn.setRequestProperty('Authorization', "Bearer ${token}")
+        }
+        int status = conn.responseCode
+        if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+            def loc = conn.getHeaderField('Location')
+            conn.disconnect()
+            if (!loc) {
+                return [status: status, body: '', error: 'Redirect missing Location header']
+            }
+            current = loc
+            continue
+        }
+        def stream = (status >= 200 && status < 300) ? conn.inputStream : conn.errorStream
+        def text = stream != null ? stream.getText('UTF-8') : ''
+        conn.disconnect()
+        return [status: status, body: text, error: status >= 200 && status < 300 ? null : "HTTP ${status}"]
+    }
+    return [status: 0, body: '', error: 'Too many redirects']
+}
+
+def downloadFile = { String urlString, File destFile ->
+    String current = urlString
+    String token = resolveGithubToken()
+    for (int redirects = 0; redirects < 6; redirects++) {
+        def conn = (HttpURLConnection) new URL(current).openConnection()
+        conn.instanceFollowRedirects = false
+        conn.connectTimeout = 15000
+        conn.readTimeout = 60000
+        conn.setRequestProperty('User-Agent', 'Revel-Lib-RunClient')
+        conn.setRequestProperty('Accept', 'application/octet-stream')
+        if (token && (current.contains('api.github.com') || current.contains('github.com'))) {
+            conn.setRequestProperty('Authorization', "Bearer ${token}")
+        }
+        int status = conn.responseCode
+        if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+            def loc = conn.getHeaderField('Location')
+            conn.disconnect()
+            if (!loc) {
+                throw new IOException("Redirect missing Location header for ${urlString}")
+            }
+            current = loc
+            continue
+        }
+        if (status < 200 || status >= 300) {
+            conn.disconnect()
+            throw new IOException("Failed to download ${urlString}: HTTP ${status}")
+        }
+        destFile.parentFile.mkdirs()
+        def tmpFile = new File(destFile.parentFile, "${destFile.name}.part")
+        conn.inputStream.withStream { input ->
+            tmpFile.withOutputStream { output ->
+                input.transferTo(output)
+            }
+        }
+        conn.disconnect()
+        Files.move(tmpFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        return
+    }
+    throw new IOException("Too many redirects while downloading ${urlString}")
+}
+
+tasks.register('runclient') {
+    group = 'revel'
+    description = 'Checks Revel Lib branch & downloads matching release JAR to run the client: ./gradlew runclient <loader> <mcVersion>'
+    dependsOn tasks.named('jar')
+
+    doLast {
+        def loader = parsedLoader?.trim()?.toLowerCase(Locale.ROOT)
+        def mcVersion = parsedMcVersion?.trim()
+        if (!loader || !mcVersion) {
+            logger.warn("Cannot run client: missing loader or Minecraft version.")
+            logger.warn("Usage: ./gradlew runclient <loader> <mcVersion>   (or -Ploader=<loader> -Pmc=<mcVersion>)")
+            return
+        }
+
+        def commonVersionRaw = project.findProperty('revel_lib_version')?.toString()?.trim()
+        def minParsed = parseVersionTuple(commonVersionRaw)
+        if (minParsed == null) {
+            logger.warn("Cannot run client: invalid or missing revel_lib_version ('${commonVersionRaw}') in gradle.properties.")
+            return
+        }
+
+        List<Integer> minVer = new ArrayList<Integer>(minParsed.base4)
+        List<Integer> maxVer = new ArrayList<Integer>([minVer[0], minVer[1], minVer[2] + 1, minVer[3]])
+        def minVerText = minVer.join('.')
+        def maxVerText = maxVer.join('.')
+
+        def repoSlug = (project.findProperty('revel_lib_repo_slug') ?: 'reveltechnologies/Revel-Lib').toString().trim()
+        def branchName = "${mcVersion}-${loader}"
+        def propsUrl = "https://raw.githubusercontent.com/${repoSlug}/${branchName}/gradle.properties"
+
+        def assetRegex = Pattern.compile(
+                '^revel[_-]lib-([0-9]+(?:\\.[0-9]+)*)-' + Pattern.quote(mcVersion) + '-' + Pattern.quote(loader) + '\\.jar$',
+                Pattern.CASE_INSENSITIVE
+        )
+
+        def cacheRoot = new File(rootProject.projectDir, '.gradle/revel-runclient')
+        def runDir = new File(rootProject.projectDir, 'run')
+        def modsDir = new File(runDir, 'mods')
+
+        File existingRevelJar = null
+        def existingRevelVer = null
+        if (modsDir.isDirectory()) {
+            modsDir.listFiles()?.each { existing ->
+                if (!existing.isFile() || existing.length() == 0L) {
+                    return
+                }
+                def lower = existing.name.toLowerCase(Locale.ROOT)
+                if (!lower.endsWith('.jar') || lower.endsWith('-sources.jar') || lower.endsWith('-javadoc.jar') || lower.endsWith('-dev.jar')) {
+                    return
+                }
+                def matcher = assetRegex.matcher(existing.name)
+                if (!matcher.matches()) {
+                    return
+                }
+                def embeddedVer = parseVersionTuple(matcher.group(1))
+                if (embeddedVer == null || !isInRange(embeddedVer.base4, minVer, maxVer)) {
+                    return
+                }
+                if (existingRevelJar == null || compareFullVersion(embeddedVer.parts, existingRevelVer.parts) > 0) {
+                    existingRevelJar = existing
+                    existingRevelVer = embeddedVer
+                }
+            }
+        }
+
+        def branchProps = new Properties()
+        boolean reusingExistingJar = existingRevelJar != null
+        def harnessDir = new File(cacheRoot, "launcher/${branchName}")
+        def harnessSettingsFile = new File(harnessDir, 'settings.gradle')
+        def harnessBuildFile = new File(harnessDir, 'build.gradle')
+        boolean harnessAlreadyExists = harnessSettingsFile.isFile() && harnessBuildFile.isFile()
+
+        if (reusingExistingJar) {
+            logger.lifecycle("Found existing compatible Revel Lib jar '${existingRevelJar.name}' (v${existingRevelVer.raw}) in ${modsDir}; reusing it without re-searching GitHub Releases.")
+            if (!harnessAlreadyExists) {
+                def bestEffortProps = fetchUrl(propsUrl, false)
+                if (bestEffortProps.status >= 200 && bestEffortProps.status < 300) {
+                    branchProps.load(new StringReader(bestEffortProps.body))
+                }
+            }
+        } else {
+            logger.lifecycle("Checking Revel Lib branch '${branchName}' (${repoSlug})...")
+            def propsRes = fetchUrl(propsUrl, false)
+            if (propsRes.status == 404) {
+                logger.warn("Cannot run client: branch '${branchName}' was not found in ${repoSlug}.")
+                def branchesRes = fetchUrl("https://api.github.com/repos/${repoSlug}/branches?per_page=100", true)
+                if (branchesRes.status >= 200 && branchesRes.status < 300) {
+                    def parsedBranches = new JsonSlurper().parseText(branchesRes.body)
+                    def available = parsedBranches.collect { it.name?.toString() }.findAll {
+                        it && it != 'common-api' && it != 'main' && it != 'master' && it != 'gh-pages'
+                    }
+                    if (!available.isEmpty()) {
+                        logger.warn("Available loader branches: ${available.join(', ')}")
+                    }
+                }
+                return
+            }
+            if (propsRes.status < 200 || propsRes.status >= 300) {
+                logger.warn("Cannot run client: failed to read gradle.properties from branch '${branchName}' (${propsRes.error}).")
+                return
+            }
+
+            branchProps.load(new StringReader(propsRes.body))
+
+            def branchVerRaw = null
+            for (String key : ['mod_version', 'revel_lib_version', 'version']) {
+                def val = branchProps.getProperty(key)?.trim()
+                if (val) {
+                    branchVerRaw = val
+                    break
+                }
+            }
+            def branchVer = parseVersionTuple(branchVerRaw)
+            if (branchVer == null) {
+                logger.warn("Cannot run client: branch '${branchName}' has no readable version in gradle.properties.")
+                return
+            }
+            if (compareBase4(branchVer.base4, minVer) < 0) {
+                logger.warn("Cannot run client: branch '${branchName}' is on version ${branchVer.raw}, which is lower than required Revel Lib version ${minVerText}.")
+                return
+            }
+
+            logger.lifecycle("Branch '${branchName}' version is ${branchVer.raw} (meets >= ${minVerText}). Searching GitHub Releases in [${minVerText}, ${maxVerText})...")
+
+            def slurper = new JsonSlurper()
+            def compatibleReleases = []
+            for (int page = 1; page <= 10; page++) {
+                def relUrl = "https://api.github.com/repos/${repoSlug}/releases?per_page=100&page=${page}"
+                def relRes = fetchUrl(relUrl, true)
+                if (relRes.status < 200 || relRes.status >= 300) {
+                    logger.warn("Cannot run client: failed to query GitHub Releases (${relRes.error}).")
+                    return
+                }
+                def pageList = slurper.parseText(relRes.body)
+                if (!(pageList instanceof List) || pageList.isEmpty()) {
+                    break
+                }
+                for (def rel : pageList) {
+                    if (rel.draft == true) {
+                        continue
+                    }
+                    def relTag = rel.tag_name?.toString() ?: rel.name?.toString()
+                    def relVer = parseVersionTuple(relTag)
+                    if (relVer != null && isInRange(relVer.base4, minVer, maxVer)) {
+                        compatibleReleases.add([release: rel, ver: relVer])
+                    }
+                }
+                if (pageList.size() < 100) {
+                    break
+                }
+            }
+
+            if (compatibleReleases.isEmpty()) {
+                logger.warn("Cannot run client: no GitHub Release found in range [${minVerText}, ${maxVerText}) for ${repoSlug}.")
+                return
+            }
+
+            compatibleReleases.sort { a, b -> compareFullVersion(b.ver.parts, a.ver.parts) }
+
+            def selectedAsset = null
+            def selectedReleaseTag = null
+            def selectedAssetVer = null
+
+            for (def entry : compatibleReleases) {
+                def rel = entry.release
+                def assets = (rel.assets instanceof List) ? rel.assets : []
+                def bestInRelease = null
+                def bestVerInRelease = null
+                for (def asset : assets) {
+                    def name = asset.name?.toString() ?: ''
+                    def lower = name.toLowerCase(Locale.ROOT)
+                    if (!lower.endsWith('.jar') || lower.endsWith('-sources.jar') || lower.endsWith('-javadoc.jar') || lower.endsWith('-dev.jar')) {
+                        continue
+                    }
+                    def matcher = assetRegex.matcher(name)
+                    if (!matcher.matches()) {
+                        continue
+                    }
+                    def embeddedVer = parseVersionTuple(matcher.group(1))
+                    if (embeddedVer == null || !isInRange(embeddedVer.base4, minVer, maxVer)) {
+                        continue
+                    }
+                    if (bestInRelease == null || compareFullVersion(embeddedVer.parts, bestVerInRelease.parts) > 0) {
+                        bestInRelease = asset
+                        bestVerInRelease = embeddedVer
+                    }
+                }
+                if (bestInRelease != null) {
+                    selectedAsset = bestInRelease
+                    selectedReleaseTag = rel.tag_name?.toString() ?: rel.name?.toString()
+                    selectedAssetVer = bestVerInRelease
+                    break
+                }
+                logger.lifecycle("Release ${rel.tag_name} has no matching revel_lib-*-${mcVersion}-${loader}.jar; checking older releases in range...")
+            }
+
+            if (selectedAsset == null) {
+                logger.warn("Cannot run client: checked ${compatibleReleases.size()} release(s) in [${minVerText}, ${maxVerText}) but found no matching revel_lib-*-${mcVersion}-${loader}.jar.")
+                return
+            }
+
+            def jarsCacheDir = new File(cacheRoot, 'jars')
+            jarsCacheDir.mkdirs()
+
+            def cachedRevelJar = new File(jarsCacheDir, selectedAsset.name.toString())
+            if (!cachedRevelJar.isFile() || cachedRevelJar.length() == 0L) {
+                logger.lifecycle("Downloading ${selectedAsset.name} from release ${selectedReleaseTag}...")
+                downloadFile(selectedAsset.browser_download_url.toString(), cachedRevelJar)
+            } else {
+                logger.lifecycle("Using cached ${selectedAsset.name} from release ${selectedReleaseTag}.")
+            }
+
+            modsDir.mkdirs()
+            modsDir.listFiles()?.each { existing ->
+                if (!existing.isFile() || !existing.name.endsWith('.jar')) {
+                    return
+                }
+                def lower = existing.name.toLowerCase(Locale.ROOT)
+                if (lower.startsWith('revel_lib-') || lower.startsWith('revel-lib-')) {
+                    existing.delete()
+                }
+            }
+            Files.copy(cachedRevelJar.toPath(), new File(modsDir, cachedRevelJar.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
+            existingRevelJar = new File(modsDir, cachedRevelJar.name)
+            existingRevelVer = selectedAssetVer
+        }
+
+        def jarTask = tasks.named('jar').get()
+        def modJar = jarTask.archiveFile.get().asFile
+        if (!modJar.exists()) {
+            logger.warn("Cannot run client: built mod jar not found at ${modJar}.")
+            return
+        }
+
+        modsDir.mkdirs()
+        def modId = (project.findProperty('mod_id') ?: project.name).toString().trim()
+        modsDir.listFiles()?.each { existing ->
+            if (existing.isFile() && existing.name.startsWith("${modId}-") && existing.name.endsWith('.jar')) {
+                existing.delete()
+            }
+        }
+        Files.copy(modJar.toPath(), new File(modsDir, modJar.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
+        logger.lifecycle("Staged ${existingRevelJar.name} (v${existingRevelVer.raw}) and ${modJar.name} into ${modsDir}.")
+
+        def escapedRunDir = runDir.absolutePath.replace('\\', '/')
+        if (!(reusingExistingJar && harnessAlreadyExists)) {
+            harnessDir.mkdirs()
+            def javaVersion = detectJavaVersion(mcVersion, branchProps)
+
+            def remoteHarnessUrl = "https://raw.githubusercontent.com/${repoSlug}/${branchName}/gradle/runclient-harness.gradle"
+            def remoteHarnessRes = fetchUrl(remoteHarnessUrl, false)
+
+        String settingsContent
+        String buildContent
+
+        if (remoteHarnessRes.status >= 200 && remoteHarnessRes.status < 300 && remoteHarnessRes.body.trim()) {
+            settingsContent = """pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'revel-runclient-launcher'
+"""
+            buildContent = remoteHarnessRes.body
+        } else if (loader == 'neoforge') {
+            def neoVersion = branchProps.getProperty('neo_version')?.trim()
+                    ?: branchProps.getProperty('neoforge_version')?.trim()
+                    ?: '21.1.77'
+            settingsContent = """pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'revel-runclient-neoforge'
+"""
+            buildContent = """plugins {
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(${javaVersion})
+}
+
+neoForge {
+    version = '${neoVersion}'
+    runs {
+        client {
+            client()
+            gameDirectory = file('${escapedRunDir}')
+        }
+    }
+}
+"""
+        } else if (loader == 'fabric') {
+            def fabricLoaderVersion = branchProps.getProperty('loader_version')?.trim() ?: '0.16.9'
+            def fabricApiVersion = branchProps.getProperty('fabric_version')?.trim() ?: ''
+            def fabricApiDep = fabricApiVersion ? "    modRuntimeOnly \"net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}\"" : ''
+            settingsContent = """pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'revel-runclient-fabric'
+"""
+            buildContent = """plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(${javaVersion})
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:${mcVersion}'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:${fabricLoaderVersion}'
+${fabricApiDep}
+}
+
+loom {
+    runs {
+        client {
+            runDir = '${escapedRunDir}'
+        }
+    }
+}
+"""
+        } else if (loader == 'forge') {
+            def forgeVersion = branchProps.getProperty('forge_version')?.trim()
+                    ?: (mcVersion == '1.20.1' ? '47.3.0' : '52.0.28')
+            def forgeCoord = forgeVersion.startsWith("${mcVersion}-") ? forgeVersion : "${mcVersion}-${forgeVersion}"
+            settingsContent = """pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'revel-runclient-forge'
+"""
+            buildContent = """plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(${javaVersion})
+}
+
+minecraft {
+    mappings channel: 'official', version: '${mcVersion}'
+    runs {
+        client {
+            workingDirectory file('${escapedRunDir}')
+        }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:${forgeCoord}'
+}
+"""
+        } else {
+            logger.warn("Both JARs are staged in ${modsDir}, but no launcher harness is available for loader '${loader}'.")
+            return
+        }
+
+        new File(harnessDir, 'settings.gradle').setText(settingsContent, 'UTF-8')
+        new File(harnessDir, 'build.gradle').setText(buildContent, 'UTF-8')
+        }
+
+        def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win')
+        def gradlew = new File(rootProject.projectDir, isWindows ? 'gradlew.bat' : 'gradlew')
+        if (!gradlew.exists()) {
+            logger.warn("Cannot launch client: Gradle wrapper not found at ${gradlew}. Both JARs are staged in ${modsDir}.")
+            return
+        }
+        if (!isWindows) {
+            gradlew.setExecutable(true)
+        }
+
+        def relativeHarnessDir = ".gradle/revel-runclient/launcher/${branchName}"
+        def cmd = isWindows
+                ? ['cmd', '/c', 'gradlew.bat', '-p', relativeHarnessDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}"]
+                : ['./gradlew', '-p', relativeHarnessDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}"]
+
+        def pb = new ProcessBuilder(cmd)
+        pb.directory(rootProject.projectDir)
+        pb.inheritIO()
+
+        def env = pb.environment()
+        def gprUser = project.findProperty('gpr.user')?.toString() ?: System.getenv('GITHUB_ACTOR')
+        def gprKey = resolveGithubToken()
+        if (gprUser) {
+            env.put('GITHUB_ACTOR', gprUser)
+        }
+        if (gprKey) {
+            env.put('GITHUB_TOKEN', gprKey)
+        }
+
+        logger.lifecycle("Launching ${branchName} client using ${modsDir}...")
+        int exitCode = pb.start().waitFor()
+        if (exitCode != 0) {
+            logger.warn("Client exited with code ${exitCode}.")
+        }
+    }
+}
+
+tasks.register('runClient') {
+    group = 'revel'
+    description = 'Alias for runclient: ./gradlew runClient <loader> <mcVersion>'
+    dependsOn tasks.named('runclient')
+}
+
+tasks.named('jar', org.gradle.api.tasks.bundling.Jar).configure {
+    if (!archiveClassifier.isPresent() || archiveClassifier.get().trim().isEmpty()) {
+        archiveClassifier.set('common')
+    }
+}
+
+tasks.register('buildCommon') {
+    group = 'revel'
+    description = 'Builds <mod_id>-<version>-common.jar into build/libs/'
+    dependsOn tasks.named('jar')
+
+    doLast {
+        def modId = (project.findProperty('mod_id') ?: project.name).toString().trim()
+        def modVer = (project.findProperty('mod_version') ?: project.version).toString().trim()
+        def jarFile = tasks.named('jar').get().archiveFile.get().asFile
+        if (!jarFile.isFile()) {
+            throw new GradleException("Expected built jar at ${jarFile}, but it was not found.")
+        }
+        def libsDir = new File(project.buildDir, 'libs')
+        libsDir.mkdirs()
+        def targetFile = new File(libsDir, "${modId}-${modVer}-common.jar")
+        if (jarFile.canonicalPath != targetFile.canonicalPath) {
+            Files.copy(jarFile.toPath(), targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+        logger.lifecycle("Built common mod JAR: ${targetFile.absolutePath}")
+    }
+}
+
+tasks.register('buildcommon') {
+    group = 'revel'
+    description = 'Alias for buildCommon'
+    dependsOn tasks.named('buildCommon')
+}
+
+tasks.register('commonJar') {
+    group = 'revel'
+    description = 'Alias for buildCommon'
+    dependsOn tasks.named('buildCommon')
+}
