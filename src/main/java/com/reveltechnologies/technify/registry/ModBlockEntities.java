@@ -122,6 +122,8 @@ public final class ModBlockEntities {
                 HOLOGRAM_ARMOR_STAND,
                 BlockEntityTypeSettings.builder(HologramArmorStandBlockEntity::new)
                         .addBlock(ModBlocks.HOLOGRAM_ARMOR_STAND)
+                        .addBlock(ModBlocks.HOLOGRAM_PLAYER_STAND)
+                        .addBlock(ModBlocks.HOLOGRAM_SLIM_STAND)
                         .tickServer(true)
                         .tickClient(false)
                         .renderer(HologramArmorStandBlockEntity::renderHologram)

@@ -20,6 +20,8 @@
     "block.technify.energy_cog":  "Energy Cog",
     "block.technify.kinetic_cog":  "Kinetic Cog",
     "block.technify.hologram_armor_stand":  "Hologram Armor Stand",
+    "block.technify.hologram_player_stand":  "Hologram Stand (Classic)",
+    "block.technify.hologram_slim_stand":  "Hologram Stand (Slim)",
     "block.technify.charger":  "Energy Charger",
     "block.technify.electric_furnace":  "Electric Furnace",
     "block.technify.fuel_generator":  "Fuel Generator",

@@ -36,6 +36,11 @@ public final class BlockVariants {
         registerGroup(ModBlocks.ENERGY_COG, ModBlocks.KINETIC_COG);
         describe(ModBlocks.ENERGY_COG, "Energy Cog", "Consumes 16 E/t for 512 SU @ 32 RPM");
         describe(ModBlocks.KINETIC_COG, "Kinetic Cog", "Converts SU rotation into E/t");
+
+        registerGroup(ModBlocks.HOLOGRAM_ARMOR_STAND, ModBlocks.HOLOGRAM_PLAYER_STAND, ModBlocks.HOLOGRAM_SLIM_STAND);
+        describe(ModBlocks.HOLOGRAM_ARMOR_STAND, "Hologram Armor Stand", "Classic armor stand hologram");
+        describe(ModBlocks.HOLOGRAM_PLAYER_STAND, "Hologram Stand (Classic)", "Normal humanoid player hologram");
+        describe(ModBlocks.HOLOGRAM_SLIM_STAND, "Hologram Stand (Slim)", "Slim humanoid player hologram");
     }
 
     private BlockVariants() {

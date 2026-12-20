@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.InteractionResult;
@@ -17,6 +17,7 @@ import com.reveltechnologies.revel_lib.api.item.EquipmentSlot;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
@@ -38,6 +39,10 @@ public final class HologramArmorStandBlock {
 
     public static final ResourceId HOLOGRAM_MODEL =
             BlockbenchModelSpec.partModelId(ModBlocks.HOLOGRAM_ARMOR_STAND, "hologram");
+    public static final ResourceId PLAYER_HOLOGRAM_MODEL =
+            BlockbenchModelSpec.partModelId(ModBlocks.HOLOGRAM_PLAYER_STAND, "hologram");
+    public static final ResourceId SLIM_HOLOGRAM_MODEL =
+            BlockbenchModelSpec.partModelId(ModBlocks.HOLOGRAM_SLIM_STAND, "hologram");
 
     private static final BlockShape BASE_SHAPE = BlockShape.box(1, 0, 1, 15, 4, 15);
     private static final BlockShape ACTIVE_SHAPE = BlockShape.union(
@@ -58,6 +63,10 @@ public final class HologramArmorStandBlock {
     }
 
     public static BlockSettings createSettings() {
+        return createSettings(ModBlocks.HOLOGRAM_ARMOR_STAND);
+    }
+
+    public static BlockSettings createSettings(ResourceId blockId) {
         return BlockSettings.builder()
                 .strength(2.5f, 4.0f)
                 .requiresCorrectToolForDrops()
@@ -71,7 +80,7 @@ public final class HologramArmorStandBlock {
                 .collisionShape(BASE_SHAPE)
                 .shapeProvider(state -> state.get(POWERED) ? ACTIVE_SHAPE : BASE_SHAPE)
                 .mapColorRgb(0x2D3442)
-                .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.HOLOGRAM_ARMOR_STAND)
+                .blockbenchModel(BlockbenchModelSpec.forBlock(blockId)
                         .texture(ResourceId.of(TechnifyMod.MOD_ID, "blocks/hologram_armor_stand_on"))
                         .stateTexture("powered", "false", ResourceId.of(TechnifyMod.MOD_ID, "blocks/hologram_armor_stand_off"))
                         .stateTexture("powered", "true", ResourceId.of(TechnifyMod.MOD_ID, "blocks/hologram_armor_stand_on"))
@@ -94,11 +103,14 @@ public final class HologramArmorStandBlock {
     }
 
     private static InteractionResult handleUse(BlockUseContext context) {
+        InteractionResult padResult = BlockVariants.tryOpenTechPad(context);
+        if (padResult != InteractionResult.PASS) {
+            return padResult;
+        }
         Optional<BlockEntityInstance> beOpt = context.world().getBlockEntity(context.pos());
         if (beOpt.isEmpty() || !(beOpt.get() instanceof HologramArmorStandBlockEntity stand)) {
             return InteractionResult.PASS;
         }
-        // Locked while unpowered: cannot take, see, or put armor until hologram is active again
         if (!stand.isHologramActive()) {
             return InteractionResult.PASS;
         }
@@ -128,7 +140,6 @@ public final class HologramArmorStandBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // Empty hand: retrieve one equipped armor piece
         EquipmentSlot[] order = context.isSneaking() ? REMOVE_ORDER_SNEAK : REMOVE_ORDER;
         for (EquipmentSlot slot : order) {
             ItemStackData existing = stand.getArmor(slot);

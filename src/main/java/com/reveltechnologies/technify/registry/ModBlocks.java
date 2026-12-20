@@ -37,6 +37,8 @@ public final class ModBlocks {
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
     public static final ResourceId KINETIC_COG = ResourceId.of(TechnifyMod.MOD_ID, "kinetic_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
+    public static final ResourceId HOLOGRAM_PLAYER_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_player_stand");
+    public static final ResourceId HOLOGRAM_SLIM_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_slim_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId FUEL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "fuel_generator");
@@ -63,7 +65,9 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(ENERGY_ROUTER, EnergyRouterBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_COG, EnergyCogBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(KINETIC_COG, KineticCogBlock.createSettings());
-        RegistryService.INSTANCE.registerBlock(HOLOGRAM_ARMOR_STAND, HologramArmorStandBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(HOLOGRAM_ARMOR_STAND, HologramArmorStandBlock.createSettings(HOLOGRAM_ARMOR_STAND));
+        RegistryService.INSTANCE.registerBlock(HOLOGRAM_PLAYER_STAND, HologramArmorStandBlock.createSettings(HOLOGRAM_PLAYER_STAND));
+        RegistryService.INSTANCE.registerBlock(HOLOGRAM_SLIM_STAND, HologramArmorStandBlock.createSettings(HOLOGRAM_SLIM_STAND));
         RegistryService.INSTANCE.registerBlock(CHARGER, ChargerBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(FUEL_GENERATOR, FuelGeneratorBlock.createSettings());

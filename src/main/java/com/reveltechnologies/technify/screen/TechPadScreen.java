@@ -4,6 +4,7 @@ import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.block.BlockStateSnapshot;
+import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.ui.ButtonWidget;
 import com.reveltechnologies.revel_lib.api.ui.ItemIconWidget;
@@ -15,6 +16,8 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.FuelGeneratorBlock;
+import com.reveltechnologies.technify.block.HologramArmorStandBlock;
+import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
 import com.reveltechnologies.technify.block.ThermalGeneratorBlock;
 import com.reveltechnologies.technify.registry.ModBlocks;
 
@@ -118,8 +121,24 @@ public final class TechPadScreen implements ScreenHandler {
                     return;
                 }
                 Direction facing = readHorizontalFacing(world.getBlockState(pos), currentId);
+                DataTag savedStandData = null;
+                BlockEntityInstance oldBe = world.getBlockEntity(pos).orElse(null);
+                if (oldBe instanceof HologramArmorStandBlockEntity oldStand) {
+                    savedStandData = new DataTag();
+                    oldStand.save(savedStandData);
+                }
+
                 world.setBlock(pos, targetId);
                 applyHorizontalFacing(world, pos, targetId, facing);
+
+                if (savedStandData != null) {
+                    BlockEntityInstance newBe = world.getBlockEntity(pos).orElse(null);
+                    if (newBe instanceof HologramArmorStandBlockEntity newStand) {
+                        newStand.load(savedStandData);
+                        world.markDirty(pos);
+                        world.syncBlockEntity(pos);
+                    }
+                }
                 spawnTransformEffects(world, pos);
                 selections.remove(pos);
             }
@@ -136,6 +155,10 @@ public final class TechPadScreen implements ScreenHandler {
             dir = state.get(FuelGeneratorBlock.FACING);
         } else if (ModBlocks.THERMAL_GENERATOR.equals(blockId)) {
             dir = state.get(ThermalGeneratorBlock.FACING);
+        } else if (ModBlocks.HOLOGRAM_ARMOR_STAND.equals(blockId)
+                || ModBlocks.HOLOGRAM_PLAYER_STAND.equals(blockId)
+                || ModBlocks.HOLOGRAM_SLIM_STAND.equals(blockId)) {
+            dir = state.get(HologramArmorStandBlock.FACING);
         }
         return (dir == Direction.UP || dir == Direction.DOWN) ? Direction.NORTH : dir;
     }
@@ -147,6 +170,10 @@ public final class TechPadScreen implements ScreenHandler {
             world.setBlockStateProperty(pos, FuelGeneratorBlock.FACING, facing);
         } else if (ModBlocks.THERMAL_GENERATOR.equals(targetId)) {
             world.setBlockStateProperty(pos, ThermalGeneratorBlock.FACING, facing);
+        } else if (ModBlocks.HOLOGRAM_ARMOR_STAND.equals(targetId)
+                || ModBlocks.HOLOGRAM_PLAYER_STAND.equals(targetId)
+                || ModBlocks.HOLOGRAM_SLIM_STAND.equals(targetId)) {
+            world.setBlockStateProperty(pos, HologramArmorStandBlock.FACING, facing);
         }
     }
 

@@ -1,4 +1,4 @@
-package com.reveltechnologies.technify.block;
+﻿package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -12,6 +12,7 @@ import com.reveltechnologies.revel_lib.api.render.PartTransform;
 import com.reveltechnologies.revel_lib.api.render.RenderCommand;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
+import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModItems;
 
 import java.util.EnumMap;
@@ -114,8 +115,17 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
                 .pivot(0.5, 0.5, 0.5)
                 .rotate(0.0f, yRot, 0.0f)
                 .build();
+        ResourceId blockId = world.getBlockId(pos);
+        ResourceId holoModel;
+        if (ModBlocks.HOLOGRAM_PLAYER_STAND.equals(blockId)) {
+            holoModel = HologramArmorStandBlock.PLAYER_HOLOGRAM_MODEL;
+        } else if (ModBlocks.HOLOGRAM_SLIM_STAND.equals(blockId)) {
+            holoModel = HologramArmorStandBlock.SLIM_HOLOGRAM_MODEL;
+        } else {
+            holoModel = HologramArmorStandBlock.HOLOGRAM_MODEL;
+        }
         out.add(RenderCommand.translucentGlowingModel(
-                HologramArmorStandBlock.HOLOGRAM_MODEL,
+                holoModel,
                 holoTransform,
                 0x77F2FF,
                 alpha
@@ -188,7 +198,6 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
         return "armor_" + slot.name().toLowerCase(Locale.ROOT);
     }
 
-    // --- EnergyStorage ---
 
     @Override
     public long getEnergy() {
@@ -232,7 +241,6 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
         return active ? ENERGY_PER_TICK : 0L;
     }
 
-    // --- Persistence & Capabilities ---
 
     @Override
     public void save(DataTag tag) {
