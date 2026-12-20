@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Vanilla-Grounded Recipe Overhaul** (`ModRecipes`): Rebalanced component, tool, machine, and wearable recipes to naturally integrate vanilla Minecraft materials (`iron_ingot`, `stick`, `redstone`, `redstone_block`, `redstone_lamp`, `glowstone_dust`, `flint_and_steel`, `shears`, `amethyst_shard`, `ender_pearl`, `daylight_detector`, `comparator`, `repeater`, `lever`, `smooth_stone`, `smooth_stone_slab`, `obsidian`, `magma_block`, `spyglass`, `iron_helmet`, `stone_button`, etc.). Refined `electric_furnace` to use `minecraft:furnace` and `solar_panel` to use a single `daylight_detector`.
 - **Direct Laser Pointer Recipes**: Made all 17 Laser Pointer variants (16 vanilla colors + holographic) and the plain `glass_pane` default cyan pointer directly craftable in addition to pane recoloring/resetting.
+- **Bounded Revel Lib Dependency Range**: Automatically computes `revel_lib_max_version` (`x.y.z.a...` → `x.y.(z+1).a...`) in `build.gradle` and enforces `[revel_lib_version, revel_lib_max_version)` across Forge, NeoForge, and Fabric metadata.
 
 ## [1.0.0.4] - 2026-12-19
 

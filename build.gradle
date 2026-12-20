@@ -34,6 +34,13 @@ dependencies {
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    def revelParts = new ArrayList<>(revel_lib_version.tokenize('.'))
+    while (revelParts.size() < 3) {
+        revelParts.add('0')
+    }
+    def nextZ = (revelParts[2] as int) + 1
+    def revelLibMaxVersion = ([revelParts[0], revelParts[1], nextZ.toString()] + (revelParts.size() > 3 ? revelParts.subList(3, revelParts.size()) : [])).join('.')
+
     var replaceProperties = [
             mod_id                           : mod_id,
             mod_name                         : mod_name,
@@ -42,6 +49,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_authors                      : mod_authors,
             mod_description                  : mod_description,
             revel_lib_version                : revel_lib_version,
+            revel_lib_max_version            : revelLibMaxVersion,
             forge_loader_version_range       : forge_loader_version_range,
             forge_version_range              : forge_version_range,
             forge_minecraft_version_range    : forge_minecraft_version_range,
