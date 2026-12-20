@@ -78,7 +78,7 @@ public final class TechPadScreen implements ScreenHandler {
                 .backgroundTexture(BG_TEXTURE)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(false)
-                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD
+                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD // VARIANT", 0x66E0FF))
                 .addWidget(LabelWidget.colored("count_lbl", 156, 18, (selectedIdx + 1) + "/" + total, 0xA8C8E8))
                 .addWidget(ButtonWidget.of("prev_btn", 24, 58, 24, 24, "<", "prev"))
                 .addWidget(ItemIconWidget.scaled("preview_icon", 76, 46, selectedId, 3.0f, selectedName))

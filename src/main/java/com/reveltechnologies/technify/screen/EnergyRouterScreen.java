@@ -72,7 +72,7 @@ public final class EnergyRouterScreen implements ScreenHandler {
                 .backgroundTexture(BG_TEXTURE)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(false)
-                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD
+                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD // ROUTER", 0x66E0FF))
                 .addWidget(new PanelWidget("top_base", 76, 48, 48, 48, 0x1A1E28, 0x3C465A))
                 .addWidget(new PanelWidget("top_back", 95, 76, 10, 20, CHANNEL_ON_FILL, CHANNEL_ON_BORDER))
                 .addWidget(new PanelWidget(
