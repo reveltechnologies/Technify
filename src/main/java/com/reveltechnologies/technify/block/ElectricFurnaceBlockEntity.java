@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -12,13 +12,6 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Optional;
-
-/**
- * Block entity for {@link ElectricFurnaceBlock}.
- * Features 2 slots only (Input and Output â€” no fuel slot), smelts at ~1.43x vanilla speed
- * (140 ticks for standard 200-tick recipes), consumes {@value #ENERGY_PER_TICK} E/t while working,
- * and updates its visual/light state based on working and energy sufficiency.
- */
 public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, EnergyStorage, ItemInventory {
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
@@ -26,7 +19,7 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
     public static final long CAPACITY = 4_000L;
     public static final long MAX_INSERT_PER_TICK = 200L;
     public static final long ENERGY_PER_TICK = 20L;
-    public static final float SPEED_MULTIPLIER = 0.7f; // 140 ticks vs vanilla 200 ticks
+    public static final float SPEED_MULTIPLIER = 0.7f;
     public static final int DEFAULT_COOK_TIME = 140;
 
     private static final String TAG_ENERGY = "energy";

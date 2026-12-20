@@ -14,12 +14,6 @@ import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 
 import java.util.Optional;
-
-/**
- * UI screen for {@link ElectricFurnaceBlock}.
- * Displays only Input and Output item slots (no fuel slot), live energy buffer bar,
- * smelting progress bar, and power status indicator.
- */
 public final class ElectricFurnaceScreen implements ScreenHandler {
     @Override
     public void writeSyncData(WorldAccess world, BlockPos pos, DataTag out) {

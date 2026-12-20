@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.screen;
+package com.reveltechnologies.technify.screen;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -16,13 +16,6 @@ import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Top-down Tech Pad configuration screen for {@link EnergyRouterBlock}.
- * Shows a live preview of the block's upper view with a fixed Back input channel and
- * green/red toggle buttons for Front, Left, and Right outputs. Changes remain local to the UI
- * draft until the player clicks Confirm.
- */
 public final class EnergyRouterScreen implements ScreenHandler {
     private static final ResourceId BG_TEXTURE =
             ResourceId.of(TechnifyMod.MOD_ID, "textures/gui/tech_pad_ui.png");
@@ -79,7 +72,7 @@ public final class EnergyRouterScreen implements ScreenHandler {
                 .backgroundTexture(BG_TEXTURE)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(false)
-                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD // ROUTER", 0x66E0FF))
+                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD
                 .addWidget(new PanelWidget("top_base", 76, 48, 48, 48, 0x1A1E28, 0x3C465A))
                 .addWidget(new PanelWidget("top_back", 95, 76, 10, 20, CHANNEL_ON_FILL, CHANNEL_ON_BORDER))
                 .addWidget(new PanelWidget(

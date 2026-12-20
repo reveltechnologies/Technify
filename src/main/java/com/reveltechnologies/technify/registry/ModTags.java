@@ -1,15 +1,9 @@
-﻿package com.reveltechnologies.technify.registry;
+package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.resource.ItemTagSpec;
 import com.reveltechnologies.technify.TechnifyMod;
-
-/**
- * Cross-mod item tags bridging Technify's Titanium family with standard {@code c:} (Fabric /
- * NeoForge) and {@code forge:} (Forge) conventions so other mods' Titanium works in Technify
- * recipes and Technify's Titanium works in theirs.
- */
 public final class ModTags {
     public static final ResourceId TITANIUM_INGOTS = ResourceId.of(TechnifyMod.MOD_ID, "titanium_ingots");
     public static final ResourceId TITANIUM_PLATES = ResourceId.of(TechnifyMod.MOD_ID, "titanium_plates");

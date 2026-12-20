@@ -21,11 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
-
-/**
- * Discovers connected Lapis Wire networks (including 1-block vertical climbs like redstone dust),
- * transfers energy between adjacent providers/consumers, and equalizes energy across the system.
- */
 public final class EnergyNetwork {
     public static final int MAX_NODES = 1024;
     public static final long LAPIS_BLOCK_EXPLOSION_THRESHOLD = 100_000L;
@@ -36,11 +31,6 @@ public final class EnergyNetwork {
 
     private EnergyNetwork() {
     }
-
-    /**
-     * Traverses all connected Lapis Wire blocks starting from {@code start}, supporting both
-     * direct orthogonal neighbors and redstone-style 1-block step-up / step-down climbs.
-     */
     public static Set<BlockPos> findConnectedWires(WorldAccess world, BlockPos start, int maxNodes) {
         Set<BlockPos> visited = new LinkedHashSet<>();
         if (!isWire(world, start)) {
@@ -90,11 +80,6 @@ public final class EnergyNetwork {
 
         return visited;
     }
-
-    /**
-     * Runs one network equalization and transfer step if {@code callerPos} is the deterministic
-     * leader of its connected wire network.
-     */
     public static void tickNetworkIfLeader(WorldAccess world, BlockPos callerPos) {
         Set<BlockPos> networkPositions = findConnectedWires(world, callerPos, MAX_NODES);
         if (networkPositions.isEmpty()) {
@@ -220,11 +205,6 @@ public final class EnergyNetwork {
         int scaled = Math.round(ratio * 15.0f);
         return Math.max(1, Math.min(15, scaled));
     }
-
-    /**
-     * Traverses every connected Technify system block (wires, generators, consumers, monitors)
-     * starting from {@code start}. Any system block placed individually forms its own 1-node system.
-     */
     public static Set<BlockPos> findSystemBlocks(WorldAccess world, BlockPos start, int maxNodes) {
         Set<BlockPos> visited = new LinkedHashSet<>();
         if (!isSystemNode(world, start)) {
@@ -277,10 +257,6 @@ public final class EnergyNetwork {
 
         return visited;
     }
-
-    /**
-     * Collects a live telemetry snapshot of the energy system containing {@code origin}.
-     */
     public static SystemSnapshot inspectSystem(WorldAccess world, BlockPos origin) {
         Set<BlockPos> nodes = findSystemBlocks(world, origin, MAX_NODES);
         if (nodes.isEmpty()) {
@@ -361,12 +337,6 @@ public final class EnergyNetwork {
         Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
         return beOpt.isPresent() && beOpt.get() instanceof EnergyStorage;
     }
-
-    /**
-     * Determines whether system traversal can step from {@code from} to {@code to} along {@code dir}.
-     * Unlocked {@link EnergySwitchBlock}s only bridge along their Front/Back axis; when locked by
-     * side redstone, traversal stops so both sides remain completely independent systems.
-     */
     private static boolean canTraverseSystemEdge(WorldAccess world, BlockPos from, BlockPos to, Direction dir) {
         if (!isSystemNode(world, to)) {
             return false;

@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.registry;
+package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.InteractionResult;
 import com.reveltechnologies.revel_lib.api.ItemSettings;
@@ -72,9 +72,9 @@ public final class ModItems {
                 DIAGNOSTIC_SCANNER,
                 ItemSettings.builder()
                         .maxStackSize(1)
-                        .maxEnergy(DIAGNOSTIC_SCANNER_CAPACITY)
+                        .resource(ItemBattery.resourceSpec(DIAGNOSTIC_SCANNER_CAPACITY, 0L))
                         .model(ItemModelSpec.unifiedHandheld(DIAGNOSTIC_SCANNER)
-                                .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/diagnostic_scanner_off")))
+                                .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/diagnostic_scanner_off")))
                         .addTooltipKey("tooltip.technify.diagnostic_scanner")
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
@@ -86,16 +86,16 @@ public final class ModItems {
                 VISOR,
                 ItemSettings.builder()
                         .maxStackSize(1)
-                        .maxEnergy(VISOR_CAPACITY)
+                        .resource(ItemBattery.resourceSpec(VISOR_CAPACITY, 0L))
                         .wearable(WearableSettings.head(ResourceId.of(TechnifyMod.MOD_ID, "items/visor_armor"))
-                                .depletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/visor_armor_off"))
+                                .stateTexture("empty", ResourceId.of(TechnifyMod.MOD_ID, "items/visor_armor_off"))
                                 .defense(0)
                                 .emissive(true)
                                 .animated(8, 4)
                                 .accessorySlot("head")
                                 .build())
                         .model(ItemModelSpec.unifiedGenerated(VISOR)
-                                .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/visor_off")))
+                                .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/visor_off")))
                         .addTooltipKey("tooltip.technify.visor")
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
@@ -107,9 +107,9 @@ public final class ModItems {
                 TECH_PAD,
                 ItemSettings.builder()
                         .maxStackSize(1)
-                        .maxEnergy(TECH_PAD_CAPACITY)
+                        .resource(ItemBattery.resourceSpec(TECH_PAD_CAPACITY, 0L))
                         .model(ItemModelSpec.unifiedGenerated(TECH_PAD)
-                                .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/tech_pad_off")))
+                                .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/tech_pad_off")))
                         .addTooltipKey("tooltip.technify.tech_pad")
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .behavior(new ItemBehavior() {
@@ -204,13 +204,12 @@ public final class ModItems {
         ItemModelSpec model = handheld
                 ? ItemModelSpec.unifiedHandheld(id)
                 : ItemModelSpec.unifiedGenerated(id);
-        model = model.withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/" + id.path() + "_off"));
+        model = model.withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/" + id.path() + "_off"));
         RegistryService.INSTANCE.registerItem(
                 id,
                 ItemSettings.builder()
                         .maxStackSize(1)
-                        .maxEnergy(capacity)
-                        .craftEnergyCost(craftEnergyCost)
+                        .resource(ItemBattery.resourceSpec(capacity, craftEnergyCost))
                         .model(model)
                         .addTooltipKey("tooltip.technify." + id.path())
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)

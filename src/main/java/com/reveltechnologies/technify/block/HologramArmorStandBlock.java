@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.InteractionResult;
@@ -23,16 +23,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Optional;
-
-/**
- * Block-based Hologram Armor Stand powered by a low continuous energy draw.
- *
- * <p>When powered, projects a translucent animated cyan hologram figure that holds and renders
- * up to 4 armor pieces. Players can right-click to equip, swap, or remove armor just like an
- * armor stand. When power is lost, the physical gunmetal pedestal remains but the hologram and
- * all stored armor vanish without dropping; players cannot view, take, or place armor until power
- * is restored.</p>
- */
 public final class HologramArmorStandBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);

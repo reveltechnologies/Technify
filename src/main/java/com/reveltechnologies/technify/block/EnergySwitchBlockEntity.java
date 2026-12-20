@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -13,13 +13,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.List;
 import java.util.Optional;
-
-/**
- * Block entity for {@link EnergySwitchBlock}.
- * Transmits energy strictly from Back ({@code facing.opposite()}) to Front ({@code facing})
- * unless redstone-powered from Left or Right, which locks transfer and splits both sides into
- * independent energy systems.
- */
 public final class EnergySwitchBlockEntity implements BlockEntityInstance {
     public static final long CAPACITY = 1_000L;
     public static final long TRANSFER_RATE = 500L;

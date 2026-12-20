@@ -15,12 +15,6 @@ import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Map;
 import java.util.Optional;
-
-/**
- * Stationary energy storage block holding up to {@value EnergyCubeBlockEntity#CAPACITY} E.
- * Features a 5-stage side meter (animated at full charge), dynamic light level, and analog
- * comparator output proportional to stored charge.
- */
 public final class EnergyCubeBlock {
     public static final BlockStateProperty<Integer> LEVEL = BlockStateProperty.integer("level", 0, 4, 0);
 

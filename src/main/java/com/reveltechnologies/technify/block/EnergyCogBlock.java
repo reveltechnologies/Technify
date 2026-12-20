@@ -20,14 +20,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Optional;
-
-/**
- * Energy Cog block. Consumes energy from a connected Technify system to spin a Create-style
- * cogwheel and output rotational Stress Units (SU) and RPM through Revel Lib's optional
- * {@code KineticOutput} capability.
- *
- * <p>Sneak-right-click with an empty hand to reverse the rotation direction.</p>
- */
 public final class EnergyCogBlock {
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);
 

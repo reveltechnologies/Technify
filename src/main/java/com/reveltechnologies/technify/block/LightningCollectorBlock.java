@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -19,19 +19,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Map;
-
-/**
- * High-voltage Lightning Collector block. Captures lightning strikes via a rod mounted on top,
- * stores a large burst of energy, displays charge level on both its side meter texture and
- * Diagnostic Scanner / Visor HUD, and slowly discharges energy into connected systems while
- * passively decaying regardless of usage.
- *
- * <p>On Minecraft versions that include {@code minecraft:lightning_rod}, the collector requires
- * a player-placed copper lightning rod on top (automatically retextured to {@link CollectorRodBlock}).
- * Breaking the collector restores the vanilla copper rod without breaking it. On older versions
- * where {@code minecraft:lightning_rod} does not exist, the collector automatically includes its
- * own built-in rod when placed and removes it when broken.</p>
- */
 public final class LightningCollectorBlock {
     public static final ResourceId VANILLA_LIGHTNING_ROD = ResourceId.minecraft("lightning_rod");
     public static final BlockStateProperty<Integer> CHARGE = BlockStateProperty.integer("charge", 0, 4, 0);

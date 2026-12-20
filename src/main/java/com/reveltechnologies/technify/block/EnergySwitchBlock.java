@@ -15,17 +15,6 @@ import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Redstone-controlled directional energy switch / circuit breaker.
- * <ul>
- *     <li>Connects Lapis Wire on its Back (input) and Front (output) sides (South/North when facing North).</li>
- *     <li>Connects Redstone on its Left and Right sides (West/East when facing North).</li>
- *     <li>By default transmits energy from Back to Front, glowing dark blue to light blue with system energy.</li>
- *     <li>When redstone-powered from either side, locks transfer, displays a lock bar, lights that side's
- *         red triangle bright red, and splits the front and back Lapis networks into separate systems.</li>
- * </ul>
- */
 public final class EnergySwitchBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Integer> ENERGY = BlockStateProperty.integer("energy", 0, 15, 0);

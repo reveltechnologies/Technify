@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -13,12 +13,6 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.List;
-
-/**
- * Block entity for {@link EnergyCogBlock}. Draws {@value #ENERGY_PER_TICK} E/t from a connected
- * Technify system to spin at {@value #BASE_RPM} RPM and expose {@value #STRESS_CAPACITY} SU via
- * {@link KineticOutput} for optional Create integration.
- */
 public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergyStorage, KineticOutput {
     public static final long CAPACITY = 4_000L;
     public static final long MAX_INSERT_PER_TICK = 200L;

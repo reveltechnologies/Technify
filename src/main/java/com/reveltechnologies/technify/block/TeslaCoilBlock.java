@@ -13,12 +13,6 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * High-voltage Tesla Coil that expands its discharge area from 1x1 up to 5x5 depending on stored
- * energy thresholds. Zaps unobstructed entities with electric-blue lightning damage and triggers
- * chain-lightning reactions between touching entities.
- */
 public final class TeslaCoilBlock {
     public static final BlockStateProperty<Integer> POWER = BlockStateProperty.integer("power", 0, 5, 0);
 

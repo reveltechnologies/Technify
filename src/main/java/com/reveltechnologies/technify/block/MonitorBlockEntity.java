@@ -8,13 +8,6 @@ import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
-
-/**
- * Block entity for the System Monitor. Participates passively in connected Technify energy systems
- * (exposing {@link EnergyStorage} with 0 capacity so wires and machines seamlessly link to it),
- * tracks whether the system has energy to toggle {@link MonitorBlock#POWERED},
- * and provides live {@link EnergyNetwork.SystemSnapshot} telemetry.
- */
 public final class MonitorBlockEntity implements BlockEntityInstance, EnergyStorage {
     private int tickCounter;
     private boolean powered;
@@ -47,13 +40,6 @@ public final class MonitorBlockEntity implements BlockEntityInstance, EnergyStor
     public int getLastComparatorSignal() {
         return lastComparatorSignal;
     }
-
-    /**
-     * Computes a redstone comparator signal ({@code 0..15}) proportional to the percentage of
-     * system energy flow currently being used. Returns {@code 0} when the system has no energy
-     * or no active usage, {@code 15} when drawing from stored energy with zero generation, and
-     * {@code round(usage / generation * 15)} otherwise (e.g. 20 / 100 = 20% = signal {@code 3}).
-     */
     public static int computeComparatorSignal(EnergyNetwork.SystemSnapshot snap) {
         if ((snap.totalEnergy() <= 0L && snap.generationPerTick() <= 0L) || snap.usagePerTick() <= 0L) {
             return 0;

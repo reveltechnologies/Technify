@@ -24,12 +24,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Tablet-styled variant switcher UI opened by right-clicking supported blocks with a charged
- * Tech Pad. Displays the selected variant's inventory icon centered between left/right arrows
- * and a Confirm button below.
- */
 public final class TechPadScreen implements ScreenHandler {
     private static final ResourceId BG_TEXTURE =
             ResourceId.of(TechnifyMod.MOD_ID, "textures/gui/tech_pad_ui.png");
@@ -84,7 +78,7 @@ public final class TechPadScreen implements ScreenHandler {
                 .backgroundTexture(BG_TEXTURE)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(false)
-                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD // VARIANT", 0x66E0FF))
+                .addWidget(LabelWidget.colored("header_lbl", 29, 18, "TECH PAD
                 .addWidget(LabelWidget.colored("count_lbl", 156, 18, (selectedIdx + 1) + "/" + total, 0xA8C8E8))
                 .addWidget(ButtonWidget.of("prev_btn", 24, 58, 24, 24, "<", "prev"))
                 .addWidget(ItemIconWidget.scaled("preview_icon", 76, 46, selectedId, 3.0f, selectedName))

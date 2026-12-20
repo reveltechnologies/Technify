@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -15,12 +15,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 
 import java.util.List;
-
-/**
- * Block entity for {@link ChargerBlock}.
- * Buffers energy from a connected Technify system, charges rechargeable items placed in its
- * top cradle, and renders both the item and a live glowing battery % bar on the front face.
- */
 public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStorage, ItemInventory {
     public static final long CAPACITY = 5_000L;
     public static final long MAX_INSERT_PER_TICK = 250L;

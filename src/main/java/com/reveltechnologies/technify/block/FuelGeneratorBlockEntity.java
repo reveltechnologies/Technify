@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -12,13 +12,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Locale;
 import java.util.Optional;
-
-/**
- * Block entity for {@link FuelGeneratorBlock}. Features a single fuel input slot, dynamically
- * burns solid/liquid furnace fuels to generate {@value #GENERATION_PER_TICK} E/t, emits flame
- * and smoke particles with furnace crackle audio while burning, and pushes energy to adjacent
- * Technify systems.
- */
 public final class FuelGeneratorBlockEntity implements BlockEntityInstance, EnergyStorage, ItemInventory {
     public static final int SLOT_FUEL = 0;
 

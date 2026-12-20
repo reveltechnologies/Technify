@@ -14,14 +14,9 @@ import com.reveltechnologies.revel_lib.api.block.MiningTier;
 import com.reveltechnologies.revel_lib.api.block.MiningTool;
 import com.reveltechnologies.revel_lib.api.block.VoxelBox;
 import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
+import com.reveltechnologies.revel_lib.api.world.WorldEvents;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlocks;
-
-/**
- * Retextured Technify lightning rod mounted directly on top of a {@link LightningCollectorBlock}.
- * Drops {@code minecraft:lightning_rod} when broken directly, emits light while flashing after a
- * lightning strike, and forwards lightning strike events to the collector beneath it.
- */
 public final class CollectorRodBlock {
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);
 
@@ -51,7 +46,7 @@ public final class CollectorRodBlock {
                         .build())
                 .dropsItem(LightningCollectorBlock.VANILLA_LIGHTNING_ROD)
                 .addStateProperty(POWERED)
-                .attractsLightning(true)
+                .addPoiTag(WorldEvents.POI_LIGHTNING_ROD)
                 .lightLevelProvider(state -> state.get(POWERED) ? 15 : 0)
                 .behavior(new Behavior())
                 .build();
@@ -59,8 +54,8 @@ public final class CollectorRodBlock {
 
     private static final class Behavior implements BlockBehavior {
         @Override
-        public void onLightningStrike(BlockEventContext context) {
-            if (context.isClientSide()) {
+        public void onWorldEvent(ResourceId eventId, BlockEventContext context) {
+            if (!WorldEvents.LIGHTNING_STRIKE.equals(eventId) || context.isClientSide()) {
                 return;
             }
             BlockPos below = context.pos().relative(Direction.DOWN);

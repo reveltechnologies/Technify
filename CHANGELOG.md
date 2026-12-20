@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0.6] - 2026-12-20
+
+### Changed
+- Updated dependency to **Revel Lib `1.0.0.8`** and migrated all Technify call sites to the generalized, mod-agnostic APIs:
+  - `ItemBattery`, `ModItems`, and `LaserPointerItem` now use `ItemResourceSpec`, `HeldBeamSpec`, `ItemModelSpec.predicateTextures`, `WearableSettings.stateTextures`, and `ItemTooltipLine.progressBar` / `resourceReadout`.
+  - `CollectorRodBlock` and `LightningCollectorBlockEntity` now use `BlockSettings.Builder.addPoiTag(WorldEvents.POI_LIGHTNING_ROD)`, `BlockBehavior.onWorldEvent(...)`, and `WorldAccess.triggerWorldEffect(...)`.
+  - `TeslaCoilBlockEntity` now uses `DamageSpec` and `BeamEffectSpec`.
+  - `DiagnosticScannerHud` now implements `HudOverlayProvider.evaluate(HudLookContext)` and uses `HudOverlaySpec` `triggerActive` / `triggerSound`.
+
 ## [1.0.0.5] - 2026-12-20
 
 ### Added

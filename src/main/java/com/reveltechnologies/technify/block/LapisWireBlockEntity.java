@@ -8,11 +8,6 @@ import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
-
-/**
- * Block entity for Lapis Wire. Stores local buffer energy, exposes the Technify energy capability,
- * and participates in {@link EnergyNetwork} equalization and light/color state updates.
- */
 public final class LapisWireBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 1_000L;
     public static final long TRANSFER_RATE = 250L;
@@ -68,12 +63,6 @@ public final class LapisWireBlockEntity implements BlockEntityInstance, EnergySt
     public boolean canExtract() {
         return true;
     }
-
-    /**
-     * Sets stored energy directly during network equalization.
-     *
-     * @return {@code true} if the stored energy value changed
-     */
     public boolean setStoredEnergyInternal(long newEnergy) {
         long clamped = Math.max(0L, Math.min(CAPACITY, newEnergy));
         if (this.energy != clamped) {

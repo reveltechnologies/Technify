@@ -17,11 +17,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Optional;
-
-/**
- * Repeater-style signal crossover allowing Lapis Wire energy (Front &lt;-&gt; Back) and Redstone
- * signals (Left &lt;-&gt; Right) to cross through each other independently without interfering.
- */
 public final class EnergyCrossoverBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Integer> ENERGY = BlockStateProperty.integer("energy", 0, 15, 0);

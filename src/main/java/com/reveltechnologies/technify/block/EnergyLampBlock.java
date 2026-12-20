@@ -9,11 +9,6 @@ import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Redstone-Lamp-inspired Energy Lamp. Consumes a small amount of energy from a connected Technify
- * system to emit full light (15) and switch from dark smoked lapis glass to a bright cyan core.
- */
 public final class EnergyLampBlock {
     public static final BlockStateProperty<Boolean> LIT = BlockStateProperty.bool("lit", false);
 

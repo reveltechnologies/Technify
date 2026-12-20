@@ -18,11 +18,6 @@ import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Map;
-
-/**
- * Passive geothermal generator (Tech Pad variant of {@link ElectricFurnaceBlock} and
- * {@link FuelGeneratorBlock}). Generates energy from adjacent lava and magma blocks.
- */
 public final class ThermalGeneratorBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Boolean> ACTIVE = BlockStateProperty.bool("active", false);

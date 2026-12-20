@@ -11,11 +11,6 @@ import com.reveltechnologies.revel_lib.api.ui.ScreenSettings;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.block.LapisWireBlock;
-
-/**
- * Live-synced UI screen for the Technify System Monitor.
- * Displays stored energy, capacity, fill percentage, generation, usage, net flow, and node counts.
- */
 public final class MonitorScreen implements ScreenHandler {
     private static final String ACTION_REFRESH = "refresh";
 

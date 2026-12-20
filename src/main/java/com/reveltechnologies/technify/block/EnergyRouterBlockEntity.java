@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -14,12 +14,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-/**
- * Block entity for {@link EnergyRouterBlock}. Always accepts energy from its Back side and
- * routes it exclusively to the enabled Front, Left, and/or Right output sides. Disabled sides
- * expose no energy capability and never mix adjacent energy systems.
- */
 public final class EnergyRouterBlockEntity implements BlockEntityInstance {
     public static final long CAPACITY = 1_000L;
     public static final long TRANSFER_RATE = 500L;

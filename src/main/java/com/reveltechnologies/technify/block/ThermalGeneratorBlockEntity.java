@@ -9,12 +9,6 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Optional;
-
-/**
- * Block entity for {@link ThermalGeneratorBlock}. Passively harvests heat from adjacent
- * {@code minecraft:lava} ({@value #LAVA_GEN} E/t) and {@code minecraft:magma_block}
- * ({@value #MAGMA_GEN} E/t), capped at {@value #MAX_GEN} E/t.
- */
 public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 16_000L;
     public static final long MAX_EXTRACT_PER_TICK = 250L;

@@ -2,6 +2,7 @@ package com.reveltechnologies.technify.api.energy;
 
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
+import com.reveltechnologies.revel_lib.api.item.ItemResourceSpec;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.item.ItemTooltipLine;
 import com.reveltechnologies.revel_lib.api.item.ItemTooltipProvider;
@@ -13,20 +14,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Extensible registry and helper for rechargeable Technify items that store battery energy
- * inside their {@link ItemStackData#data()} tag.
- */
 public final class ItemBattery {
     public static final String TAG_ENERGY = "technify_energy";
     public static final int TOOLTIP_BAR_WIDTH = 30;
-
-    /**
-     * Reusable dynamic tooltip provider displaying a color-coded
-     * {@code [||||||||||||||||||||||||||||||] XX%} bar and exact energy readout for any
-     * rechargeable Technify item.
-     */
     public static final ItemTooltipProvider TOOLTIP_PROVIDER = stack -> {
         if (!isRechargeable(stack)) {
             return List.of();
@@ -34,10 +24,18 @@ public final class ItemBattery {
         long stored = getEnergy(stack);
         long capacity = getCapacity(stack.itemId());
         return List.of(
-                ItemTooltipLine.energyBar(stored, capacity, TOOLTIP_BAR_WIDTH),
-                ItemTooltipLine.energyReadout(stored, capacity)
+                ItemTooltipLine.progressBar(stored, capacity, TOOLTIP_BAR_WIDTH),
+                ItemTooltipLine.resourceReadout("Energy", stored, capacity, "E", 0xA8C8E8)
         );
     };
+
+    public static ItemResourceSpec resourceSpec(long capacity, long craftCost) {
+        return ItemResourceSpec.builder(TAG_ENERGY)
+                .maxCapacity(capacity)
+                .craftCost(craftCost)
+                .barColorRgb(0x3CCDFF)
+                .build();
+    }
 
     public record BatterySpec(long capacity, long maxChargeRate) {
         public BatterySpec {
@@ -129,11 +127,6 @@ public final class ItemBattery {
         next.putLong(TAG_ENERGY, current + accepted);
         return new ChargeResult(stack.withData(next), accepted);
     }
-
-    /**
-     * Charges a rechargeable item without the per-tick rate cap (used for instant crafting-grid
-     * battery transfers).
-     */
     public static ChargeResult chargeInstant(ItemStackData stack, long maxAmount) {
         if (!isRechargeable(stack) || maxAmount <= 0L) {
             return new ChargeResult(stack, 0L);

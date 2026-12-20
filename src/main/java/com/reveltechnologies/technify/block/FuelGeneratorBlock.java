@@ -18,12 +18,6 @@ import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModScreens;
-
-/**
- * Generator variant of the {@link ElectricFurnaceBlock}. Has a single fuel input slot and
- * dynamically burns furnace fuels to generate energy for connected Technify systems.
- * Right-click with a charged Tech Pad to switch back to the Electric Furnace variant.
- */
 public final class FuelGeneratorBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Boolean> BURNING = BlockStateProperty.bool("burning", false);

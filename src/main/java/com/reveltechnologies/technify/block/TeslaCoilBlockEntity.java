@@ -6,6 +6,8 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.Vec3;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
+import com.reveltechnologies.revel_lib.api.media.BeamEffectSpec;
+import com.reveltechnologies.revel_lib.api.world.DamageSpec;
 import com.reveltechnologies.revel_lib.api.world.EntitySnapshot;
 import com.reveltechnologies.revel_lib.api.world.RayFilter;
 import com.reveltechnologies.revel_lib.api.world.RayHitResult;
@@ -18,12 +20,6 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-/**
- * Block entity for {@link TeslaCoilBlock}. Scales area from 1x1 (power level 1) to 5x5
- * (power level 5) by stored energy thresholds, blocks arcs behind solid blocks, and chains
- * secondary electric reactions to touching entities.
- */
 public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 100_000L;
     public static final long MAX_INSERT_PER_TICK = 1_000L;
@@ -90,13 +86,26 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
                     if (!hasClearSight(world, origin, target.boundingCenter(), 0.45)) {
                         continue;
                     }
-                    if (world.damageEntity(target.entityId(), ELECTRIC_DAMAGE_TYPE, dmg, ELECTRIC_FLASH_RGB)) {
+                    DamageSpec primaryDamage = DamageSpec.builder(ELECTRIC_DAMAGE_TYPE, dmg)
+                            .hurtTintRgb(ELECTRIC_FLASH_RGB)
+                            .build();
+                    if (world.damageEntity(target.entityId(), primaryDamage)) {
                         energy -= zapCost;
                         dirty = true;
                         zappedAny = true;
                         hitIds.add(target.entityId());
                         chainQueue.add(target);
-                        world.spawnElectricArc(origin, target.boundingCenter(), ARC_PRIMARY_RGB, 0.06f, 6);
+                        world.spawnBeamEffect(
+                                origin,
+                                target.boundingCenter(),
+                                BeamEffectSpec.builder(BeamEffectSpec.Style.JAGGED)
+                                        .colorRgb(ARC_PRIMARY_RGB)
+                                        .width(0.06f)
+                                        .durationTicks(6)
+                                        .amplitude(0.22f)
+                                        .trailParticle(SPARK_PARTICLE)
+                                        .build()
+                        );
                         world.spawnParticle(
                                 SPARK_PARTICLE,
                                 target.boundingCenter().x(),
@@ -124,10 +133,23 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
                         if (!hasClearSight(world, c, neighbor.boundingCenter(), 0.0)) {
                             continue;
                         }
-                        if (world.damageEntity(neighbor.entityId(), ELECTRIC_DAMAGE_TYPE, chainDamage, ELECTRIC_FLASH_RGB)) {
+                        DamageSpec secondaryDamage = DamageSpec.builder(ELECTRIC_DAMAGE_TYPE, chainDamage)
+                                .hurtTintRgb(ELECTRIC_FLASH_RGB)
+                                .build();
+                        if (world.damageEntity(neighbor.entityId(), secondaryDamage)) {
                             hitIds.add(neighbor.entityId());
                             chainQueue.add(neighbor);
-                            world.spawnElectricArc(c, neighbor.boundingCenter(), ARC_CHAIN_RGB, 0.045f, 5);
+                            world.spawnBeamEffect(
+                                    c,
+                                    neighbor.boundingCenter(),
+                                    BeamEffectSpec.builder(BeamEffectSpec.Style.JAGGED)
+                                            .colorRgb(ARC_CHAIN_RGB)
+                                            .width(0.045f)
+                                            .durationTicks(5)
+                                            .amplitude(0.22f)
+                                            .trailParticle(SPARK_PARTICLE)
+                                            .build()
+                            );
                             world.spawnParticle(
                                     SPARK_PARTICLE,
                                     neighbor.boundingCenter().x(),

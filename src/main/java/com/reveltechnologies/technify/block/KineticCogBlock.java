@@ -17,12 +17,6 @@ import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Kinetic Cog block (Tech Pad variant of {@link EnergyCogBlock}). Receives rotational Stress Units
- * (SU / RPM) via Revel Lib's optional {@code KineticInput} capability or adjacent
- * {@code KineticOutput} blocks and converts the rotation into energy for connected Technify systems.
- */
 public final class KineticCogBlock {
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);
 

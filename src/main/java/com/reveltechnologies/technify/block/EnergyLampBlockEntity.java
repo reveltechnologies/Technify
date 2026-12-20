@@ -7,11 +7,6 @@ import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
-
-/**
- * Block entity for {@link EnergyLampBlock}. Stores a small local energy buffer and consumes
- * {@value #ENERGY_PER_TICK} E/t while lit.
- */
 public final class EnergyLampBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 200L;
     public static final long MAX_INSERT_PER_TICK = 20L;

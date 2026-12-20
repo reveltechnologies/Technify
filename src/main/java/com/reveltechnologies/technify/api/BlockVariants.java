@@ -15,10 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Registry of interchangeable Technify block variants selectable through the Tech Pad UI.
- */
 public final class BlockVariants {
     private static final ResourceId ERROR_SOUND = ResourceId.minecraft("block.note_block.bass");
     private static final ResourceId OPEN_SOUND = ResourceId.minecraft("ui.button.click");
@@ -86,12 +82,6 @@ public final class BlockVariants {
         }
         return DESCRIPTIONS.getOrDefault(blockId, "");
     }
-
-    /**
-     * Checks if the player right-clicked a variant-capable block while holding the Tech Pad,
-     * and opens the Tech Pad variant switcher UI when charged. Returns {@link InteractionResult#CONSUME}
-     * so the target block's default screen or right-click action does not execute.
-     */
     public static InteractionResult tryOpenTechPad(BlockUseContext context) {
         if (context.heldItem().isEmpty() || !ModItems.TECH_PAD.equals(context.heldItem().itemId())) {
             return InteractionResult.PASS;
@@ -112,13 +102,6 @@ public final class BlockVariants {
         }
         return InteractionResult.CONSUME;
     }
-
-    /**
-     * Item-side right-click interceptor for {@code ModItems.TECH_PAD}. When targeting a block with
-     * Tech Pad UI support, opens the appropriate Tech Pad screen (or plays the depleted error tone)
-     * and returns {@link InteractionResult#CONSUME} so the target block's own UI/right-click action
-     * never runs.
-     */
     public static InteractionResult tryOpenTechPad(ItemUseContext context) {
         if (context.world() == null || context.clickedPos() == null) {
             return InteractionResult.PASS;

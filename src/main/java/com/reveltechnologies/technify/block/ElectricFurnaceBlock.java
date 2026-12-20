@@ -19,12 +19,6 @@ import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModScreens;
-
-/**
- * Modern technological Electric Furnace. Consumes energy from a Technify system to smelt items
- * slightly faster than a vanilla furnace, with only an Input and Output slot (no fuel slot).
- * Changes texture and emitted light level based on working state and incoming energy sufficiency.
- */
 public final class ElectricFurnaceBlock {
     public enum FurnaceStatus {
         OFFLINE,

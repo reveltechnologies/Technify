@@ -14,11 +14,6 @@ import com.reveltechnologies.technify.block.FuelGeneratorBlock;
 import com.reveltechnologies.technify.block.FuelGeneratorBlockEntity;
 
 import java.util.Optional;
-
-/**
- * UI screen for {@link FuelGeneratorBlock}. Displays a single fuel input slot, live energy
- * buffer bar, amber combustion progress bar, and generation status.
- */
 public final class FuelGeneratorScreen implements ScreenHandler {
     @Override
     public void writeSyncData(WorldAccess world, BlockPos pos, DataTag out) {

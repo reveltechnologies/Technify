@@ -10,11 +10,6 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Optional;
-
-/**
- * Block entity for {@link EnergyCrossoverBlock}. Bridges Lapis Wire energy along the Front/Back
- * axis while forwarding Redstone signal across the Left/Right axis without feedback loops.
- */
 public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, EnergyStorage {
     public enum RedstoneFlow {
         NONE,

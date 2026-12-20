@@ -6,11 +6,6 @@ import com.reveltechnologies.revel_lib.api.block.BlockSettings;
 import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Translucent, softly glowing holographic glass pane matching {@link HolographicGlassBlock}.
- * Uses Revel Lib's zero-JSON {@code paneModel} shortcut.
- */
 public final class HolographicGlassPaneBlock {
     private HolographicGlassPaneBlock() {
     }

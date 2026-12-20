@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.item;
+package com.reveltechnologies.technify.item;
 
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
@@ -11,17 +11,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
-/**
- * Dynamic crafting-grid recipe allowing an {@link ModItems#ENERGY_CELL} (or
- * {@link ModItems#CAPACITOR_BANK}) to charge any rechargeable Technify item.
- *
- * <ul>
- *     <li>Battery + non-battery rechargeable item: always charges the non-battery item.</li>
- *     <li>Two batteries: charges the first battery in the crafting grid from the second.</li>
- *     <li>The drained donor battery remains in its crafting grid slot.</li>
- * </ul>
- */
 public final class EnergyCellChargingRecipe implements DynamicRecipeHandler {
     private record Match(int targetSlot, ItemStackData target, int donorSlot, ItemStackData donor, long transfer) {
     }

@@ -12,11 +12,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.List;
 import java.util.Optional;
-
-/**
- * Block entity for the Solar Panel. Generates energy during sunny daytime with sky access,
- * feeds adjacent energy networks/machines, and tracks the sun with a -12.5° to +12.5° tilt.
- */
 public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 10_000L;
     public static final long MAX_GENERATION_PER_TICK = 40L;
@@ -136,11 +131,6 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
                 && !world.isThundering()
                 && world.canSeeSky(pos);
     }
-
-    /**
-     * Computes energy generated per tick based on the sun's height during daytime (0..12000 ticks),
-     * peaking at noon (6000 ticks).
-     */
     public static long computeGenerationPerTick(long dayTime) {
         long timeOfDay = Math.floorMod(dayTime, DAY_LENGTH_TICKS);
         if (timeOfDay >= DAYTIME_END_TICKS) {
@@ -151,12 +141,6 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
         long scaled = Math.round(MAX_GENERATION_PER_TICK * sunHeight);
         return Math.max(MIN_DAY_GENERATION_PER_TICK, Math.min(MAX_GENERATION_PER_TICK, scaled));
     }
-
-    /**
-     * Maps time of day to the panel's tilt angle in [-12.5, +12.5] degrees:
-     * -12.5° at sunrise (0), 0° at noon (6000), +12.5° at sunset (12000),
-     * and resets to 0° at night.
-     */
     public static float computeTiltDegrees(long dayTime) {
         long timeOfDay = Math.floorMod(dayTime, DAY_LENGTH_TICKS);
         if (timeOfDay <= DAYTIME_END_TICKS) {

@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.InteractionResult;
@@ -23,12 +23,6 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 
 import java.util.Optional;
-
-/**
- * Energy Charger dock for rechargeable Technify items (such as the Diagnostic Scanner).
- * Right-click to place a rechargeable item into the top cradle or retrieve it. Displays the
- * placed item inside the charging prongs and renders a live glowing battery % bar on the front.
- */
 public final class ChargerBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);

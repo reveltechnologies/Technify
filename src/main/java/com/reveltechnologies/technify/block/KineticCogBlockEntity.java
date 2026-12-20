@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -15,12 +15,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.List;
 import java.util.Optional;
-
-/**
- * Block entity for {@link KineticCogBlock}. Converts incoming rotational SU/RPM (via
- * {@link KineticInput} or adjacent {@link KineticOutput} blocks) into energy pushed into
- * connected Technify systems.
- */
 public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyStorage, KineticInput {
     public static final long CAPACITY = 4_000L;
     public static final long MAX_EXTRACT_PER_TICK = 200L;

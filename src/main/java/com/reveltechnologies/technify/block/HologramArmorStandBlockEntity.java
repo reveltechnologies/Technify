@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -20,12 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-
-/**
- * Block entity for {@link HologramArmorStandBlock}. Consumes a small continuous energy flow
- * ({@value #ENERGY_PER_TICK} E/t) to project its animated translucent hologram and render stored
- * armor. Losing power hides the hologram and locks stored armor without dropping it.
- */
 public final class HologramArmorStandBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 1_000L;
     public static final long MAX_INSERT_PER_TICK = 100L;

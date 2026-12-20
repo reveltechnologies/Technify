@@ -13,11 +13,6 @@ import com.reveltechnologies.revel_lib.api.block.PushReaction;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
-
-/**
- * Redstone-style surface wire placed with vanilla Lapis Lazuli.
- * Shifts from dark lapis blue (0) to glowing light blue (15) and emits light based on network energy.
- */
 public final class LapisWireBlock {
     public static final int MAX_VISUAL_LEVEL = 15;
 
@@ -94,18 +89,9 @@ public final class LapisWireBlock {
         }
         return canConnectTo(neighborBlockId);
     }
-
-    /**
-     * Returns the light level (0..15) emitted by the wire for the given energy level.
-     */
     public static int lightLevelForEnergy(int energyLevel) {
         return Math.max(0, Math.min(MAX_VISUAL_LEVEL, energyLevel));
     }
-
-    /**
-     * Returns the RGB tint (0xRRGGBB) for the given energy level (0..15):
-     * dark lapis blue at 0, transitioning smoothly to bright glowing light blue at 15.
-     */
     public static int colorForEnergyLevel(int energyLevel) {
         int clamped = Math.max(0, Math.min(MAX_VISUAL_LEVEL, energyLevel));
         return ENERGY_COLORS[clamped];

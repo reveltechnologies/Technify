@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -6,17 +6,11 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.revel_lib.api.world.WorldEvents;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import com.reveltechnologies.technify.registry.ModBlocks;
 
 import java.util.Optional;
-
-/**
- * Block entity for the Lightning Collector. Converts a vanilla copper lightning rod placed on top
- * into a Technify-retextured {@link CollectorRodBlock}, attracts lightning during thunderstorms
- * (when a rod is present and has sky access), stores a large burst of energy, slowly pushes it to
- * connected systems, and passively decays stored energy every tick regardless of usage.
- */
 public final class LightningCollectorBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 100_000L;
     public static final long LIGHTNING_ENERGY_GAIN = 50_000L;
@@ -77,7 +71,7 @@ public final class LightningCollectorBlockEntity implements BlockEntityInstance,
             stormStrikeCooldown--;
             dirty = true;
             if (stormStrikeCooldown <= 0) {
-                world.spawnLightning(rodPos, true);
+                world.triggerWorldEffect(WorldEvents.LIGHTNING_STRIKE, rodPos, true);
                 onLightningHit(world, pos);
                 stormStrikeCooldown = 200 + (int) Math.floorMod(world.getGameTime() * 31L + pos.hashCode(), 201);
             }

@@ -15,12 +15,6 @@ import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModScreens;
-
-/**
- * System Monitor block. Uses a single unified Blockbench asset ({@code assets/technify/blocks/monitor.json})
- * with animated {@code monitor_on.png} and standby {@code monitor_off.png} state textures;
- * Revel Lib automatically generates its directional blockstate, item model, and dual-version loot tables.
- */
 public final class MonitorBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);

@@ -7,11 +7,6 @@ import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
-
-/**
- * Block entity for {@link EnergyCubeBlock}. Bidirectional high-capacity energy buffer
- * ({@value #CAPACITY} E) with 5-stage visual meter and comparator readout.
- */
 public final class EnergyCubeBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 250_000L;
     public static final long MAX_TRANSFER_PER_TICK = 500L;

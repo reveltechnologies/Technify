@@ -18,16 +18,6 @@ import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Directional Energy Router block. Always accepts Lapis Wire input from its Back side
- * ({@code facing.opposite()}) and lets players toggle Front, Left, and Right output directions
- * through the Tech Pad top-down view UI.
- *
- * <p>By default Front is enabled and Left/Right are disabled. Disabled sides do not connect to
- * Lapis Wire and never mix energy with separate adjacent networks. If all three outputs are
- * disabled, the block acts as a dead end.</p>
- */
 public final class EnergyRouterBlock {
     public static final BlockStateProperty<Direction> FACING = BlockStateProperty.horizontalFacing("facing");
     public static final BlockStateProperty<Integer> ENERGY = BlockStateProperty.integer("energy", 0, 15, 0);

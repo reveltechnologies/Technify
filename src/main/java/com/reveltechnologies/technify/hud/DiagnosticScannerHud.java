@@ -5,8 +5,10 @@ import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
+import com.reveltechnologies.revel_lib.api.hud.HudLookContext;
 import com.reveltechnologies.revel_lib.api.hud.HudOverlayProvider;
 import com.reveltechnologies.revel_lib.api.hud.HudOverlaySpec;
+import com.reveltechnologies.revel_lib.api.item.EquipmentSlot;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.TechnifyMod;
@@ -39,11 +41,6 @@ import com.reveltechnologies.technify.registry.ModSounds;
 
 import java.util.Optional;
 import java.util.Set;
-
-/**
- * Provides the minimal HUD diagnostic overlay, through-wall connected cable wireframes,
- * and subtle scanning/warning audio cues while the Diagnostic Scanner is held in either hand.
- */
 public final class DiagnosticScannerHud implements HudOverlayProvider {
     public static final ResourceId ID = ResourceId.of(TechnifyMod.MOD_ID, "diagnostic_scanner");
     private static final int MAX_HIGHLIGHT_NODES = 256;
@@ -53,27 +50,24 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
     }
 
     @Override
-    public Optional<HudOverlaySpec> evaluate(
-            WorldAccess world,
-            BlockPos lookedPos,
-            Direction lookedFace,
-            ItemStackData mainHand,
-            ItemStackData offHand,
-            ItemStackData headItem
-    ) {
+    public Optional<HudOverlaySpec> evaluate(HudLookContext context) {
+        ItemStackData mainHand = context.mainHand();
+        ItemStackData offHand = context.offHand();
+        ItemStackData headItem = context.equipment(EquipmentSlot.HEAD);
+
         ItemStackData deviceStack = null;
         String deviceName = null;
         String batteryLabel = null;
 
-        if (mainHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(mainHand.itemId())) {
+        if (!mainHand.isEmpty() && ModItems.DIAGNOSTIC_SCANNER.equals(mainHand.itemId())) {
             deviceStack = mainHand;
             deviceName = "Diagnostic Scanner";
             batteryLabel = "Scanner Battery: ";
-        } else if (offHand != null && ModItems.DIAGNOSTIC_SCANNER.equals(offHand.itemId())) {
+        } else if (!offHand.isEmpty() && ModItems.DIAGNOSTIC_SCANNER.equals(offHand.itemId())) {
             deviceStack = offHand;
             deviceName = "Diagnostic Scanner";
             batteryLabel = "Scanner Battery: ";
-        } else if (headItem != null && ModItems.VISOR.equals(headItem.itemId())) {
+        } else if (!headItem.isEmpty() && ModItems.VISOR.equals(headItem.itemId())) {
             deviceStack = headItem;
             deviceName = "Visor";
             batteryLabel = "Visor Battery: ";
@@ -87,18 +81,12 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .accentColor(0xFF5555)
                     .addBar("Battery", 0.0f, 0xFF4444)
                     .addLine("Battery Empty - Place on Charger", 0xFF5555)
-                    .hasWarning(true)
-                    .lockAlertSound(ModSounds.SCANNER_ALERT, 0.35f, 1.85f)
+                    .triggerActive(true)
+                    .triggerSound(ModSounds.SCANNER_ALERT, 0.35f, 1.85f)
                     .build());
         }
 
-        Optional<HudOverlaySpec> baseOpt = evaluate(
-                world,
-                lookedPos,
-                lookedFace,
-                ModItems.DIAGNOSTIC_SCANNER,
-                ResourceId.minecraft("air")
-        );
+        Optional<HudOverlaySpec> baseOpt = evaluateBlock(context.world(), context.lookedPos());
         if (baseOpt.isEmpty()) {
             return Optional.empty();
         }
@@ -109,7 +97,7 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
 
         HudOverlaySpec.Builder withBattery = HudOverlaySpec.builder(base.title())
                 .accentColor(base.accentColorRgb())
-                .hasWarning(base.hasWarning());
+                .triggerActive(base.triggerActive());
         base.bars().forEach(b -> withBattery.addBar(b.label(), b.ratio(), b.fillColorRgb()));
         base.lines().forEach(l -> withBattery.addLine(l.text(), l.colorRgb()));
         withBattery.addLine(batteryLabel + pct + "%", pctColor);
@@ -117,36 +105,13 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         if (base.ambientSoundId() != null) {
             withBattery.ambientSound(base.ambientSoundId(), base.ambientVolume(), base.ambientPitch());
         }
-        if (base.lockAlertSoundId() != null) {
-            withBattery.lockAlertSound(base.lockAlertSoundId(), base.alertVolume(), base.alertPitch());
+        if (base.triggerSoundId() != null) {
+            withBattery.triggerSound(base.triggerSoundId(), base.triggerVolume(), base.triggerPitch());
         }
         return Optional.of(withBattery.build());
     }
 
-    @Override
-    public Optional<HudOverlaySpec> evaluate(
-            WorldAccess world,
-            BlockPos lookedPos,
-            Direction lookedFace,
-            ItemStackData mainHand,
-            ItemStackData offHand
-    ) {
-        return evaluate(world, lookedPos, lookedFace, mainHand, offHand, ItemStackData.EMPTY);
-    }
-
-    @Override
-    public Optional<HudOverlaySpec> evaluate(
-            WorldAccess world,
-            BlockPos lookedPos,
-            Direction lookedFace,
-            ResourceId mainHandItem,
-            ResourceId offHandItem
-    ) {
-        boolean holdingScanner = ModItems.DIAGNOSTIC_SCANNER.equals(mainHandItem)
-                || ModItems.DIAGNOSTIC_SCANNER.equals(offHandItem);
-        if (!holdingScanner) {
-            return Optional.empty();
-        }
+    private Optional<HudOverlaySpec> evaluateBlock(WorldAccess world, BlockPos lookedPos) {
         if (ModBlocks.COLLECTOR_ROD.equals(world.getBlockId(lookedPos))) {
             BlockPos below = lookedPos.relative(Direction.DOWN);
             if (ModBlocks.LIGHTNING_COLLECTOR.equals(world.getBlockId(below))) {
@@ -429,8 +394,8 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             builder.ambientSound(ModSounds.SCANNER_HUM, 0.12f, 1.65f);
         }
         if (warning) {
-            builder.hasWarning(true)
-                    .lockAlertSound(ModSounds.SCANNER_ALERT, 0.35f, 1.85f);
+            builder.triggerActive(true)
+                    .triggerSound(ModSounds.SCANNER_ALERT, 0.35f, 1.85f);
         }
 
         return Optional.of(builder.build());

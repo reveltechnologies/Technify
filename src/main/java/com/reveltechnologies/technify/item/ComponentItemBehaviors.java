@@ -12,11 +12,6 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 
 import java.util.Optional;
-
-/**
- * Interactive right-click world behaviors for Technify's rechargeable components, tools,
- * and energy resources.
- */
 public final class ComponentItemBehaviors {
     private static final ResourceId SPARK_PARTICLE = ResourceId.minecraft("electric_spark");
     private static final ResourceId CHIME_SOUND = ResourceId.minecraft("block.amethyst_block.chime");
@@ -25,11 +20,6 @@ public final class ComponentItemBehaviors {
 
     private ComponentItemBehaviors() {
     }
-
-    /**
-     * Portable rechargeable battery: right-click an {@link EnergyStorage} block to push energy
-     * into it; sneak-right-click to siphon energy from it into the battery.
-     */
     public static ItemBehavior portableBattery(long transferPerClick) {
         return new ItemBehavior() {
             @Override
@@ -97,11 +87,6 @@ public final class ComponentItemBehaviors {
             }
         };
     }
-
-    /**
-     * Consumable energy resource: right-click an {@link EnergyStorage} block to inject a burst
-     * of energy, consuming one item from the stack.
-     */
     public static ItemBehavior consumableEnergyKick(long energyAmount) {
         return new ItemBehavior() {
             @Override

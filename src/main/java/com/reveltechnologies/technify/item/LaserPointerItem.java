@@ -4,30 +4,18 @@ import com.reveltechnologies.revel_lib.api.InteractionResult;
 import com.reveltechnologies.revel_lib.api.ItemSettings;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
+import com.reveltechnologies.revel_lib.api.item.HeldBeamSpec;
 import com.reveltechnologies.revel_lib.api.item.ItemBehavior;
 import com.reveltechnologies.revel_lib.api.item.ItemModelSpec;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.item.ItemTickContext;
 import com.reveltechnologies.revel_lib.api.item.ItemUseContext;
-import com.reveltechnologies.revel_lib.api.item.LaserBeamSpec;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
 import com.reveltechnologies.technify.registry.ModItems;
 
 import java.util.Optional;
-
-/**
- * Handheld rechargeable Laser Pointer for team pointing.
- * <ul>
- *     <li>Supports all 16 vanilla dye colors (default cyan {@code technify:laser_pointer}) plus
- *         the {@code technify:holographic_laser_pointer}, which projects a non-destructive ghost
- *         hologram of the block in the player's other hand for all nearby players to see.</li>
- *     <li>Right-click in either hand to toggle on/off (stored in item data tag {@value #TAG_ACTIVE}).</li>
- *     <li>While active and held, consumes {@value #ENERGY_PER_TICK} E/t and automatically turns off
- *         when switched away, dropped, put away, or depleted.</li>
- * </ul>
- */
 public final class LaserPointerItem {
     public enum Variant {
         CYAN("laser_pointer", 0x38F2FF, false, ResourceId.minecraft("cyan_stained_glass_pane")),
@@ -112,19 +100,21 @@ public final class LaserPointerItem {
                 : "tooltip.technify.laser_pointer";
         return ItemSettings.builder()
                 .maxStackSize(1)
-                .maxEnergy(CAPACITY)
+                .resource(ItemBattery.resourceSpec(CAPACITY, 0L))
                 .model(ItemModelSpec.unifiedHandheld(variant.itemId())
-                        .withActiveTexture(variant.activeTextureId())
-                        .withDepletedTexture(variant.offTextureId()))
-                .laserBeam(LaserBeamSpec.builder(TAG_ACTIVE)
+                        .withPredicateTexture(ItemModelSpec.PREDICATE_ACTIVE, variant.activeTextureId())
+                        .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, variant.offTextureId()))
+                .heldBeam(HeldBeamSpec.builder(TAG_ACTIVE)
                         .maxDistance(MAX_DISTANCE)
                         .colorRgb(variant.beamColorRgb())
-                        .beamThickness(0.024f)
-                        .flareSize(0.16f)
+                        .thickness(0.024f)
+                        .impactFlareSize(0.16f)
                         .stopAtEntities(true)
                         .visibleToAllPlayers(true)
-                        .requirePositiveEnergy(true)
-                        .projectOtherHandBlock(variant.isHolographic())
+                        .requiredPositiveResourceKey(ItemBattery.TAG_ENERGY)
+                        .projectionMode(variant.isHolographic()
+                                ? HeldBeamSpec.ProjectionMode.OTHER_HAND_BLOCK
+                                : HeldBeamSpec.ProjectionMode.NONE)
                         .build())
                 .addTooltipKey(tooltipKey)
                 .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)

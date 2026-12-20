@@ -13,13 +13,6 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
-
-/**
- * Solar Panel generator block. Uses a single unified Blockbench asset ({@code assets/technify/blocks/solar_panel.json})
- * with open ({@code solar_panel.png}) and closed shutter ({@code solar_panel_closed.png}) state textures;
- * Revel Lib automatically splits {@code BottomStaticPart} and {@code TopDynamicMax12,5Degree},
- * generates blockstate/item models, and synthesizes loot tables.
- */
 public final class SolarPanelBlock {
     public static final BlockStateProperty<Boolean> ACTIVE = BlockStateProperty.bool("active", false);
 
