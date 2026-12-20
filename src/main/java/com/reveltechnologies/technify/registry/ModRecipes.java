@@ -4,6 +4,7 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.resource.RecipeSpec;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.item.EnergyCellChargingRecipe;
 import com.reveltechnologies.technify.item.LaserPointerItem;
 
 public final class ModRecipes {
@@ -25,6 +26,11 @@ public final class ModRecipes {
                 ModItems.LASER_POINTER,
                 RecipeSpec.Ingredient.tag(ModItems.LASER_POINTERS_TAG),
                 RecipeSpec.Ingredient.item(ResourceId.minecraft("glass_pane"))
+        ));
+
+        RegistryService.INSTANCE.registerRecipe(RecipeSpec.dynamic(
+                ResourceId.of(TechnifyMod.MOD_ID, "energy_cell_charging"),
+                new EnergyCellChargingRecipe()
         ));
     }
 }

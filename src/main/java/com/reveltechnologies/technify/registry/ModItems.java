@@ -11,6 +11,7 @@ import com.reveltechnologies.revel_lib.api.item.WearableSettings;
 import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
+import com.reveltechnologies.technify.item.ComponentItemBehaviors;
 import com.reveltechnologies.technify.item.LaserPointerItem;
 
 public final class ModItems {
@@ -20,6 +21,42 @@ public final class ModItems {
     public static final ResourceId LASER_POINTER = LaserPointerItem.Variant.CYAN.itemId();
     public static final ResourceId HOLOGRAPHIC_LASER_POINTER = LaserPointerItem.Variant.HOLOGRAPHIC.itemId();
     public static final ResourceId LASER_POINTERS_TAG = ResourceId.of(TechnifyMod.MOD_ID, "laser_pointers");
+
+    // Crafting resources & components (library items; no recipes yet)
+    public static final ResourceId GUNMETAL_INGOT = ResourceId.of(TechnifyMod.MOD_ID, "gunmetal_ingot");
+    public static final ResourceId GUNMETAL_PLATE = ResourceId.of(TechnifyMod.MOD_ID, "gunmetal_plate");
+    public static final ResourceId MACHINE_CASING = ResourceId.of(TechnifyMod.MOD_ID, "machine_casing");
+    public static final ResourceId LAPIS_DUST = ResourceId.of(TechnifyMod.MOD_ID, "lapis_dust");
+    public static final ResourceId LAPIS_CORE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_core");
+    public static final ResourceId ENERGY_CELL = ResourceId.of(TechnifyMod.MOD_ID, "energy_cell");
+    public static final ResourceId CIRCUIT_BOARD = ResourceId.of(TechnifyMod.MOD_ID, "circuit_board");
+    public static final ResourceId DISPLAY_SCREEN = ResourceId.of(TechnifyMod.MOD_ID, "display_screen");
+    public static final ResourceId PHOTOVOLTAIC_CELL = ResourceId.of(TechnifyMod.MOD_ID, "photovoltaic_cell");
+    public static final ResourceId INDUCTION_COIL = ResourceId.of(TechnifyMod.MOD_ID, "induction_coil");
+    public static final ResourceId HOLOGRAM_EMITTER = ResourceId.of(TechnifyMod.MOD_ID, "hologram_emitter");
+    public static final ResourceId LASER_DIODE = ResourceId.of(TechnifyMod.MOD_ID, "laser_diode");
+    public static final ResourceId ARC_WELDER = ResourceId.of(TechnifyMod.MOD_ID, "arc_welder");
+    public static final ResourceId PRECISION_CUTTER = ResourceId.of(TechnifyMod.MOD_ID, "precision_cutter");
+    public static final ResourceId CAPACITOR_BANK = ResourceId.of(TechnifyMod.MOD_ID, "capacitor_bank");
+    public static final ResourceId COPPER_WIRE_SPOOL = ResourceId.of(TechnifyMod.MOD_ID, "copper_wire_spool");
+
+    public static final long ENERGY_CELL_CAPACITY = 8_000L;
+    public static final long ENERGY_CELL_CHARGE_RATE = 120L;
+    public static final long ENERGY_CELL_CRAFT_COST = 500L;
+    public static final long ENERGY_CELL_TRANSFER = 500L;
+
+    public static final long CAPACITOR_BANK_CAPACITY = 40_000L;
+    public static final long CAPACITOR_BANK_CHARGE_RATE = 400L;
+    public static final long CAPACITOR_BANK_CRAFT_COST = 2_000L;
+    public static final long CAPACITOR_BANK_TRANSFER = 2_500L;
+
+    public static final long ARC_WELDER_CAPACITY = 10_000L;
+    public static final long ARC_WELDER_CHARGE_RATE = 100L;
+    public static final long ARC_WELDER_CRAFT_COST = 250L;
+
+    public static final long PRECISION_CUTTER_CAPACITY = 10_000L;
+    public static final long PRECISION_CUTTER_CHARGE_RATE = 100L;
+    public static final long PRECISION_CUTTER_CRAFT_COST = 200L;
     public static final long DIAGNOSTIC_SCANNER_CAPACITY = 10_000L;
     public static final long DIAGNOSTIC_SCANNER_CHARGE_RATE = 100L;
     public static final long VISOR_CAPACITY = 20_000L;
@@ -88,5 +125,94 @@ public final class ModItems {
             RegistryService.INSTANCE.registerItem(id, LaserPointerItem.createSettings(variant));
             ItemBattery.register(id, LaserPointerItem.CAPACITY, LaserPointerItem.CHARGE_RATE);
         }
+
+        registerComponent(GUNMETAL_INGOT);
+        registerComponent(GUNMETAL_PLATE);
+        registerComponent(MACHINE_CASING);
+        registerComponent(LAPIS_DUST, ComponentItemBehaviors.consumableEnergyKick(50L));
+        registerComponent(LAPIS_CORE, ComponentItemBehaviors.consumableEnergyKick(100L));
+        registerPoweredComponent(
+                ENERGY_CELL,
+                ENERGY_CELL_CAPACITY,
+                ENERGY_CELL_CHARGE_RATE,
+                ENERGY_CELL_CRAFT_COST,
+                false,
+                ComponentItemBehaviors.portableBattery(ENERGY_CELL_TRANSFER)
+        );
+        registerPoweredComponent(
+                CAPACITOR_BANK,
+                CAPACITOR_BANK_CAPACITY,
+                CAPACITOR_BANK_CHARGE_RATE,
+                CAPACITOR_BANK_CRAFT_COST,
+                false,
+                ComponentItemBehaviors.portableBattery(CAPACITOR_BANK_TRANSFER)
+        );
+        registerPoweredComponent(
+                ARC_WELDER,
+                ARC_WELDER_CAPACITY,
+                ARC_WELDER_CHARGE_RATE,
+                ARC_WELDER_CRAFT_COST,
+                true,
+                ItemBehavior.NONE
+        );
+        registerPoweredComponent(
+                PRECISION_CUTTER,
+                PRECISION_CUTTER_CAPACITY,
+                PRECISION_CUTTER_CHARGE_RATE,
+                PRECISION_CUTTER_CRAFT_COST,
+                true,
+                ItemBehavior.NONE
+        );
+        registerComponent(CIRCUIT_BOARD);
+        registerComponent(DISPLAY_SCREEN);
+        registerComponent(PHOTOVOLTAIC_CELL);
+        registerComponent(INDUCTION_COIL);
+        registerComponent(COPPER_WIRE_SPOOL);
+        registerComponent(HOLOGRAM_EMITTER);
+        registerComponent(LASER_DIODE);
+    }
+
+    private static void registerComponent(ResourceId id) {
+        registerComponent(id, ItemBehavior.NONE);
+    }
+
+    private static void registerComponent(ResourceId id, ItemBehavior behavior) {
+        RegistryService.INSTANCE.registerItem(
+                id,
+                ItemSettings.builder()
+                        .maxStackSize(64)
+                        .flatIcon(id)
+                        .addTooltipKey("tooltip.technify." + id.path())
+                        .behavior(behavior)
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
+    }
+
+    private static void registerPoweredComponent(
+            ResourceId id,
+            long capacity,
+            long chargeRate,
+            long craftEnergyCost,
+            boolean handheld,
+            ItemBehavior behavior
+    ) {
+        ItemModelSpec model = handheld
+                ? ItemModelSpec.unifiedHandheld(id)
+                : ItemModelSpec.unifiedGenerated(id);
+        model = model.withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/" + id.path() + "_off"));
+        RegistryService.INSTANCE.registerItem(
+                id,
+                ItemSettings.builder()
+                        .maxStackSize(1)
+                        .maxEnergy(capacity)
+                        .craftEnergyCost(craftEnergyCost)
+                        .model(model)
+                        .addTooltipKey("tooltip.technify." + id.path())
+                        .behavior(behavior)
+                        .creativeTab(ModCreativeTabs.TECHNIFY)
+                        .build()
+        );
+        ItemBattery.register(id, capacity, chargeRate);
     }
 }

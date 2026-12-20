@@ -92,6 +92,25 @@ public final class ItemBattery {
         return new ChargeResult(stack.withData(next), accepted);
     }
 
+    /**
+     * Charges a rechargeable item without the per-tick rate cap (used for instant crafting-grid
+     * battery transfers).
+     */
+    public static ChargeResult chargeInstant(ItemStackData stack, long maxAmount) {
+        if (!isRechargeable(stack) || maxAmount <= 0L) {
+            return new ChargeResult(stack, 0L);
+        }
+        BatterySpec spec = SPECS.get(stack.itemId());
+        long current = getEnergy(stack);
+        long accepted = Math.min(spec.capacity() - current, maxAmount);
+        if (accepted <= 0L) {
+            return new ChargeResult(stack, 0L);
+        }
+        DataTag next = copyTag(stack.data());
+        next.putLong(TAG_ENERGY, current + accepted);
+        return new ChargeResult(stack.withData(next), accepted);
+    }
+
     public static Optional<ItemStackData> consume(ItemStackData stack, long amount) {
         if (!isRechargeable(stack) || amount <= 0L) {
             return Optional.empty();
