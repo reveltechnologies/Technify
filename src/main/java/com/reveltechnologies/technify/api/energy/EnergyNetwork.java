@@ -5,6 +5,7 @@ import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.block.EnergyCrossoverBlock;
 import com.reveltechnologies.technify.block.EnergyRouterBlock;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
