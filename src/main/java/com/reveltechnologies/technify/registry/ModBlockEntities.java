@@ -19,6 +19,7 @@ import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.block.SolarPanelBlockEntity;
+import com.reveltechnologies.technify.block.TeslaCoilBlockEntity;
 import com.reveltechnologies.technify.block.ThermalGeneratorBlockEntity;
 
 public final class ModBlockEntities {
@@ -38,6 +39,7 @@ public final class ModBlockEntities {
     public static final ResourceId THERMAL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "thermal_generator");
     public static final ResourceId ENERGY_CUBE = ResourceId.of(TechnifyMod.MOD_ID, "energy_cube");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
+    public static final ResourceId TESLA_COIL = ResourceId.of(TechnifyMod.MOD_ID, "tesla_coil");
 
     private ModBlockEntities() {
     }
@@ -191,6 +193,15 @@ public final class ModBlockEntities {
                 ENERGY_LAMP,
                 BlockEntityTypeSettings.builder(EnergyLampBlockEntity::new)
                         .addBlock(ModBlocks.ENERGY_LAMP)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                TESLA_COIL,
+                BlockEntityTypeSettings.builder(TeslaCoilBlockEntity::new)
+                        .addBlock(ModBlocks.TESLA_COIL)
                         .tickServer(true)
                         .tickClient(false)
                         .build()

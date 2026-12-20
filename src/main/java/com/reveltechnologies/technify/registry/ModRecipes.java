@@ -215,6 +215,10 @@ public final class ModRecipes {
                 List.of(" D ", "DRD", " D "),
                 Map.of('D', item(ModItems.LAPIS_DUST), 'R', mc("redstone_lamp")));
 
+        shaped("tesla_coil", ModBlocks.TESLA_COIL,
+                List.of("C C", "IMI", "PBP"),
+                Map.of('C', mc("copper_ingot"), 'I', item(ModItems.INDUCTION_COIL), 'M', item(ModItems.MACHINE_CASING), 'P', tiPlate, 'B', item(ModItems.CAPACITOR_BANK)));
+
         shaped("solar_panel", ModBlocks.SOLAR_PANEL,
                 List.of("VVV", "PMP", "WDW"),
                 Map.of('V', item(ModItems.PHOTOVOLTAIC_CELL), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'D', mc("daylight_detector")));

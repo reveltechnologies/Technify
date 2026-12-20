@@ -25,6 +25,7 @@ import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LightningCollectorBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
 import com.reveltechnologies.technify.block.SolarPanelBlock;
+import com.reveltechnologies.technify.block.TeslaCoilBlock;
 import com.reveltechnologies.technify.block.ThermalGeneratorBlock;
 
 public final class ModBlocks {
@@ -47,6 +48,7 @@ public final class ModBlocks {
     public static final ResourceId THERMAL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "thermal_generator");
     public static final ResourceId ENERGY_CUBE = ResourceId.of(TechnifyMod.MOD_ID, "energy_cube");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
+    public static final ResourceId TESLA_COIL = ResourceId.of(TechnifyMod.MOD_ID, "tesla_coil");
     public static final ResourceId HOLOGRAPHIC_GLASS = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass");
     public static final ResourceId HOLOGRAPHIC_GLASS_PANE = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass_pane");
     public static final ResourceId TITANIUM_ORE = ResourceId.of(TechnifyMod.MOD_ID, "titanium_ore");
@@ -77,6 +79,7 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(THERMAL_GENERATOR, ThermalGeneratorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_CUBE, EnergyCubeBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(TESLA_COIL, TeslaCoilBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS, HolographicGlassBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS_PANE, HolographicGlassPaneBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(

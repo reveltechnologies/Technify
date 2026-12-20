@@ -29,6 +29,8 @@
     "block.technify.thermal_generator":  "Thermal Generator",
     "block.technify.energy_cube":  "Energy Cube",
     "block.technify.energy_lamp":  "Energy Lamp",
+    "block.technify.tesla_coil":  "Tesla Coil",
+    "death.attack.technify.electric":  "%1$s was electrocuted by a Tesla Coil",
     "block.technify.holographic_glass":  "Holographic Glass",
     "block.technify.holographic_glass_pane":  "Holographic Glass Pane",
     "block.technify.titanium_ore":  "Titanium Ore",

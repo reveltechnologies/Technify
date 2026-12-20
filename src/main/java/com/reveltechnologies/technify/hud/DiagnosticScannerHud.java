@@ -20,6 +20,7 @@ import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCrossoverBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCubeBlockEntity;
 import com.reveltechnologies.technify.block.KineticCogBlockEntity;
+import com.reveltechnologies.technify.block.TeslaCoilBlockEntity;
 import com.reveltechnologies.technify.block.ThermalGeneratorBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
@@ -306,6 +307,17 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", lamp.getFillRatio(), lit ? 0x66F0FF : 0x4A5A70)
                     .addLine("State: " + (lit ? "LIT (-" + EnergyLampBlockEntity.ENERGY_PER_TICK + " E/t)" : "OFF"), lit ? 0x66F0FF : 0xFF9955)
                     .addLine("Energy: " + formatEnergy(lamp.getEnergy()) + " / " + formatEnergy(lamp.getCapacity()) + " E", 0xD8E6FF);
+        } else if (be instanceof TeslaCoilBlockEntity coil) {
+            complexMachine = true;
+            int level = coil.getPowerLevel();
+            warning = level == 0;
+
+            builder = HudOverlaySpec.builder("Tesla Coil")
+                    .accentColor(warning ? 0x8A93A3 : 0x5CE8FF)
+                    .addBar("Charge", coil.getFillRatio(), warning ? 0x4A5A70 : 0x4CE4FF)
+                    .addLine("Energy: " + formatEnergy(coil.getEnergy()) + " / " + formatEnergy(coil.getCapacity()) + " E", 0xD8E6FF)
+                    .addLine("Range: " + coil.getRangeLabel() + " (Tier " + level + "/5)", warning ? 0x8A93A3 : 0x66F0FF)
+                    .addLine("Zap Damage: " + coil.getCurrentDamage() + " HP (Chains 1x1)", warning ? 0x8A93A3 : 0x55FF88);
         } else if (be instanceof EnergyCogBlockEntity cog) {
             complexMachine = true;
             boolean spinning = cog.isActive();
