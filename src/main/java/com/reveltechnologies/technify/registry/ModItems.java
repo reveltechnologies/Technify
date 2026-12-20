@@ -6,6 +6,7 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.item.ItemBehavior;
 import com.reveltechnologies.revel_lib.api.item.ItemModelSpec;
+import com.reveltechnologies.revel_lib.api.item.ItemTickContext;
 import com.reveltechnologies.revel_lib.api.item.ItemUseContext;
 import com.reveltechnologies.revel_lib.api.item.WearableSettings;
 import com.reveltechnologies.technify.TechnifyMod;
@@ -77,6 +78,14 @@ public final class ModItems {
                                 .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/diagnostic_scanner_off")))
                         .addTooltipKey("tooltip.technify.diagnostic_scanner")
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
+                        .behavior(new ItemBehavior() {
+                            @Override
+                            public void onInventoryTick(ItemTickContext context) {
+                                if (!context.isClientSide() && context.isHeldInMainOrOffHand()) {
+                                    ItemBattery.consume(context.stack(), 1L).ifPresent(context::setStack);
+                                }
+                            }
+                        })
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );
@@ -98,6 +107,14 @@ public final class ModItems {
                                 .withPredicateTexture(ItemModelSpec.PREDICATE_EMPTY, ResourceId.of(TechnifyMod.MOD_ID, "items/visor_off")))
                         .addTooltipKey("tooltip.technify.visor")
                         .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
+                        .behavior(new ItemBehavior() {
+                            @Override
+                            public void onInventoryTick(ItemTickContext context) {
+                                if (!context.isClientSide() && context.isHeldInMainOrOffHand()) {
+                                    ItemBattery.consume(context.stack(), 1L).ifPresent(context::setStack);
+                                }
+                            }
+                        })
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );

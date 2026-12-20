@@ -97,6 +97,7 @@ public final class BlockVariants {
             return InteractionResult.CONSUME;
         }
         if (!context.isClientSide()) {
+            ItemBattery.consume(context.heldItem(), 25L).ifPresent(context::setHeldItem);
             context.world().playSound(context.pos(), OPEN_SOUND, 0.5f, 1.4f);
             context.world().openScreen(screenId, context.pos());
         }
@@ -119,6 +120,9 @@ public final class BlockVariants {
             return InteractionResult.CONSUME;
         }
         if (!context.isClientSide()) {
+            if (!held.isEmpty()) {
+                ItemBattery.consume(held, 25L).ifPresent(context::setHeldItem);
+            }
             context.world().playSound(context.clickedPos(), OPEN_SOUND, 0.5f, 1.4f);
             context.world().openScreen(screenId, context.clickedPos());
         }

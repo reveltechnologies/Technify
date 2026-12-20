@@ -134,17 +134,13 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             ElectricFurnaceBlock.FurnaceStatus status = furnace.getStatus();
             warning = (status == ElectricFurnaceBlock.FurnaceStatus.LOW_POWER);
 
-            float energyRatio = furnace.getFillRatio();
             float cookRatio = furnace.getCookTimeTotal() > 0
                     ? Math.min(1.0f, (float) furnace.getCookProgress() / (float) furnace.getCookTimeTotal())
                     : 0.0f;
-            int barColor = warning ? 0xFF6B35 : 0x38C6FF;
 
             builder = HudOverlaySpec.builder("Electric Furnace")
                     .accentColor(warning ? 0xFF6B35 : 0x66E0FF)
-                    .addBar("Energy", energyRatio, barColor)
                     .addBar("Smelt", cookRatio, 0x66F0FF)
-                    .addLine("Buffer: " + formatEnergy(furnace.getEnergy()) + " / " + formatEnergy(furnace.getCapacity()) + " E", 0xD8E6FF)
                     .addLine("Status: " + status.name().replace('_', ' '), warning ? 0xFF6B35 : (status == ElectricFurnaceBlock.FurnaceStatus.WORKING ? 0x55FF88 : 0x66E0FF))
                     .addLine("Usage: -" + furnace.getUsagePerTick(world, lookedPos) + " E/t", 0xFF9955);
         } else if (be instanceof FuelGeneratorBlockEntity gen) {

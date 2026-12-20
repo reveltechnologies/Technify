@@ -16,13 +16,12 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
 
-    public static final long CAPACITY = 4_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_INSERT_PER_TICK = 200L;
     public static final long ENERGY_PER_TICK = 20L;
     public static final float SPEED_MULTIPLIER = 0.7f;
     public static final int DEFAULT_COOK_TIME = 140;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_COOK_PROGRESS = "cookProgress";
     private static final String TAG_COOK_TOTAL = "cookTotal";
     private static final String TAG_STATUS = "status";
@@ -30,7 +29,8 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
     private static final ResourceId SMOKE_PARTICLE = ResourceId.minecraft("smoke");
     private static final ResourceId CRACKLE_SOUND = ResourceId.minecraft("block.furnace.fire_crackle");
 
-    private long energy;
+    private long receivedThisTick;
+    private boolean hasActiveRecipe;
     private int cookProgress;
     private int cookTimeTotal = DEFAULT_COOK_TIME;
     private int effectTick;
@@ -47,16 +47,17 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
         Optional<SmeltingRecipeResult> recipeOpt = !inputStack.isEmpty()
                 ? world.findSmeltingRecipe(inputStack.itemId())
                 : Optional.empty();
+        boolean canSmelt = recipeOpt.isPresent() && canAcceptOutput(recipeOpt.get());
+        this.hasActiveRecipe = canSmelt;
 
-        if (recipeOpt.isPresent() && canAcceptOutput(recipeOpt.get())) {
+        if (canSmelt) {
             SmeltingRecipeResult recipe = recipeOpt.get();
             int targetTime = Math.max(20, Math.round(recipe.cookingTimeTicks() * SPEED_MULTIPLIER));
             if (cookTimeTotal != targetTime) {
                 cookTimeTotal = targetTime;
             }
 
-            if (energy >= ENERGY_PER_TICK) {
-                energy -= ENERGY_PER_TICK;
+            if (receivedThisTick >= ENERGY_PER_TICK) {
                 cookProgress++;
                 nextStatus = ElectricFurnaceBlock.FurnaceStatus.WORKING;
                 dirty = true;
@@ -86,17 +87,21 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
                     cookProgress--;
                     dirty = true;
                 }
-                nextStatus = ElectricFurnaceBlock.FurnaceStatus.LOW_POWER;
+                nextStatus = hasPoweredNeighbor(world, pos)
+                        ? ElectricFurnaceBlock.FurnaceStatus.LOW_POWER
+                        : ElectricFurnaceBlock.FurnaceStatus.OFFLINE;
             }
         } else {
             if (cookProgress != 0) {
                 cookProgress = 0;
                 dirty = true;
             }
-            nextStatus = energy >= ENERGY_PER_TICK
+            nextStatus = hasPoweredNeighbor(world, pos)
                     ? ElectricFurnaceBlock.FurnaceStatus.STANDBY
                     : ElectricFurnaceBlock.FurnaceStatus.OFFLINE;
         }
+
+        receivedThisTick = 0L;
 
         if (status != nextStatus) {
             status = nextStatus;
@@ -144,24 +149,35 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
     }
 
 
+    private boolean hasPoweredNeighbor(WorldAccess world, BlockPos pos) {
+        for (Direction dir : Direction.values()) {
+            Optional<EnergyStorage> capOpt = world.getCapability(pos.relative(dir), EnergyStorage.CAPABILITY_ID, dir.opposite());
+            if (capOpt.isPresent() && capOpt.get().getEnergy() > 0L) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
     public long insert(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
+        if (maxAmount <= 0L || !hasActiveRecipe) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long needed = Math.max(0L, ENERGY_PER_TICK - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -230,7 +246,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putInt(TAG_COOK_PROGRESS, cookProgress);
         tag.putInt(TAG_COOK_TOTAL, cookTimeTotal);
         tag.putString(TAG_STATUS, status.name());
@@ -240,7 +255,6 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.cookProgress = Math.max(0, tag.getInt(TAG_COOK_PROGRESS, 0));
         this.cookTimeTotal = Math.max(20, tag.getInt(TAG_COOK_TOTAL, DEFAULT_COOK_TIME));
         String statusName = tag.getString(TAG_STATUS, ElectricFurnaceBlock.FurnaceStatus.OFFLINE.name());
@@ -251,6 +265,25 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
         }
         this.inputStack = ItemStackData.load(tag, "input");
         this.outputStack = ItemStackData.load(tag, "output");
+    }
+
+    @Override
+    public void writeSyncData(DataTag tag) {
+        tag.putInt(TAG_COOK_PROGRESS, cookProgress);
+        tag.putInt(TAG_COOK_TOTAL, cookTimeTotal);
+        tag.putString(TAG_STATUS, status.name());
+    }
+
+    @Override
+    public void readSyncData(DataTag tag) {
+        this.cookProgress = Math.max(0, tag.getInt(TAG_COOK_PROGRESS, 0));
+        this.cookTimeTotal = Math.max(20, tag.getInt(TAG_COOK_TOTAL, DEFAULT_COOK_TIME));
+        String statusName = tag.getString(TAG_STATUS, ElectricFurnaceBlock.FurnaceStatus.OFFLINE.name());
+        try {
+            this.status = ElectricFurnaceBlock.FurnaceStatus.valueOf(statusName);
+        } catch (IllegalArgumentException ignored) {
+            this.status = ElectricFurnaceBlock.FurnaceStatus.OFFLINE;
+        }
     }
 
     @Override

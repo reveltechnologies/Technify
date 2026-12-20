@@ -4,6 +4,7 @@ import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.item.CreativeTabSettings;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.item.LaserPointerItem;
 
 public final class ModCreativeTabs {
@@ -23,6 +24,7 @@ public final class ModCreativeTabs {
                 .addEntry(ModItems.LASER_POINTER, 10)
                 .addEntry(ModItems.HOLOGRAPHIC_LASER_POINTER, 11)
                 .addEntry(ModBlocks.SOLAR_PANEL, 12)
+                .addEntry(LapisWireBlock.LAPIS_LAZULI_ITEM, 13)
                 .addEntry(ModBlocks.LIGHTNING_COLLECTOR, 14)
                 .addEntry(ModBlocks.ENERGY_COG, 15)
                 .addEntry(ModBlocks.KINETIC_COG, 16)

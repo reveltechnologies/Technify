@@ -56,24 +56,24 @@ public final class FuelGeneratorScreen implements ScreenHandler {
                 .size(176, 166)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(true)
-                .addWidget(new PanelWidget("bg_panel", 7, 16, 162, 62, 0x111722, 0x8A5A2B))
+                .addWidget(new PanelWidget("bg_panel", 7, 16, 162, 54, 0x111722, 0x8A5A2B))
                 .addWidget(ProgressBarWidget.verticalBar(
                         "energy_bar",
-                        14, 22, 14, 50,
+                        14, 21, 14, 44,
                         energyRatio,
                         0x38C6FF,
                         energy + " / " + capacity + " E"
                 ))
-                .addWidget(SlotWidget.input("fuel_slot", FuelGeneratorBlockEntity.SLOT_FUEL, 56, 36))
+                .addWidget(SlotWidget.input("fuel_slot", FuelGeneratorBlockEntity.SLOT_FUEL, 56, 33))
                 .addWidget(ProgressBarWidget.horizontalBar(
                         "burn_bar",
-                        84, 40, 62, 10,
+                        84, 37, 62, 10,
                         burnRatio,
                         0xFFAA33,
                         "Fuel: " + burnPct + "%"
                 ))
                 .addWidget(LabelWidget.colored("status_lbl", 36, 20, statusLabel, statusColor))
-                .addWidget(LabelWidget.colored("energy_lbl", 36, 63, "Buffer: " + energy + " / " + capacity + " E", 0xA8C8E8))
+                .addWidget(LabelWidget.colored("energy_lbl", 36, 57, "Buffer: " + energy + " / " + capacity + " E", 0xA8C8E8))
                 .build();
     }
 }
