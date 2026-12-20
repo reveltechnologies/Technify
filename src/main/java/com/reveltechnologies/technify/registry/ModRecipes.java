@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.registry;
+package com.reveltechnologies.technify.registry;
 
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -222,6 +222,10 @@ public final class ModRecipes {
         shaped("energy_router", ModBlocks.ENERGY_ROUTER,
                 List.of("RQR", "PSP", "NCN"),
                 Map.of('R', mc("redstone"), 'Q', mc("comparator"), 'P', tiPlate, 'S', item(ModBlocks.ENERGY_SWITCH), 'N', mc("iron_ingot"), 'C', item(ModItems.CIRCUIT_BOARD)));
+
+        shaped("energy_crossover", ModBlocks.ENERGY_CROSSOVER, 2,
+                List.of("SDS", "RPR", "SDS"),
+                Map.of('S', mc("smooth_stone"), 'D', item(ModItems.LAPIS_DUST), 'R', mc("redstone"), 'P', tiPlate));
 
         shaped("energy_cog", ModBlocks.ENERGY_COG,
                 List.of("NIN", "PMP", "NRN"),

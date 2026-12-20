@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.hud;
+package com.reveltechnologies.technify.hud;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -17,6 +17,7 @@ import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
+import com.reveltechnologies.technify.block.EnergyCrossoverBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCubeBlockEntity;
 import com.reveltechnologies.technify.block.KineticCogBlockEntity;
 import com.reveltechnologies.technify.block.ThermalGeneratorBlockEntity;
@@ -284,6 +285,18 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", ratio, deadEnd ? 0xFF6B35 : 0x38C6FF)
                     .addLine("Outputs: " + router.getOutputSummary(), deadEnd ? 0xFF6B35 : 0x55FF88)
                     .addLine("Facing: " + router.getFacing().name() + "  (Back: IN)", 0xA8C0E0);
+        } else if (be instanceof EnergyCrossoverBlockEntity crossover) {
+            complexMachine = true;
+            int rs = crossover.getRedstonePower();
+            float ratio = EnergyCrossoverBlockEntity.CAPACITY > 0L
+                    ? Math.min(1.0f, (float) crossover.getStoredEnergy() / (float) EnergyCrossoverBlockEntity.CAPACITY)
+                    : 0.0f;
+
+            builder = HudOverlaySpec.builder("Energy Crossover")
+                    .accentColor(rs > 0 ? 0xFF4444 : 0x66E0FF)
+                    .addBar("Lapis", ratio, 0x38C6FF)
+                    .addLine("Lapis Axis: Front <-> Back", 0x66E0FF)
+                    .addLine("Redstone: " + rs + "/15 (" + crossover.getFlow().name().replace('_', ' ') + ")", rs > 0 ? 0xFF5555 : 0xA8C0E0);
         } else if (be instanceof EnergyLampBlockEntity lamp) {
             boolean lit = lamp.isLit();
             warning = !lit;

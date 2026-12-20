@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.api.energy;
+package com.reveltechnologies.technify.api.energy;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.Direction;
@@ -354,7 +354,8 @@ public final class EnergyNetwork {
         if (ModBlocks.LAPIS_WIRE.equals(id)
                 || ModBlocks.MONITOR.equals(id)
                 || ModBlocks.ENERGY_SWITCH.equals(id)
-                || ModBlocks.ENERGY_ROUTER.equals(id)) {
+                || ModBlocks.ENERGY_ROUTER.equals(id)
+                || ModBlocks.ENERGY_CROSSOVER.equals(id)) {
             return true;
         }
         Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
@@ -395,7 +396,24 @@ public final class EnergyNetwork {
             }
         }
 
+        if (ModBlocks.ENERGY_CROSSOVER.equals(world.getBlockId(from))) {
+            if (!isCrossoverOpenOnSide(world, from, dir)) {
+                return false;
+            }
+        }
+
+        if (ModBlocks.ENERGY_CROSSOVER.equals(world.getBlockId(to))) {
+            if (!isCrossoverOpenOnSide(world, to, dir.opposite())) {
+                return false;
+            }
+        }
+
         return true;
+    }
+
+    private static boolean isCrossoverOpenOnSide(WorldAccess world, BlockPos pos, Direction side) {
+        Direction facing = world.getBlockState(pos).get(EnergyCrossoverBlock.FACING);
+        return side == facing || side == facing.opposite();
     }
 
     private static boolean isRouterOpenOnSide(WorldAccess world, BlockPos routerPos, Direction side) {

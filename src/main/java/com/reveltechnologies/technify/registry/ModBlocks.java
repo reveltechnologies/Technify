@@ -11,6 +11,7 @@ import com.reveltechnologies.technify.block.ChargerBlock;
 import com.reveltechnologies.technify.block.CollectorRodBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.EnergyCogBlock;
+import com.reveltechnologies.technify.block.EnergyCrossoverBlock;
 import com.reveltechnologies.technify.block.EnergyCubeBlock;
 import com.reveltechnologies.technify.block.EnergyLampBlock;
 import com.reveltechnologies.technify.block.EnergyRouterBlock;
@@ -34,6 +35,7 @@ public final class ModBlocks {
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ENERGY_ROUTER = ResourceId.of(TechnifyMod.MOD_ID, "energy_router");
+    public static final ResourceId ENERGY_CROSSOVER = ResourceId.of(TechnifyMod.MOD_ID, "energy_crossover");
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
     public static final ResourceId KINETIC_COG = ResourceId.of(TechnifyMod.MOD_ID, "kinetic_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
@@ -63,6 +65,7 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(MONITOR, MonitorBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_SWITCH, EnergySwitchBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_ROUTER, EnergyRouterBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(ENERGY_CROSSOVER, EnergyCrossoverBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_COG, EnergyCogBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(KINETIC_COG, KineticCogBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAM_ARMOR_STAND, HologramArmorStandBlock.createSettings(HOLOGRAM_ARMOR_STAND));

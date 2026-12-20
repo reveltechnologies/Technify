@@ -17,6 +17,7 @@
     "block.technify.monitor":  "System Monitor",
     "block.technify.energy_switch":  "Energy Switch",
     "block.technify.energy_router":  "Energy Router",
+    "block.technify.energy_crossover":  "Energy Crossover",
     "block.technify.energy_cog":  "Energy Cog",
     "block.technify.kinetic_cog":  "Kinetic Cog",
     "block.technify.hologram_armor_stand":  "Hologram Armor Stand",

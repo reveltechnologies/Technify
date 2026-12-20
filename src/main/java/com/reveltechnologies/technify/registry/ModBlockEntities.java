@@ -7,6 +7,7 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
+import com.reveltechnologies.technify.block.EnergyCrossoverBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCubeBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
@@ -27,6 +28,7 @@ public final class ModBlockEntities {
     public static final ResourceId MONITOR = ResourceId.of(TechnifyMod.MOD_ID, "monitor");
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ENERGY_ROUTER = ResourceId.of(TechnifyMod.MOD_ID, "energy_router");
+    public static final ResourceId ENERGY_CROSSOVER = ResourceId.of(TechnifyMod.MOD_ID, "energy_crossover");
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
     public static final ResourceId KINETIC_COG = ResourceId.of(TechnifyMod.MOD_ID, "kinetic_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
@@ -95,6 +97,15 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(false)
                         .renderer(EnergyRouterBlockEntity::renderOverlay)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ENERGY_CROSSOVER,
+                BlockEntityTypeSettings.builder(EnergyCrossoverBlockEntity::new)
+                        .addBlock(ModBlocks.ENERGY_CROSSOVER)
+                        .tickServer(true)
+                        .tickClient(false)
                         .build()
         );
 

@@ -1,4 +1,4 @@
-﻿package com.reveltechnologies.technify.block;
+package com.reveltechnologies.technify.block;
 
 import com.reveltechnologies.revel_lib.api.Direction;
 import com.reveltechnologies.revel_lib.api.ResourceId;
@@ -70,6 +70,10 @@ public final class LapisWireBlock {
     ) {
         if (ModBlocks.ENERGY_SWITCH.equals(neighborBlockId)) {
             Direction facing = neighborState.get(EnergySwitchBlock.FACING);
+            return sideOnNeighbor == facing || sideOnNeighbor == facing.opposite();
+        }
+        if (ModBlocks.ENERGY_CROSSOVER.equals(neighborBlockId)) {
+            Direction facing = neighborState.get(EnergyCrossoverBlock.FACING);
             return sideOnNeighbor == facing || sideOnNeighbor == facing.opposite();
         }
         if (ModBlocks.ENERGY_ROUTER.equals(neighborBlockId)) {
