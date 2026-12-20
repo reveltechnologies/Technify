@@ -261,9 +261,19 @@ tasks.register('runclient') {
             }
         }
 
+        def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win')
+        def isAsciiPath = { File f -> f != null && f.absolutePath.chars().allMatch { it < 128 } }
+        def harnessBaseDir = new File(cacheRoot, 'launcher')
+        if (isWindows && !isAsciiPath(cacheRoot)) {
+            if (isAsciiPath(gradle.gradleUserHomeDir)) {
+                harnessBaseDir = new File(gradle.gradleUserHomeDir, 'revel-runclient/launcher')
+            } else if (new File('C:/Users/Public').isDirectory()) {
+                harnessBaseDir = new File('C:/Users/Public/.revel-runclient/launcher')
+            }
+        }
         def branchProps = new Properties()
         boolean reusingExistingJar = existingRevelJar != null
-        def harnessDir = new File(cacheRoot, "launcher/${branchName}")
+        def harnessDir = new File(harnessBaseDir, branchName)
         def harnessSettingsFile = new File(harnessDir, 'settings.gradle')
         def harnessBuildFile = new File(harnessDir, 'build.gradle')
         boolean harnessAlreadyExists = harnessSettingsFile.isFile() && harnessBuildFile.isFile()
@@ -594,7 +604,6 @@ dependencies {
         new File(harnessDir, 'build.gradle').setText(buildContent, 'UTF-8')
         }
 
-        def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win')
         def gradlew = new File(rootProject.projectDir, isWindows ? 'gradlew.bat' : 'gradlew')
         if (!gradlew.exists()) {
             logger.warn("Cannot launch client: Gradle wrapper not found at ${gradlew}. Both JARs are staged in ${modsDir}.")
@@ -604,14 +613,15 @@ dependencies {
             gradlew.setExecutable(true)
         }
 
-        def relativeHarnessDir = ".gradle/revel-runclient/launcher/${branchName}"
-        def cmd = isWindows
-                ? ['cmd', '/c', 'gradlew.bat', '-p', relativeHarnessDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}"]
-                : ['./gradlew', '-p', relativeHarnessDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}"]
+        String harnessProjectDir = harnessDir.absolutePath
+        List<String> cmd = (isWindows
+                ? ['cmd', '/c', 'gradlew.bat', '-p', harnessProjectDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}", '--console=plain']
+                : ['./gradlew', '-p', harnessProjectDir, 'runClient', '-Prevel.runDir=run', "-Prevel.mcVersion=${mcVersion}", '--console=plain'])
+                .collect { it.toString() }
 
         def pb = new ProcessBuilder(cmd)
         pb.directory(rootProject.projectDir)
-        pb.inheritIO()
+        pb.redirectErrorStream(true)
 
         def env = pb.environment()
         def gprUser = project.findProperty('gpr.user')?.toString() ?: System.getenv('GITHUB_ACTOR')
@@ -624,9 +634,16 @@ dependencies {
         }
 
         logger.lifecycle("Launching ${branchName} client using ${modsDir}...")
-        int exitCode = pb.start().waitFor()
+        def proc = pb.start()
+        proc.inputStream.withReader('UTF-8') { reader ->
+            String line
+            while ((line = reader.readLine()) != null) {
+                logger.lifecycle(line)
+            }
+        }
+        int exitCode = proc.waitFor()
         if (exitCode != 0) {
-            logger.warn("Client exited with code ${exitCode}.")
+            throw new GradleException("Client exited with code ${exitCode}.")
         }
     }
 }
