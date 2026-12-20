@@ -26,9 +26,10 @@ public final class BlockVariants {
     private static final Map<ResourceId, String> DESCRIPTIONS = new ConcurrentHashMap<>();
 
     static {
-        registerGroup(ModBlocks.ELECTRIC_FURNACE, ModBlocks.FUEL_GENERATOR);
+        registerGroup(ModBlocks.ELECTRIC_FURNACE, ModBlocks.FUEL_GENERATOR, ModBlocks.THERMAL_GENERATOR);
         describe(ModBlocks.ELECTRIC_FURNACE, "Electric Furnace", "Consumes 20 E/t to smelt items");
         describe(ModBlocks.FUEL_GENERATOR, "Fuel Generator", "Burns fuel to generate +35 E/t");
+        describe(ModBlocks.THERMAL_GENERATOR, "Thermal Generator", "Generates +6..48 E/t from lava/magma");
 
         registerGroup(ModBlocks.ENERGY_COG, ModBlocks.KINETIC_COG);
         describe(ModBlocks.ENERGY_COG, "Energy Cog", "Consumes 16 E/t for 512 SU @ 32 RPM");

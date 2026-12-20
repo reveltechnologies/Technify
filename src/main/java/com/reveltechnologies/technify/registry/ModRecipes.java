@@ -69,8 +69,20 @@ public final class ModRecipes {
         Ingredient tiBlock = tag(ModTags.TITANIUM_BLOCKS);
         Ingredient rawTiBlock = tag(ModTags.RAW_TITANIUM_BLOCKS);
 
-        // --- Laser Pointer coloring & reset ---
+        // --- Laser Pointer direct recipes (all 17 variants) + recolor & reset ---
         for (LaserPointerItem.Variant variant : LaserPointerItem.Variant.values()) {
+            shaped(
+                    variant.itemPath(),
+                    variant.itemId(),
+                    List.of("  G", " BD", "IE "),
+                    Map.of(
+                            'G', item(variant.paneIngredient()),
+                            'B', mc("stone_button"),
+                            'D', item(ModItems.LASER_DIODE),
+                            'I', mc("iron_ingot"),
+                            'E', item(ModItems.ENERGY_CELL)
+                    )
+            );
             shapeless(
                     variant.itemPath() + "_from_pane",
                     variant.itemId(),
@@ -79,6 +91,18 @@ public final class ModRecipes {
                     item(variant.paneIngredient())
             );
         }
+        shaped(
+                "laser_pointer_plain_lens",
+                ModItems.LASER_POINTER,
+                List.of("  G", " BD", "IE "),
+                Map.of(
+                        'G', mc("glass_pane"),
+                        'B', mc("stone_button"),
+                        'D', item(ModItems.LASER_DIODE),
+                        'I', mc("iron_ingot"),
+                        'E', item(ModItems.ENERGY_CELL)
+                )
+        );
         shapeless(
                 "laser_pointer_reset",
                 ModItems.LASER_POINTER,
@@ -109,66 +133,66 @@ public final class ModRecipes {
                 Map.of('I', tiIngot));
         shapeless("titanium_ingot_from_block", ModItems.TITANIUM_INGOT, 9, tiBlock);
 
-        // --- Tier 1: Starter Components & Resources (no welder/cutter needed) ---
+        // --- Tier 1: Starter Components & Resources (vanilla + Technify) ---
         shapeless("lapis_dust", ModItems.LAPIS_DUST, 2, mc("lapis_lazuli"), mc("redstone"));
 
         shaped("copper_wire_spool", ModItems.COPPER_WIRE_SPOOL, 2,
-                List.of(" C ", "CIC", " C "),
-                Map.of('C', mc("copper_ingot"), 'I', tiIngot));
+                List.of(" C ", "CSC", " C "),
+                Map.of('C', mc("copper_ingot"), 'S', mc("stick")));
 
         shaped("titanium_plate", ModItems.TITANIUM_PLATE, 2,
                 List.of("III"),
                 Map.of('I', tiIngot));
 
         shaped("induction_coil", ModItems.INDUCTION_COIL, 2,
-                List.of(" W ", "WIW", " W "),
-                Map.of('W', item(ModItems.COPPER_WIRE_SPOOL), 'I', tiIngot));
+                List.of(" W ", "WNW", " W "),
+                Map.of('W', item(ModItems.COPPER_WIRE_SPOOL), 'N', mc("iron_ingot")));
 
         shaped("lapis_core", ModItems.LAPIS_CORE,
-                List.of("IDI", "DBD", "IDI"),
-                Map.of('I', tiIngot, 'D', item(ModItems.LAPIS_DUST), 'B', mc("lapis_block")));
+                List.of("NDN", "DBD", "NDN"),
+                Map.of('N', mc("iron_ingot"), 'D', item(ModItems.LAPIS_DUST), 'B', mc("lapis_block")));
 
         shaped("circuit_board", ModItems.CIRCUIT_BOARD, 2,
-                List.of("LGL", "CPC", "LGL"),
-                Map.of('L', item(ModItems.LAPIS_DUST), 'G', mc("gold_nugget"), 'C', item(ModItems.COPPER_WIRE_SPOOL), 'P', tiPlate));
+                List.of("RGR", "CPC", "LGL"),
+                Map.of('R', mc("redstone"), 'G', mc("gold_nugget"), 'C', item(ModItems.COPPER_WIRE_SPOOL), 'P', tiPlate, 'L', item(ModItems.LAPIS_DUST)));
 
         shaped("display_screen", ModItems.DISPLAY_SCREEN,
-                List.of("PGP", "LCL", "PPP"),
-                Map.of('P', tiPlate, 'G', mc("glass_pane"), 'L', item(ModItems.LAPIS_DUST), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("GGG", "BCB", "PPP"),
+                Map.of('G', mc("glass_pane"), 'B', mc("glowstone_dust"), 'C', item(ModItems.CIRCUIT_BOARD), 'P', tiPlate));
 
         shaped("energy_cell", ModItems.ENERGY_CELL,
-                List.of(" P ", "PLP", "PCP"),
-                Map.of('P', tiPlate, 'L', item(ModItems.LAPIS_CORE), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of(" C ", "PLP", "PRP"),
+                Map.of('C', mc("copper_ingot"), 'P', tiPlate, 'L', item(ModItems.LAPIS_CORE), 'R', mc("redstone")));
 
         // --- Tier 2: Powered Crafting Tools (consume energy via craftEnergyCost) ---
         shaped("arc_welder", ModItems.ARC_WELDER,
-                List.of("  I", " PE", "P  "),
-                Map.of('I', item(ModItems.INDUCTION_COIL), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL)));
+                List.of(" FI", " PE", "N  "),
+                Map.of('F', mc("flint_and_steel"), 'I', item(ModItems.INDUCTION_COIL), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'N', mc("iron_ingot")));
 
         shaped("precision_cutter", ModItems.PRECISION_CUTTER,
-                List.of("  D", " CE", "P  "),
-                Map.of('D', mc("diamond"), 'C', item(ModItems.CIRCUIT_BOARD), 'E', item(ModItems.ENERGY_CELL), 'P', tiPlate));
+                List.of(" SD", " CE", "N  "),
+                Map.of('S', mc("shears"), 'D', mc("diamond"), 'C', item(ModItems.CIRCUIT_BOARD), 'E', item(ModItems.ENERGY_CELL), 'N', mc("iron_ingot")));
 
         // --- Tier 2: Advanced Components (require Arc Welder or Precision Cutter) ---
         shaped("machine_casing", ModItems.MACHINE_CASING,
-                List.of("PIP", "IWI", "PIP"),
-                Map.of('P', tiPlate, 'I', tiIngot, 'W', item(ModItems.ARC_WELDER)));
+                List.of("PNP", "NWN", "PNP"),
+                Map.of('P', tiPlate, 'N', mc("iron_ingot"), 'W', item(ModItems.ARC_WELDER)));
 
         shaped("capacitor_bank", ModItems.CAPACITOR_BANK,
-                List.of("PEP", "EWE", "PCP"),
-                Map.of('P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'W', item(ModItems.ARC_WELDER), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("PEP", "EWE", "PRP"),
+                Map.of('P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'W', item(ModItems.ARC_WELDER), 'R', mc("redstone_block")));
 
         shaped("photovoltaic_cell", ModItems.PHOTOVOLTAIC_CELL, 2,
-                List.of("GGG", "LKL", "PQP"),
-                Map.of('G', mc("glass_pane"), 'L', item(ModItems.LAPIS_DUST), 'K', item(ModItems.PRECISION_CUTTER), 'P', tiPlate, 'Q', mc("quartz")));
+                List.of("GGG", "LKL", "QPQ"),
+                Map.of('G', mc("glass_pane"), 'L', item(ModItems.LAPIS_DUST), 'K', item(ModItems.PRECISION_CUTTER), 'Q', mc("quartz"), 'P', tiPlate));
 
         shaped("laser_diode", ModItems.LASER_DIODE,
-                List.of(" KG", " CL", "P  "),
-                Map.of('K', item(ModItems.PRECISION_CUTTER), 'G', mc("glass_pane"), 'C', item(ModItems.CIRCUIT_BOARD), 'L', item(ModItems.LAPIS_CORE), 'P', tiPlate));
+                List.of(" KA", " CG", "N  "),
+                Map.of('K', item(ModItems.PRECISION_CUTTER), 'A', mc("amethyst_shard"), 'C', item(ModItems.CIRCUIT_BOARD), 'G', mc("glass_pane"), 'N', mc("iron_ingot")));
 
         shaped("hologram_emitter", ModItems.HOLOGRAM_EMITTER,
-                List.of(" DK", "GLG", "PCP"),
-                Map.of('D', item(ModItems.LASER_DIODE), 'K', item(ModItems.PRECISION_CUTTER), 'G', item(ModBlocks.HOLOGRAPHIC_GLASS), 'L', item(ModItems.LAPIS_CORE), 'P', tiPlate, 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of(" DK", "EGE", "PCP"),
+                Map.of('D', item(ModItems.LASER_DIODE), 'K', item(ModItems.PRECISION_CUTTER), 'E', mc("ender_pearl"), 'G', item(ModBlocks.HOLOGRAPHIC_GLASS), 'P', tiPlate, 'C', item(ModItems.CIRCUIT_BOARD)));
 
         // --- Glass ---
         shaped("holographic_glass", ModBlocks.HOLOGRAPHIC_GLASS, 8,
@@ -180,70 +204,74 @@ public final class ModRecipes {
 
         // --- Tier 1: Starter Blocks & Machines ---
         shaped("fuel_generator", ModBlocks.FUEL_GENERATOR,
-                List.of("PWP", "IFI", "PCP"),
-                Map.of('P', tiPlate, 'W', item(ModItems.COPPER_WIRE_SPOOL), 'I', item(ModItems.INDUCTION_COIL), 'F', mc("furnace"), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("NWN", "IFI", "PSP"),
+                Map.of('N', mc("iron_ingot"), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'I', item(ModItems.INDUCTION_COIL), 'F', mc("furnace"), 'P', tiPlate, 'S', mc("smooth_stone")));
 
         shaped("charger", ModBlocks.CHARGER,
-                List.of("W W", "PEP", "PCP"),
-                Map.of('W', item(ModItems.COPPER_WIRE_SPOOL), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("C C", "PEP", "SKS"),
+                Map.of('C', mc("copper_ingot"), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'S', mc("smooth_stone"), 'K', item(ModItems.CIRCUIT_BOARD)));
 
         shaped("monitor", ModBlocks.MONITOR,
-                List.of("PBP", "DSD", "PPP"),
-                Map.of('P', tiPlate, 'B', item(ModItems.CIRCUIT_BOARD), 'D', item(ModItems.LAPIS_DUST), 'S', item(ModItems.DISPLAY_SCREEN)));
+                List.of("NKN", "DSD", "PQP"),
+                Map.of('N', mc("iron_ingot"), 'K', item(ModItems.CIRCUIT_BOARD), 'D', item(ModItems.LAPIS_DUST), 'S', item(ModItems.DISPLAY_SCREEN), 'P', tiPlate, 'Q', mc("comparator")));
 
         shaped("energy_switch", ModBlocks.ENERGY_SWITCH,
-                List.of(" R ", "LCL", "PPP"),
-                Map.of('R', mc("redstone_torch"), 'L', item(ModItems.LAPIS_DUST), 'C', item(ModItems.CIRCUIT_BOARD), 'P', tiPlate));
+                List.of(" L ", "DRD", "SPS"),
+                Map.of('L', mc("lever"), 'D', item(ModItems.LAPIS_DUST), 'R', mc("repeater"), 'S', mc("smooth_stone"), 'P', tiPlate));
 
         shaped("energy_lamp", ModBlocks.ENERGY_LAMP, 2,
-                List.of("GLG", "LRL", "GLG"),
-                Map.of('G', mc("glass"), 'L', item(ModItems.LAPIS_DUST), 'R', mc("glowstone_dust")));
+                List.of(" D ", "DRD", " D "),
+                Map.of('D', item(ModItems.LAPIS_DUST), 'R', mc("redstone_lamp")));
 
         // --- Tier 2: Machines & Tools ---
         shaped("solar_panel", ModBlocks.SOLAR_PANEL,
-                List.of("VVV", "EME", "PCP"),
-                Map.of('V', item(ModItems.PHOTOVOLTAIC_CELL), 'E', item(ModItems.ENERGY_CELL), 'M', item(ModItems.MACHINE_CASING), 'P', tiPlate, 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("VVV", "PMP", "WDW"),
+                Map.of('V', item(ModItems.PHOTOVOLTAIC_CELL), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'D', mc("daylight_detector")));
 
         shaped("energy_router", ModBlocks.ENERGY_ROUTER,
-                List.of("CLC", "PSP", "PPP"),
-                Map.of('C', item(ModItems.CIRCUIT_BOARD), 'L', item(ModItems.LAPIS_CORE), 'P', tiPlate, 'S', item(ModBlocks.ENERGY_SWITCH)));
+                List.of("RQR", "PSP", "NCN"),
+                Map.of('R', mc("redstone"), 'Q', mc("comparator"), 'P', tiPlate, 'S', item(ModBlocks.ENERGY_SWITCH), 'N', mc("iron_ingot"), 'C', item(ModItems.CIRCUIT_BOARD)));
 
         shaped("energy_cog", ModBlocks.ENERGY_COG,
-                List.of("PIP", "IMI", "PCP"),
-                Map.of('P', tiPlate, 'I', item(ModItems.INDUCTION_COIL), 'M', item(ModItems.MACHINE_CASING), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("NIN", "PMP", "NRN"),
+                Map.of('N', mc("iron_ingot"), 'I', item(ModItems.INDUCTION_COIL), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING), 'R', mc("redstone")));
 
         shaped("kinetic_cog", ModBlocks.KINETIC_COG,
-                List.of("PWP", "IMI", "PCP"),
-                Map.of('P', tiPlate, 'W', item(ModItems.COPPER_WIRE_SPOOL), 'I', item(ModItems.INDUCTION_COIL), 'M', item(ModItems.MACHINE_CASING), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("CWC", "PMP", "CRC"),
+                Map.of('C', mc("copper_ingot"), 'W', item(ModItems.COPPER_WIRE_SPOOL), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING), 'R', mc("redstone")));
 
         shaped("electric_furnace", ModBlocks.ELECTRIC_FURNACE,
-                List.of("PIP", "IBI", "CMC"),
-                Map.of('P', tiPlate, 'I', item(ModItems.INDUCTION_COIL), 'B', mc("blast_furnace"), 'C', item(ModItems.CIRCUIT_BOARD), 'M', item(ModItems.MACHINE_CASING)));
+                List.of("PIP", "IFI", "SMS"),
+                Map.of('P', tiPlate, 'I', item(ModItems.INDUCTION_COIL), 'F', mc("furnace"), 'S', mc("smooth_stone"), 'M', item(ModItems.MACHINE_CASING)));
+
+        shaped("energy_cube", ModBlocks.ENERGY_CUBE,
+                List.of("PRP", "BMB", "PBP"),
+                Map.of('P', tiPlate, 'R', mc("redstone_block"), 'B', item(ModItems.CAPACITOR_BANK), 'M', item(ModItems.MACHINE_CASING)));
+
+        shaped("thermal_generator", ModBlocks.THERMAL_GENERATOR,
+                List.of("POP", "IMI", "PGP"),
+                Map.of('P', tiPlate, 'O', mc("obsidian"), 'I', item(ModItems.INDUCTION_COIL), 'M', item(ModItems.MACHINE_CASING), 'G', mc("magma_block")));
 
         shaped("diagnostic_scanner", ModItems.DIAGNOSTIC_SCANNER,
-                List.of(" DS", " CE", "P  "),
-                Map.of('D', item(ModItems.LASER_DIODE), 'S', item(ModItems.DISPLAY_SCREEN), 'C', item(ModItems.CIRCUIT_BOARD), 'E', item(ModItems.ENERGY_CELL), 'P', tiPlate));
+                List.of(" YS", " CE", "N  "),
+                Map.of('Y', mc("spyglass"), 'S', item(ModItems.DISPLAY_SCREEN), 'C', item(ModItems.CIRCUIT_BOARD), 'E', item(ModItems.ENERGY_CELL), 'N', mc("iron_ingot")));
 
         shaped("tech_pad", ModItems.TECH_PAD,
-                List.of("PPP", "CSC", "PEP"),
-                Map.of('P', tiPlate, 'C', item(ModItems.CIRCUIT_BOARD), 'S', item(ModItems.DISPLAY_SCREEN), 'E', item(ModItems.ENERGY_CELL)));
-
-        shaped("laser_pointer", ModItems.LASER_POINTER,
-                List.of("  D", " PE", "C  "),
-                Map.of('D', item(ModItems.LASER_DIODE), 'P', tiPlate, 'E', item(ModItems.ENERGY_CELL), 'C', item(ModItems.CIRCUIT_BOARD)));
+                List.of("PNP", "CSC", "PEP"),
+                Map.of('P', tiPlate, 'N', mc("iron_ingot"), 'C', item(ModItems.CIRCUIT_BOARD), 'S', item(ModItems.DISPLAY_SCREEN), 'E', item(ModItems.ENERGY_CELL)));
 
         // --- Tier 3: High-Power & End-Game ---
         shaped("lightning_collector", ModBlocks.LIGHTNING_COLLECTOR,
-                List.of("IBI", "UMU", "PLP"),
-                Map.of('I', item(ModItems.INDUCTION_COIL), 'B', item(ModItems.CAPACITOR_BANK), 'U', mc("copper_block"), 'M', item(ModItems.MACHINE_CASING), 'P', tiPlate, 'L', item(ModItems.LAPIS_CORE)));
+                List.of("IUI", "OMO", "PBP"),
+                Map.of('I', item(ModItems.INDUCTION_COIL), 'U', mc("copper_block"), 'O', mc("obsidian"), 'M', item(ModItems.MACHINE_CASING), 'P', tiPlate, 'B', item(ModItems.CAPACITOR_BANK)));
 
         shaped("visor", ModItems.VISOR,
-                List.of("SHS", "PXP"),
-                Map.of('S', item(ModBlocks.HOLOGRAPHIC_GLASS_PANE), 'H', item(ModItems.HOLOGRAM_EMITTER), 'P', tiPlate, 'X', item(ModItems.DIAGNOSTIC_SCANNER)));
+                List.of("SHS", "KXE"),
+                Map.of('S', item(ModBlocks.HOLOGRAPHIC_GLASS_PANE), 'H', item(ModItems.HOLOGRAM_EMITTER), 'K', mc("iron_helmet"), 'X', item(ModItems.DIAGNOSTIC_SCANNER), 'E', item(ModItems.ENERGY_CELL)));
 
         shaped("hologram_armor_stand", ModBlocks.HOLOGRAM_ARMOR_STAND,
-                List.of(" H ", "SAS", "PMP"),
-                Map.of('H', item(ModItems.HOLOGRAM_EMITTER), 'S', item(ModBlocks.HOLOGRAPHIC_GLASS_PANE), 'A', mc("armor_stand"), 'P', tiPlate, 'M', item(ModItems.MACHINE_CASING)));
+                List.of(" H ", "SAS", "LML"),
+                Map.of('H', item(ModItems.HOLOGRAM_EMITTER), 'S', item(ModBlocks.HOLOGRAPHIC_GLASS_PANE), 'A', mc("armor_stand"), 'L', mc("smooth_stone_slab"), 'M', item(ModItems.MACHINE_CASING)));
 
         // --- Recipe Viewer (JEI / REI / EMI) Charging Info & Indicators ---
         RecipeViewerInfoSpec.Builder chargerInfo = RecipeViewerInfoSpec.builder(id("charger_info"))

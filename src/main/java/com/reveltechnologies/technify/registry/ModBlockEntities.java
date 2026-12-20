@@ -7,6 +7,7 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
+import com.reveltechnologies.technify.block.EnergyCubeBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
@@ -17,6 +18,7 @@ import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
 import com.reveltechnologies.technify.block.SolarPanelBlockEntity;
+import com.reveltechnologies.technify.block.ThermalGeneratorBlockEntity;
 
 public final class ModBlockEntities {
     public static final ResourceId LAPIS_WIRE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_wire");
@@ -31,6 +33,8 @@ public final class ModBlockEntities {
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId FUEL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "fuel_generator");
+    public static final ResourceId THERMAL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "thermal_generator");
+    public static final ResourceId ENERGY_CUBE = ResourceId.of(TechnifyMod.MOD_ID, "energy_cube");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
 
     private ModBlockEntities() {
@@ -147,6 +151,24 @@ public final class ModBlockEntities {
                 FUEL_GENERATOR,
                 BlockEntityTypeSettings.builder(FuelGeneratorBlockEntity::new)
                         .addBlock(ModBlocks.FUEL_GENERATOR)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                THERMAL_GENERATOR,
+                BlockEntityTypeSettings.builder(ThermalGeneratorBlockEntity::new)
+                        .addBlock(ModBlocks.THERMAL_GENERATOR)
+                        .tickServer(true)
+                        .tickClient(false)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                ENERGY_CUBE,
+                BlockEntityTypeSettings.builder(EnergyCubeBlockEntity::new)
+                        .addBlock(ModBlocks.ENERGY_CUBE)
                         .tickServer(true)
                         .tickClient(false)
                         .build()

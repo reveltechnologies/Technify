@@ -15,6 +15,7 @@ import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.FuelGeneratorBlock;
+import com.reveltechnologies.technify.block.ThermalGeneratorBlock;
 import com.reveltechnologies.technify.registry.ModBlocks;
 
 import java.util.List;
@@ -133,6 +134,8 @@ public final class TechPadScreen implements ScreenHandler {
             dir = state.get(ElectricFurnaceBlock.FACING);
         } else if (ModBlocks.FUEL_GENERATOR.equals(blockId)) {
             dir = state.get(FuelGeneratorBlock.FACING);
+        } else if (ModBlocks.THERMAL_GENERATOR.equals(blockId)) {
+            dir = state.get(ThermalGeneratorBlock.FACING);
         }
         return (dir == Direction.UP || dir == Direction.DOWN) ? Direction.NORTH : dir;
     }
@@ -142,6 +145,8 @@ public final class TechPadScreen implements ScreenHandler {
             world.setBlockStateProperty(pos, ElectricFurnaceBlock.FACING, facing);
         } else if (ModBlocks.FUEL_GENERATOR.equals(targetId)) {
             world.setBlockStateProperty(pos, FuelGeneratorBlock.FACING, facing);
+        } else if (ModBlocks.THERMAL_GENERATOR.equals(targetId)) {
+            world.setBlockStateProperty(pos, ThermalGeneratorBlock.FACING, facing);
         }
     }
 

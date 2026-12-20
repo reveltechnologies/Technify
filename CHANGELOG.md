@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0.5] - 2026-12-20
+
+### Added
+- **Energy Cube** (`technify:energy_cube`): Stationary `250,000 E` energy storage block (`EnergyCubeBlock`, `EnergyCubeBlockEntity`) with a 5-stage side meter (stage 4 animated via `.png.mcmeta`), dynamic light emission (`0..12`), analog comparator output (`0..15`), and Diagnostic Scanner / Visor HUD readout.
+- **Thermal Generator** (`technify:thermal_generator`): Passive geothermal generator (`ThermalGeneratorBlock`, `ThermalGeneratorBlockEntity`) harvesting energy from adjacent `minecraft:lava` (`+12 E/t`) and `minecraft:magma_block` (`+6 E/t`, capped at `+48 E/t`) with animated glowing magma vents, smoke/flame particles, and Diagnostic Scanner / Visor HUD readout. Added as a 3rd Tech Pad variant alongside Electric Furnace and Fuel Generator.
+
+### Changed
+- **Vanilla-Grounded Recipe Overhaul** (`ModRecipes`): Rebalanced component, tool, machine, and wearable recipes to naturally integrate vanilla Minecraft materials (`iron_ingot`, `stick`, `redstone`, `redstone_block`, `redstone_lamp`, `glowstone_dust`, `flint_and_steel`, `shears`, `amethyst_shard`, `ender_pearl`, `daylight_detector`, `comparator`, `repeater`, `lever`, `smooth_stone`, `smooth_stone_slab`, `obsidian`, `magma_block`, `spyglass`, `iron_helmet`, `stone_button`, etc.). Refined `electric_furnace` to use `minecraft:furnace` and `solar_panel` to use a single `daylight_detector`.
+- **Direct Laser Pointer Recipes**: Made all 17 Laser Pointer variants (16 vanilla colors + holographic) and the plain `glass_pane` default cyan pointer directly craftable in addition to pane recoloring/resetting.
+
 ## [1.0.0.4] - 2026-12-19
 
 ### Added

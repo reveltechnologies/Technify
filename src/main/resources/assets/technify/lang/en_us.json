@@ -23,6 +23,8 @@
     "block.technify.charger":  "Energy Charger",
     "block.technify.electric_furnace":  "Electric Furnace",
     "block.technify.fuel_generator":  "Fuel Generator",
+    "block.technify.thermal_generator":  "Thermal Generator",
+    "block.technify.energy_cube":  "Energy Cube",
     "block.technify.energy_lamp":  "Energy Lamp",
     "block.technify.holographic_glass":  "Holographic Glass",
     "block.technify.holographic_glass_pane":  "Holographic Glass Pane",

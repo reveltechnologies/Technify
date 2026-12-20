@@ -17,7 +17,9 @@ import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
+import com.reveltechnologies.technify.block.EnergyCubeBlockEntity;
 import com.reveltechnologies.technify.block.KineticCogBlockEntity;
+import com.reveltechnologies.technify.block.ThermalGeneratorBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
@@ -193,6 +195,25 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Fuel", burnRatio, 0xFFAA33)
                     .addLine("Energy: " + formatEnergy(gen.getEnergy()) + " / " + formatEnergy(gen.getCapacity()) + " E", 0xD8E6FF)
                     .addLine("Output: +" + gen.getGenerationPerTick(world, lookedPos) + " E/t  State: " + (burning ? "BURNING" : "IDLE"), burning ? 0xFFAA33 : 0x8A93A3);
+        } else if (be instanceof ThermalGeneratorBlockEntity thermal) {
+            complexMachine = true;
+            boolean active = thermal.isActive();
+            warning = !active;
+
+            builder = HudOverlaySpec.builder("Thermal Generator")
+                    .accentColor(active ? 0xFF6B24 : 0x8A93A3)
+                    .addBar("Buffer", thermal.getFillRatio(), active ? 0x38C6FF : 0x4A5A70)
+                    .addLine("Energy: " + formatEnergy(thermal.getEnergy()) + " / " + formatEnergy(thermal.getCapacity()) + " E", 0xD8E6FF)
+                    .addLine("Output: +" + thermal.getGenerationPerTick(world, lookedPos) + " E/t  Sources: " + thermal.getHeatSourceCount(), active ? 0xFF8833 : 0x8A93A3);
+        } else if (be instanceof EnergyCubeBlockEntity cube) {
+            int pct = Math.round(cube.getFillRatio() * 100.0f);
+            warning = cube.getEnergy() == 0L;
+
+            builder = HudOverlaySpec.builder("Energy Cube")
+                    .accentColor(warning ? 0x8A93A3 : 0x66E0FF)
+                    .addBar("Stored", cube.getFillRatio(), warning ? 0x4A5A70 : 0x38C6FF)
+                    .addLine("Energy: " + formatEnergy(cube.getEnergy()) + " / " + formatEnergy(cube.getCapacity()) + " E (" + pct + "%)", 0xD8E6FF)
+                    .addLine("Comparator: " + cube.getComparatorOutput() + " / 15", 0xA8C0E0);
         } else if (be instanceof SolarPanelBlockEntity panel) {
             complexMachine = true;
             boolean sunny = SolarPanelBlockEntity.isSunny(world, lookedPos);

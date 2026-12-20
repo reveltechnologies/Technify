@@ -11,6 +11,7 @@ import com.reveltechnologies.technify.block.ChargerBlock;
 import com.reveltechnologies.technify.block.CollectorRodBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.EnergyCogBlock;
+import com.reveltechnologies.technify.block.EnergyCubeBlock;
 import com.reveltechnologies.technify.block.EnergyLampBlock;
 import com.reveltechnologies.technify.block.EnergyRouterBlock;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
@@ -23,6 +24,7 @@ import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LightningCollectorBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
 import com.reveltechnologies.technify.block.SolarPanelBlock;
+import com.reveltechnologies.technify.block.ThermalGeneratorBlock;
 
 public final class ModBlocks {
     public static final ResourceId LAPIS_WIRE = ResourceId.of(TechnifyMod.MOD_ID, "lapis_wire");
@@ -38,6 +40,8 @@ public final class ModBlocks {
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
     public static final ResourceId FUEL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "fuel_generator");
+    public static final ResourceId THERMAL_GENERATOR = ResourceId.of(TechnifyMod.MOD_ID, "thermal_generator");
+    public static final ResourceId ENERGY_CUBE = ResourceId.of(TechnifyMod.MOD_ID, "energy_cube");
     public static final ResourceId ENERGY_LAMP = ResourceId.of(TechnifyMod.MOD_ID, "energy_lamp");
     public static final ResourceId HOLOGRAPHIC_GLASS = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass");
     public static final ResourceId HOLOGRAPHIC_GLASS_PANE = ResourceId.of(TechnifyMod.MOD_ID, "holographic_glass_pane");
@@ -63,6 +67,8 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(CHARGER, ChargerBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(FUEL_GENERATOR, FuelGeneratorBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(THERMAL_GENERATOR, ThermalGeneratorBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(ENERGY_CUBE, EnergyCubeBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_LAMP, EnergyLampBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS, HolographicGlassBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAPHIC_GLASS_PANE, HolographicGlassPaneBlock.createSettings());
