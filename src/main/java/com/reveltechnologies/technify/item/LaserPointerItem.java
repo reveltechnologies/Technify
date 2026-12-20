@@ -127,6 +127,7 @@ public final class LaserPointerItem {
                         .projectOtherHandBlock(variant.isHolographic())
                         .build())
                 .addTooltipKey(tooltipKey)
+                .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                 .addTag(ModItems.LASER_POINTERS_TAG)
                 .behavior(new Behavior())
                 .creativeTab(ModCreativeTabs.TECHNIFY)

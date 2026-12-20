@@ -10,6 +10,8 @@ import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModItems;
 import com.reveltechnologies.technify.registry.ModScreens;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +58,10 @@ public final class BlockVariants {
 
     public static List<ResourceId> getVariantsFor(ResourceId blockId) {
         return blockId != null ? GROUPS.getOrDefault(blockId, List.of()) : List.of();
+    }
+
+    public static List<List<ResourceId>> getAllGroups() {
+        return new ArrayList<>(new LinkedHashSet<>(GROUPS.values()));
     }
 
     public static boolean hasVariants(ResourceId blockId) {

@@ -97,5 +97,12 @@
     "jei.technify.portable_charging.title":  "Portable Battery Charging",
     "jei.technify.portable_charging.desc_1":  "Crafting Grid: combine with a rechargeable item to charge the non-battery item (donor battery stays behind).",
     "jei.technify.portable_charging.desc_2":  "Two Batteries: charges the 1st battery in the crafting grid from the 2nd.",
-    "jei.technify.portable_charging.desc_3":  "In World: right-click a machine to push energy, or sneak-right-click to siphon energy into the battery."
+    "jei.technify.portable_charging.desc_3":  "In World: right-click a machine to push energy, or sneak-right-click to siphon energy into the battery.",
+    "jei.technify.tech_pad.title":  "Tech Pad Variants",
+    "jei.technify.tech_pad.indicator":  "Right-click placed block with a charged Tech Pad to switch variants.",
+    "jei.technify.tech_pad.desc_1":  "Right-click a supported block with a charged Tech Pad to open the Variant Switcher UI.",
+    "jei.technify.tech_pad.desc_2":  "Use the arrows to choose a variant and press Confirm to convert the block in place.",
+    "jei.technify.energy_router.title":  "Energy Router Configuration",
+    "jei.technify.energy_router.desc_1":  "Right-click an Energy Router with a charged Tech Pad to open the directional routing UI.",
+    "jei.technify.energy_router.desc_2":  "Back is always the input. Toggle Front, Left, and Right green/red and press Confirm to apply."
 }

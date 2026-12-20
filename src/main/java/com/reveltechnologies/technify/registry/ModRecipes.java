@@ -3,10 +3,12 @@ package com.reveltechnologies.technify.registry;
 import com.reveltechnologies.revel_lib.api.RegistryService;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.compat.RecipeViewerInfoSpec;
+import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.resource.DynamicRecipeHandler;
 import com.reveltechnologies.revel_lib.api.resource.RecipeSpec;
 import com.reveltechnologies.revel_lib.api.resource.RecipeSpec.Ingredient;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 import com.reveltechnologies.technify.item.EnergyCellChargingRecipe;
 import com.reveltechnologies.technify.item.LaserPointerItem;
@@ -311,6 +313,43 @@ public final class ModRecipes {
                         .addDescriptionKey("jei.technify.portable_charging.desc_1")
                         .addDescriptionKey("jei.technify.portable_charging.desc_2")
                         .addDescriptionKey("jei.technify.portable_charging.desc_3")
+                        .build()
+        );
+
+        // --- Tech Pad Variant Conversions & Energy Router Config ---
+        ItemStackData chargedTechPad = ItemBattery.withEnergy(ModItems.TECH_PAD, ModItems.TECH_PAD_CAPACITY);
+        RecipeViewerInfoSpec.Builder techPadVariants = RecipeViewerInfoSpec.builder(id("tech_pad_variants"))
+                .workstation(ModItems.TECH_PAD)
+                .titleKey("jei.technify.tech_pad.title")
+                .addTarget(ModItems.TECH_PAD)
+                .addDescriptionKey("jei.technify.tech_pad.desc_1")
+                .addDescriptionKey("jei.technify.tech_pad.desc_2");
+
+        for (List<ResourceId> group : BlockVariants.getAllGroups()) {
+            techPadVariants.addTargets(group);
+            for (ResourceId from : group) {
+                for (ResourceId to : group) {
+                    if (!from.equals(to)) {
+                        techPadVariants.addExample(new DynamicRecipeHandler.DisplayExample(
+                                id("tech_pad_" + from.path() + "_to_" + to.path()),
+                                List.of(ItemStackData.of(from, 1), chargedTechPad),
+                                ItemStackData.of(to, 1),
+                                "jei.technify.tech_pad.indicator"
+                        ));
+                    }
+                }
+            }
+        }
+        RegistryService.INSTANCE.registerRecipeViewerInfo(techPadVariants.build());
+
+        RegistryService.INSTANCE.registerRecipeViewerInfo(
+                RecipeViewerInfoSpec.builder(id("energy_router_pad_info"))
+                        .workstation(ModItems.TECH_PAD)
+                        .titleKey("jei.technify.energy_router.title")
+                        .addTarget(ModBlocks.ENERGY_ROUTER)
+                        .addTarget(ModItems.TECH_PAD)
+                        .addDescriptionKey("jei.technify.energy_router.desc_1")
+                        .addDescriptionKey("jei.technify.energy_router.desc_2")
                         .build()
         );
     }

@@ -77,6 +77,7 @@ public final class ModItems {
                         .model(ItemModelSpec.unifiedHandheld(DIAGNOSTIC_SCANNER)
                                 .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/diagnostic_scanner_off")))
                         .addTooltipKey("tooltip.technify.diagnostic_scanner")
+                        .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );
@@ -97,6 +98,7 @@ public final class ModItems {
                         .model(ItemModelSpec.unifiedGenerated(VISOR)
                                 .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/visor_off")))
                         .addTooltipKey("tooltip.technify.visor")
+                        .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );
@@ -110,6 +112,7 @@ public final class ModItems {
                         .model(ItemModelSpec.unifiedGenerated(TECH_PAD)
                                 .withDepletedTexture(ResourceId.of(TechnifyMod.MOD_ID, "items/tech_pad_off")))
                         .addTooltipKey("tooltip.technify.tech_pad")
+                        .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .behavior(new ItemBehavior() {
                             @Override
                             public InteractionResult onUseOnBlock(ItemUseContext context) {
@@ -211,6 +214,7 @@ public final class ModItems {
                         .craftEnergyCost(craftEnergyCost)
                         .model(model)
                         .addTooltipKey("tooltip.technify." + id.path())
+                        .tooltipProvider(ItemBattery.TOOLTIP_PROVIDER)
                         .behavior(behavior)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()

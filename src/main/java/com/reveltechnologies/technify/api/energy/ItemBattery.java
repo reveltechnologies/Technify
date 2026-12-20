@@ -3,8 +3,11 @@ package com.reveltechnologies.technify.api.energy;
 import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
+import com.reveltechnologies.revel_lib.api.item.ItemTooltipLine;
+import com.reveltechnologies.revel_lib.api.item.ItemTooltipProvider;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +20,24 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ItemBattery {
     public static final String TAG_ENERGY = "technify_energy";
+    public static final int TOOLTIP_BAR_WIDTH = 30;
+
+    /**
+     * Reusable dynamic tooltip provider displaying a color-coded
+     * {@code [||||||||||||||||||||||||||||||] XX%} bar and exact energy readout for any
+     * rechargeable Technify item.
+     */
+    public static final ItemTooltipProvider TOOLTIP_PROVIDER = stack -> {
+        if (!isRechargeable(stack)) {
+            return List.of();
+        }
+        long stored = getEnergy(stack);
+        long capacity = getCapacity(stack.itemId());
+        return List.of(
+                ItemTooltipLine.energyBar(stored, capacity, TOOLTIP_BAR_WIDTH),
+                ItemTooltipLine.energyReadout(stored, capacity)
+        );
+    };
 
     public record BatterySpec(long capacity, long maxChargeRate) {
         public BatterySpec {
