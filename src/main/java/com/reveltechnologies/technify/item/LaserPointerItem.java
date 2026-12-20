@@ -129,25 +129,9 @@ public final class LaserPointerItem {
     }
 
     public static ItemStackData setActive(ItemStackData stack, boolean active) {
-        DataTag next = copyTag(stack.data());
+        DataTag next = stack.data().copy();
         next.putBoolean(TAG_ACTIVE, active);
         return stack.withData(next);
-    }
-
-    private static DataTag copyTag(DataTag source) {
-        DataTag copy = new DataTag();
-        if (source != null) {
-            source.asMap().forEach((k, v) -> {
-                if (v instanceof Boolean b) copy.putBoolean(k, b);
-                else if (v instanceof Integer i) copy.putInt(k, i);
-                else if (v instanceof Long l) copy.putLong(k, l);
-                else if (v instanceof Float f) copy.putFloat(k, f);
-                else if (v instanceof Double d) copy.putDouble(k, d);
-                else if (v instanceof String s) copy.putString(k, s);
-                else if (v instanceof DataTag nested) copy.putTag(k, copyTag(nested));
-            });
-        }
-        return copy;
     }
 
     private static final class Behavior implements ItemBehavior {

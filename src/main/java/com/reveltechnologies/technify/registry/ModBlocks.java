@@ -92,7 +92,7 @@ public final class ModBlocks {
                         .soundGroup(BlockSoundGroup.STONE)
                         .mapColorRgb(0x6E7278)
                         .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/titanium_ore"))
-                        .dropsItem(ModItems.RAW_TITANIUM)
+                        .dropsOre(ModItems.RAW_TITANIUM)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );
@@ -106,7 +106,7 @@ public final class ModBlocks {
                         .soundGroup(BlockSoundGroup.DEEPSLATE)
                         .mapColorRgb(0x4B4E54)
                         .cubeAll(ResourceId.of(TechnifyMod.MOD_ID, "blocks/deepslate_titanium_ore"))
-                        .dropsItem(ModItems.RAW_TITANIUM)
+                        .dropsOre(ModItems.RAW_TITANIUM)
                         .creativeTab(ModCreativeTabs.TECHNIFY)
                         .build()
         );

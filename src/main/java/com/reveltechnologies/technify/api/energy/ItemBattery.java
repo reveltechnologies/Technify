@@ -123,7 +123,7 @@ public final class ItemBattery {
         if (accepted <= 0L) {
             return new ChargeResult(stack, 0L);
         }
-        DataTag next = copyTag(stack.data());
+        DataTag next = stack.data().copy();
         next.putLong(TAG_ENERGY, current + accepted);
         return new ChargeResult(stack.withData(next), accepted);
     }
@@ -137,7 +137,7 @@ public final class ItemBattery {
         if (accepted <= 0L) {
             return new ChargeResult(stack, 0L);
         }
-        DataTag next = copyTag(stack.data());
+        DataTag next = stack.data().copy();
         next.putLong(TAG_ENERGY, current + accepted);
         return new ChargeResult(stack.withData(next), accepted);
     }
@@ -150,26 +150,8 @@ public final class ItemBattery {
         if (current < amount) {
             return Optional.empty();
         }
-        DataTag next = copyTag(stack.data());
+        DataTag next = stack.data().copy();
         next.putLong(TAG_ENERGY, current - amount);
         return Optional.of(stack.withData(next));
-    }
-
-    private static DataTag copyTag(DataTag source) {
-        DataTag copy = new DataTag();
-        if (source == null || source.isEmpty()) {
-            return copy;
-        }
-        for (String key : source.keys()) {
-            Object val = source.asMap().get(key);
-            if (val instanceof Integer i) copy.putInt(key, i);
-            else if (val instanceof Long l) copy.putLong(key, l);
-            else if (val instanceof Float f) copy.putFloat(key, f);
-            else if (val instanceof Double d) copy.putDouble(key, d);
-            else if (val instanceof Boolean b) copy.putBoolean(key, b);
-            else if (val instanceof String s) copy.putString(key, s);
-            else if (val instanceof DataTag t) copy.putTag(key, copyTag(t));
-        }
-        return copy;
     }
 }

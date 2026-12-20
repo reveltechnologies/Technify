@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0.7] - 2026-12-20
 
+### Changed
+- Updated dependency to **Revel Lib `1.0.1.0`**.
+- Upgraded `titanium_ore` and `deepslate_titanium_ore` in `ModBlocks` to use `BlockSettings.Builder.dropsOre(...)` for automatic Silk Touch and Fortune loot tables.
+- Replaced duplicated `copyTag(...)` helpers in `ItemBattery` and `LaserPointerItem` with `DataTag.copy()`.
+
 ## [1.0.0.6] - 2026-12-20
 
 ### Changed
