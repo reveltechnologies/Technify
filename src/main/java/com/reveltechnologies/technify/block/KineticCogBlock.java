@@ -49,6 +49,7 @@ public final class KineticCogBlock {
                 .soundGroup(BlockSoundGroup.METAL)
                 .renderLayer(BlockRenderLayer.CUTOUT)
                 .noOcclusion()
+                .waterloggable()
                 .shape(SHAPE)
                 .mapColorRgb(0x303846)
                 .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.KINETIC_COG)

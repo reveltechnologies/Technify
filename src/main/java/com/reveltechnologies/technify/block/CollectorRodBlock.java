@@ -39,6 +39,7 @@ public final class CollectorRodBlock {
                 .miningTier(MiningTier.STONE)
                 .soundGroup(BlockSoundGroup.METAL)
                 .renderLayer(BlockRenderLayer.CUTOUT)
+                .waterloggable()
                 .mapColorRgb(0x38C6FF)
                 .registerBlockItem(false)
                 .shape(BlockShape.of(new VoxelBox(6.0 / 16.0, 0.0, 6.0 / 16.0, 10.0 / 16.0, 1.0, 10.0 / 16.0)))

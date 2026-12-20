@@ -47,6 +47,7 @@ public final class SolarPanelBlock {
                 .soundGroup(BlockSoundGroup.METAL)
                 .renderLayer(BlockRenderLayer.CUTOUT)
                 .noOcclusion()
+                .waterloggable()
                 .shape(SHAPE)
                 .mapColorRgb(0x2B4C7E)
                 .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.SOLAR_PANEL)

@@ -54,6 +54,7 @@ public final class ChargerBlock {
                 .soundGroup(BlockSoundGroup.METAL)
                 .renderLayer(BlockRenderLayer.CUTOUT)
                 .noOcclusion()
+                .waterloggable()
                 .shape(SHAPE)
                 .mapColorRgb(0x2D3442)
                 .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.CHARGER)

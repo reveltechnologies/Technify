@@ -21,6 +21,9 @@ public final class HolographicGlassPaneBlock {
                 .soundGroup(BlockSoundGroup.GLASS)
                 .renderLayer(BlockRenderLayer.TRANSLUCENT)
                 .noOcclusion()
+                .noCollision()
+                .waterloggable()
+                .connectableByNeighbors(false)
                 .mapColorRgb(0x4CE4FF)
                 .lightLevel(4)
                 .paneModel(
