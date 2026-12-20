@@ -16,18 +16,17 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import java.util.List;
 import java.util.Optional;
 public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyStorage, KineticInput {
-    public static final long CAPACITY = 4_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_EXTRACT_PER_TICK = 200L;
     public static final float STRESS_IMPACT_PER_RPM = 16.0f;
     public static final float ENERGY_PER_RPM = 0.5f;
     public static final long MAX_GENERATION_PER_TICK = 128L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_INPUT_RPM = "inputRpm";
     private static final String TAG_ACTIVE = "active";
     private static final String TAG_LAST_GENERATION = "lastGeneration";
 
-    private long energy;
+    private long availableThisTick;
     private float inputRpm;
     private float externalRpm;
     private int externalTicksRemaining;
@@ -61,13 +60,7 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
                 ? Math.min(MAX_GENERATION_PER_TICK, Math.max(1L, Math.round(Math.abs(effectiveRpm) * ENERGY_PER_RPM)))
                 : 0L;
 
-        if (generated > 0L) {
-            long before = energy;
-            energy = Math.min(CAPACITY, energy + generated);
-            if (energy != before) {
-                dirty = true;
-            }
-        }
+        availableThisTick = generated;
 
         if (this.lastGenerationPerTick != generated) {
             this.lastGenerationPerTick = generated;
@@ -80,9 +73,9 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
             sync = true;
         }
 
-        if (energy > 0L) {
+        if (availableThisTick > 0L) {
             for (Direction side : Direction.values()) {
-                if (energy <= 0L) {
+                if (availableThisTick <= 0L) {
                     break;
                 }
                 BlockPos neighborPos = pos.relative(side);
@@ -91,11 +84,10 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
                 if (neighborCap.isPresent()) {
                     EnergyStorage receiver = neighborCap.get();
                     if (receiver.canInsert()) {
-                        long toSend = Math.min(energy, MAX_EXTRACT_PER_TICK);
+                        long toSend = Math.min(availableThisTick, MAX_EXTRACT_PER_TICK);
                         long accepted = receiver.insert(toSend, false);
                         if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
+                            availableThisTick -= accepted;
                         }
                     }
                 }
@@ -207,12 +199,12 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -222,12 +214,12 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L || energy <= 0L) {
+        if (maxAmount <= 0L || availableThisTick <= 0L) {
             return 0L;
         }
-        long extracted = Math.min(energy, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
+        long extracted = Math.min(availableThisTick, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
         if (!simulate && extracted > 0L) {
-            energy -= extracted;
+            availableThisTick -= extracted;
         }
         return extracted;
     }
@@ -250,7 +242,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putFloat(TAG_INPUT_RPM, inputRpm);
         tag.putBoolean(TAG_ACTIVE, active);
         tag.putLong(TAG_LAST_GENERATION, lastGenerationPerTick);
@@ -258,7 +249,6 @@ public final class KineticCogBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.inputRpm = tag.getFloat(TAG_INPUT_RPM, 0.0f);
         this.active = tag.getBoolean(TAG_ACTIVE, false);
         this.lastGenerationPerTick = Math.max(0L, tag.getLong(TAG_LAST_GENERATION, 0L));

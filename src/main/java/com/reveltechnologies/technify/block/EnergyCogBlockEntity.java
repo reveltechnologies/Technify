@@ -14,17 +14,16 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.List;
 public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergyStorage, KineticOutput {
-    public static final long CAPACITY = 4_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_INSERT_PER_TICK = 200L;
     public static final long ENERGY_PER_TICK = 16L;
     public static final float BASE_RPM = 32.0f;
     public static final float STRESS_CAPACITY = 512.0f;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_ACTIVE = "active";
     private static final String TAG_REVERSED = "reversed";
 
-    private long energy;
+    private long receivedThisTick;
     private boolean active;
     private boolean reversed;
     private float prevAngle;
@@ -35,19 +34,8 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
         BlockStateSnapshot state = world.getBlockState(pos);
         boolean dirty = false;
         boolean sync = false;
-        boolean nextActive;
-
-        if (energy >= ENERGY_PER_TICK) {
-            energy -= ENERGY_PER_TICK;
-            nextActive = true;
-            dirty = true;
-        } else {
-            if (energy > 0L) {
-                energy = 0L;
-                dirty = true;
-            }
-            nextActive = false;
-        }
+        boolean nextActive = receivedThisTick >= ENERGY_PER_TICK;
+        receivedThisTick = 0L;
 
         if (this.active != nextActive) {
             this.active = nextActive;
@@ -143,12 +131,12 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -156,9 +144,10 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
         if (maxAmount <= 0L) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long needed = Math.max(0L, ENERGY_PER_TICK - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -186,14 +175,12 @@ public final class EnergyCogBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putBoolean(TAG_ACTIVE, active);
         tag.putBoolean(TAG_REVERSED, reversed);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.active = tag.getBoolean(TAG_ACTIVE, false);
         this.reversed = tag.getBoolean(TAG_REVERSED, false);
     }

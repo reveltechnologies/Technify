@@ -21,8 +21,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 100_000L;
-    public static final long MAX_INSERT_PER_TICK = 1_000L;
+    public static final long CAPACITY = 0L;
+    public static final long MAX_INSERT_PER_TICK = 220L;
     public static final int ZAP_INTERVAL_TICKS = 15;
     public static final int MAX_CHAIN_TARGETS = 12;
     public static final double CHAIN_HALF_EXTENT = 1.15;
@@ -35,22 +35,22 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
     private static final ResourceId SPARK_PARTICLE = ResourceId.minecraft("electric_spark");
     private static final ResourceId ZAP_SOUND = ResourceId.minecraft("entity.lightning_bolt.impact");
 
-    private static final long[] THRESHOLDS = {0L, 200L, 2_000L, 10_000L, 35_000L, 75_000L};
+    private static final long[] THRESHOLDS = {0L, 20L, 50L, 90L, 140L, 200L};
     private static final double[] HALF_EXTENTS = {0.0, 0.75, 1.25, 1.75, 2.25, 2.75};
     private static final float[] DAMAGES = {0.0f, 1.0f, 1.75f, 2.5f, 3.25f, 4.0f};
-    private static final long[] ZAP_COSTS = {0L, 40L, 70L, 110L, 160L, 220L};
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_POWER_LEVEL = "powerLevel";
 
-    private long energy;
+    private long receivedThisTick;
     private int powerLevel;
     private int tickCounter;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
         boolean dirty = false;
-        int nextLevel = computePowerLevel(energy);
+        long availableNow = receivedThisTick;
+        receivedThisTick = 0L;
+        int nextLevel = computePowerLevel(availableNow);
         if (nextLevel != this.powerLevel) {
             this.powerLevel = nextLevel;
             dirty = true;
@@ -68,7 +68,6 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
             if (tickCounter % ZAP_INTERVAL_TICKS == 0) {
                 double half = HALF_EXTENTS[nextLevel];
                 float dmg = DAMAGES[nextLevel];
-                long zapCost = ZAP_COSTS[nextLevel];
 
                 Vec3 origin = Vec3.of(pos.x() + 0.5, pos.y() + 0.92, pos.z() + 0.5);
                 Vec3 min = Vec3.of(origin.x() - half, origin.y() - 0.5, origin.z() - half);
@@ -80,7 +79,7 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
                 boolean zappedAny = false;
 
                 for (EntitySnapshot target : candidates) {
-                    if (energy < zapCost || hitIds.size() >= MAX_CHAIN_TARGETS) {
+                    if (hitIds.size() >= MAX_CHAIN_TARGETS) {
                         break;
                     }
                     if (!hasClearSight(world, origin, target.boundingCenter(), 0.45)) {
@@ -90,7 +89,6 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
                             .hurtTintRgb(ELECTRIC_FLASH_RGB)
                             .build();
                     if (world.damageEntity(target.entityId(), primaryDamage)) {
-                        energy -= zapCost;
                         dirty = true;
                         zappedAny = true;
                         hitIds.add(target.entityId());
@@ -210,12 +208,12 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -223,9 +221,10 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
         if (maxAmount <= 0L) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long needed = Math.max(0L, MAX_INSERT_PER_TICK - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -247,14 +246,12 @@ public final class TeslaCoilBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putInt(TAG_POWER_LEVEL, powerLevel);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
-        this.powerLevel = Math.max(0, Math.min(5, tag.getInt(TAG_POWER_LEVEL, computePowerLevel(this.energy))));
+        this.powerLevel = Math.max(0, Math.min(5, tag.getInt(TAG_POWER_LEVEL, 0)));
     }
 
     @Override

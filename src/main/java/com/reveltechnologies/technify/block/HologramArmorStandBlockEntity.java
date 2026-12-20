@@ -21,15 +21,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 public final class HologramArmorStandBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 1_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_INSERT_PER_TICK = 100L;
     public static final long ENERGY_PER_TICK = 2L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_FACING = "facing";
     private static final String TAG_ACTIVE = "active";
 
-    private long energy;
+    private long receivedThisTick;
     private Direction facing = Direction.NORTH;
     private boolean active;
     private final Map<EquipmentSlot, ItemStackData> armorSlots = new EnumMap<>(EquipmentSlot.class);
@@ -51,19 +50,9 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
         boolean sync = (facing != currentFacing);
         this.facing = currentFacing;
 
-        boolean nextActive;
+        boolean nextActive = receivedThisTick >= ENERGY_PER_TICK;
+        receivedThisTick = 0L;
         boolean dirty = false;
-        if (energy >= ENERGY_PER_TICK) {
-            energy -= ENERGY_PER_TICK;
-            nextActive = true;
-            dirty = true;
-        } else {
-            if (energy > 0L) {
-                energy = 0L;
-                dirty = true;
-            }
-            nextActive = false;
-        }
 
         if (this.active != nextActive) {
             this.active = nextActive;
@@ -126,9 +115,10 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
         ));
 
         PartTransform armorTransform = PartTransform.builder()
-                .translate(0.5, 0.25 + bob, 0.5)
+                .translate(0.5, 0.375 + bob, 0.5)
                 .pivot(0.5, 0.5, 0.5)
                 .rotate(0.0f, yRot, 0.0f)
+                .scale(0.8f)
                 .build();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStackData stack = stand.getArmor(slot);
@@ -195,12 +185,12 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -208,9 +198,10 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
         if (maxAmount <= 0L) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long needed = Math.max(0L, ENERGY_PER_TICK - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -238,7 +229,6 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putString(TAG_FACING, facing.name());
         tag.putBoolean(TAG_ACTIVE, active);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -248,7 +238,6 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         String facingName = tag.getString(TAG_FACING, Direction.NORTH.name());
         try {
             this.facing = Direction.valueOf(facingName);

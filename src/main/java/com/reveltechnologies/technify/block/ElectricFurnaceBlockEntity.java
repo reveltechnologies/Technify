@@ -9,6 +9,7 @@ import com.reveltechnologies.revel_lib.api.inventory.ItemInventory;
 import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.world.SmeltingRecipeResult;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Optional;
@@ -150,13 +151,7 @@ public final class ElectricFurnaceBlockEntity implements BlockEntityInstance, En
 
 
     private boolean hasPoweredNeighbor(WorldAccess world, BlockPos pos) {
-        for (Direction dir : Direction.values()) {
-            Optional<EnergyStorage> capOpt = world.getCapability(pos.relative(dir), EnergyStorage.CAPABILITY_ID, dir.opposite());
-            if (capOpt.isPresent() && capOpt.get().getEnergy() > 0L) {
-                return true;
-            }
-        }
-        return false;
+        return EnergyNetwork.hasLivePower(world, pos);
     }
 
     @Override

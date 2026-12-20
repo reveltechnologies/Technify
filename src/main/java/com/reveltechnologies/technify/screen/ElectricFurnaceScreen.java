@@ -4,7 +4,6 @@ import com.reveltechnologies.revel_lib.api.BlockPos;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.ui.LabelWidget;
-import com.reveltechnologies.revel_lib.api.ui.PanelWidget;
 import com.reveltechnologies.revel_lib.api.ui.ProgressBarWidget;
 import com.reveltechnologies.revel_lib.api.ui.ScreenHandler;
 import com.reveltechnologies.revel_lib.api.ui.ScreenSettings;
@@ -40,34 +39,26 @@ public final class ElectricFurnaceScreen implements ScreenHandler {
 
         float cookRatio = Math.min(1.0f, Math.max(0.0f, (float) progress / (float) total));
 
-        String statusLabel = switch (status) {
-            case WORKING -> "WORKING (-" + ElectricFurnaceBlockEntity.ENERGY_PER_TICK + " E/t)";
-            case STANDBY -> "STANDBY (READY)";
-            case LOW_POWER -> "LOW POWER!";
-            case OFFLINE -> "NO ENERGY";
-        };
-        int statusColor = switch (status) {
-            case WORKING -> 0x66F0FF;
-            case STANDBY -> 0x45A5FF;
-            case LOW_POWER -> 0xFF6B35;
-            case OFFLINE -> 0x8A93A3;
-        };
-
-        return ScreenSettings.builder("screen.technify.electric_furnace")
+        ScreenSettings.Builder builder = ScreenSettings.builder("screen.technify.electric_furnace")
                 .size(176, 166)
                 .syncIntervalTicks(2)
                 .showPlayerInventory(true)
-                .addWidget(new PanelWidget("bg_panel", 7, 16, 162, 52, 0x111722, 0x2B5B8A))
-                .addWidget(new LabelWidget("status_lbl", 88, 21, statusLabel, statusColor, true, false))
-                .addWidget(SlotWidget.input("input_slot", ElectricFurnaceBlockEntity.SLOT_INPUT, 52, 37))
+                .addWidget(SlotWidget.input("input_slot", ElectricFurnaceBlockEntity.SLOT_INPUT, 56, 35))
                 .addWidget(ProgressBarWidget.horizontalBar(
                         "cook_bar",
-                        78, 41, 36, 10,
+                        79, 34, 24, 17,
                         cookRatio,
-                        0x66F0FF,
+                        0xFFFFFF,
                         null
                 ))
-                .addWidget(SlotWidget.output("output_slot", ElectricFurnaceBlockEntity.SLOT_OUTPUT, 124, 37))
-                .build();
+                .addWidget(SlotWidget.output("output_slot", ElectricFurnaceBlockEntity.SLOT_OUTPUT, 116, 35));
+
+        if (status == ElectricFurnaceBlock.FurnaceStatus.OFFLINE) {
+            builder.addWidget(new LabelWidget("status_lbl", 88, 58, "No Power", 0x8B2626, true, false));
+        } else if (status == ElectricFurnaceBlock.FurnaceStatus.LOW_POWER) {
+            builder.addWidget(new LabelWidget("status_lbl", 88, 58, "Low Power", 0x9E4A16, true, false));
+        }
+
+        return builder.build();
     }
 }

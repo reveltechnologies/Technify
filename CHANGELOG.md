@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0.8] - 2026-12-21
+
+### Added
+- Added `minecraft:lapis_lazuli` to Technify's creative tab (`ModCreativeTabs`).
+
+### Changed
+- **Zero-Storage Energy Network** (`EnergyNetwork`, `LapisWireBlockEntity`, generators, machines, relays):
+  - Only **Energy Cube** and **Lightning Collector** now store energy (`CAPACITY > 0`).
+  - **Lapis Wires**, **Energy Switches**, **Energy Routers**, **Energy Crossovers**, all generators (**Solar Panel**, **Fuel Generator**, **Thermal Generator**, **Kinetic Cog**), and all consumers (**Electric Furnace**, **Charger**, **Energy Cog**, **Energy Lamp**, **Hologram Armor Stand**, **Tesla Coil**) now operate purely on live per-tick transfer with zero internal energy storage.
+- **Electric Furnace** (`ElectricFurnaceBlockEntity`, `ElectricFurnaceScreen`, `DiagnosticScannerHud`):
+  - Removed internal energy storage (`CAPACITY = 0 E`) so it requires an active connected energy system (`20 E/t` while smelting).
+  - Added `writeSyncData` / `readSyncData` for real-time smelting progress syncing to the client screen.
+  - Removed the energy bar, buffer readout, and smelting `%` hover tooltip; redesigned the UI to match vanilla Minecraft's furnace layout (showing a muted `No Power` / `Low Power` label only when unpowered).
+- **Fuel Generator** (`FuelGeneratorScreen`):
+  - Removed the dark-blue panel and status banner for a clean vanilla-style layout with the flame icon above the fuel slot and a recessed vertical energy bar.
+- **Tool Battery Drain** (`ModItems`, `BlockVariants`):
+  - Added active battery consumption for **Diagnostic Scanner** (`1 E/t` when held), **Visor** (`1 E/t` when worn), and **Tech Pad** (`25 E` per screen open).
+
+### Fixed
+- **`runclient` Gradle Task** (`gradle/revel-runclient.gradle`):
+  - Coerced `ProcessBuilder` command arguments from Groovy `GString` to `String` (fixing `ArrayStoreException`).
+  - Placed the Windows launcher harness in an ASCII-safe directory when the project path contains non-ASCII characters (fixing NeoFormRuntime `InvalidPathException`).
+  - Streamed child process output directly to the console and failed the task on non-zero exit codes.
+
 ## [1.0.0.7] - 2026-12-20
 
 ### Changed

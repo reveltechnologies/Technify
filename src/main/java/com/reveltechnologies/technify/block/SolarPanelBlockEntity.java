@@ -13,7 +13,7 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import java.util.List;
 import java.util.Optional;
 public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 10_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_GENERATION_PER_TICK = 40L;
     public static final long MIN_DAY_GENERATION_PER_TICK = 4L;
     public static final long MAX_EXTRACT_PER_TICK = 250L;
@@ -22,13 +22,12 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
     private static final double PIVOT_Y = 3.75 / 16.0;
     private static final long DAY_LENGTH_TICKS = 24_000L;
     private static final long DAYTIME_END_TICKS = 12_000L;
-    private static final String TAG_ENERGY = "energy";
 
     private static final Direction[] OUTPUT_SIDES = {
             Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST
     };
 
-    private long energy;
+    private long availableThisTick;
     private float prevTiltDegrees;
     private float tiltDegrees;
     private boolean tiltInitialized;
@@ -36,27 +35,17 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
-        boolean dirty = false;
         boolean sunny = isSunny(world, pos);
 
         if (world.getBlockState(pos).get(SolarPanelBlock.ACTIVE) != sunny) {
             world.setBlockStateProperty(pos, SolarPanelBlock.ACTIVE, sunny);
         }
 
-        if (sunny && energy < CAPACITY) {
-            long generated = computeGenerationPerTick(world.getDayTime());
-            if (generated > 0L) {
-                long before = energy;
-                energy = Math.min(CAPACITY, energy + generated);
-                if (energy != before) {
-                    dirty = true;
-                }
-            }
-        }
+        availableThisTick = sunny ? computeGenerationPerTick(world.getDayTime()) : 0L;
 
-        if (energy > 0L) {
+        if (availableThisTick > 0L) {
             for (Direction side : OUTPUT_SIDES) {
-                if (energy <= 0L) {
+                if (availableThisTick <= 0L) {
                     break;
                 }
                 BlockPos neighborPos = pos.relative(side);
@@ -65,19 +54,14 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
                 if (neighborCap.isPresent()) {
                     EnergyStorage receiver = neighborCap.get();
                     if (receiver.canInsert()) {
-                        long toSend = Math.min(energy, MAX_EXTRACT_PER_TICK);
+                        long toSend = Math.min(availableThisTick, MAX_EXTRACT_PER_TICK);
                         long accepted = receiver.insert(toSend, false);
                         if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
+                            availableThisTick -= accepted;
                         }
                     }
                 }
             }
-        }
-
-        if (dirty) {
-            world.markDirty(pos);
         }
     }
 
@@ -152,12 +136,12 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -167,12 +151,12 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
+        if (maxAmount <= 0L || availableThisTick <= 0L) {
             return 0L;
         }
-        long extracted = Math.min(energy, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
+        long extracted = Math.min(availableThisTick, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
         if (!simulate && extracted > 0L) {
-            energy -= extracted;
+            availableThisTick -= extracted;
         }
         return extracted;
     }
@@ -194,12 +178,10 @@ public final class SolarPanelBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
     }
 
     @Override

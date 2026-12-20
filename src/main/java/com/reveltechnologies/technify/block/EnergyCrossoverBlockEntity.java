@@ -7,9 +7,9 @@ import com.reveltechnologies.revel_lib.api.block.BlockStateSnapshot;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
-import java.util.Optional;
 public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, EnergyStorage {
     public enum RedstoneFlow {
         NONE,
@@ -17,15 +17,14 @@ public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, En
         RIGHT_TO_LEFT
     }
 
-    public static final long CAPACITY = 2_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_TRANSFER = 200L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_FACING = "facing";
     private static final String TAG_REDSTONE_POWER = "redstonePower";
     private static final String TAG_FLOW = "flow";
 
-    private long energy;
+    private int visualLevel;
     private Direction facing = Direction.NORTH;
     private int redstonePower;
     private RedstoneFlow flow = RedstoneFlow.NONE;
@@ -89,34 +88,10 @@ public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, En
             sync = true;
         }
 
-        if (energy > 0L) {
-            Direction[] axis = {facing, facing.opposite()};
-            for (Direction side : axis) {
-                if (energy <= 0L) {
-                    break;
-                }
-                Optional<EnergyStorage> neighborCap =
-                        world.getCapability(pos.relative(side), EnergyStorage.CAPABILITY_ID, side.opposite());
-                if (neighborCap.isPresent()) {
-                    EnergyStorage other = neighborCap.get();
-                    if (other.canInsert() && other.getEnergy() < this.energy) {
-                        long diff = (this.energy - other.getEnergy()) / 2L;
-                        long toSend = Math.min(Math.max(1L, diff), Math.min(energy, MAX_TRANSFER));
-                        long accepted = other.insert(toSend, false);
-                        if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
-                        }
-                    }
-                }
-            }
-        }
+        EnergyNetwork.tickNetworkIfLeader(world, pos);
 
-        int visualEnergy = energy <= 0L
-                ? 0
-                : Math.min(LapisWireBlock.MAX_VISUAL_LEVEL, Math.max(1, Math.round(((float) energy / (float) CAPACITY) * LapisWireBlock.MAX_VISUAL_LEVEL)));
-        if (state.get(EnergyCrossoverBlock.ENERGY) != visualEnergy) {
-            world.setBlockStateProperty(pos, EnergyCrossoverBlock.ENERGY, visualEnergy);
+        if (state.get(EnergyCrossoverBlock.ENERGY) != visualLevel) {
+            world.setBlockStateProperty(pos, EnergyCrossoverBlock.ENERGY, visualLevel);
         }
         if (state.get(EnergyCrossoverBlock.REDSTONE_POWER) != this.redstonePower) {
             world.setBlockStateProperty(pos, EnergyCrossoverBlock.REDSTONE_POWER, this.redstonePower);
@@ -154,56 +129,50 @@ public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, En
     }
 
     public long getStoredEnergy() {
-        return energy;
+        return 0L;
+    }
+
+    @Override
+    public int getVisualLevel() {
+        return visualLevel;
+    }
+
+    public void setVisualLevel(int level) {
+        this.visualLevel = Math.max(0, Math.min(LapisWireBlock.MAX_VISUAL_LEVEL, level));
     }
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
     public long insert(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
-            return 0L;
-        }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_TRANSFER));
-        if (!simulate && accepted > 0L) {
-            energy += accepted;
-        }
-        return accepted;
+        return 0L;
     }
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L || energy <= 0L) {
-            return 0L;
-        }
-        long extracted = Math.min(energy, Math.min(maxAmount, MAX_TRANSFER));
-        if (!simulate && extracted > 0L) {
-            energy -= extracted;
-        }
-        return extracted;
+        return 0L;
     }
 
     @Override
     public boolean canInsert() {
-        return true;
+        return false;
     }
 
     @Override
     public boolean canExtract() {
-        return true;
+        return false;
     }
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putString(TAG_FACING, facing.name());
         tag.putInt(TAG_REDSTONE_POWER, redstonePower);
         tag.putString(TAG_FLOW, flow.name());
@@ -211,7 +180,6 @@ public final class EnergyCrossoverBlockEntity implements BlockEntityInstance, En
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         try {
             this.facing = Direction.valueOf(tag.getString(TAG_FACING, Direction.NORTH.name()));
         } catch (IllegalArgumentException ignored) {

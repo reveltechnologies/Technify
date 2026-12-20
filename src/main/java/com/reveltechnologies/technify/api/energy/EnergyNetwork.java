@@ -6,6 +6,7 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.block.EnergyCrossoverBlock;
+import com.reveltechnologies.technify.block.EnergyCrossoverBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlock;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
@@ -32,9 +33,23 @@ public final class EnergyNetwork {
 
     private EnergyNetwork() {
     }
+    public static boolean isConduit(WorldAccess world, BlockPos pos) {
+        ResourceId id = world.getBlockId(pos);
+        if (ModBlocks.LAPIS_WIRE.equals(id)
+                || ModBlocks.ENERGY_ROUTER.equals(id)
+                || ModBlocks.ENERGY_CROSSOVER.equals(id)) {
+            return true;
+        }
+        if (ModBlocks.ENERGY_SWITCH.equals(id)) {
+            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
+            return beOpt.isPresent() && beOpt.get() instanceof EnergySwitchBlockEntity sw && !sw.isLocked();
+        }
+        return false;
+    }
+
     public static Set<BlockPos> findConnectedWires(WorldAccess world, BlockPos start, int maxNodes) {
         Set<BlockPos> visited = new LinkedHashSet<>();
-        if (!isWire(world, start)) {
+        if (!isConduit(world, start)) {
             return visited;
         }
 
@@ -44,10 +59,11 @@ public final class EnergyNetwork {
 
         while (!queue.isEmpty() && visited.size() < maxNodes) {
             BlockPos current = queue.poll();
+            boolean currentIsWire = isWire(world, current);
 
             for (Direction dir : Direction.values()) {
                 BlockPos next = current.relative(dir);
-                if (!visited.contains(next) && isWire(world, next)) {
+                if (!visited.contains(next) && isConduit(world, next) && canTraverseSystemEdge(world, current, next, dir)) {
                     visited.add(next);
                     queue.add(next);
                     if (visited.size() >= maxNodes) {
@@ -56,24 +72,26 @@ public final class EnergyNetwork {
                 }
             }
 
-            for (Direction dir : HORIZONTAL_DIRECTIONS) {
-                BlockPos side = current.relative(dir);
+            if (currentIsWire) {
+                for (Direction dir : HORIZONTAL_DIRECTIONS) {
+                    BlockPos side = current.relative(dir);
 
-                BlockPos upSide = side.relative(Direction.UP);
-                if (!visited.contains(upSide) && !world.isBlockOpaque(current.relative(Direction.UP)) && isWire(world, upSide)) {
-                    visited.add(upSide);
-                    queue.add(upSide);
-                    if (visited.size() >= maxNodes) {
-                        return visited;
+                    BlockPos upSide = side.relative(Direction.UP);
+                    if (!visited.contains(upSide) && !world.isBlockOpaque(current.relative(Direction.UP)) && isWire(world, upSide)) {
+                        visited.add(upSide);
+                        queue.add(upSide);
+                        if (visited.size() >= maxNodes) {
+                            return visited;
+                        }
                     }
-                }
 
-                BlockPos downSide = side.relative(Direction.DOWN);
-                if (!visited.contains(downSide) && !world.isBlockOpaque(side) && isWire(world, downSide)) {
-                    visited.add(downSide);
-                    queue.add(downSide);
-                    if (visited.size() >= maxNodes) {
-                        return visited;
+                    BlockPos downSide = side.relative(Direction.DOWN);
+                    if (!visited.contains(downSide) && !world.isBlockOpaque(side) && isWire(world, downSide)) {
+                        visited.add(downSide);
+                        queue.add(downSide);
+                        if (visited.size() >= maxNodes) {
+                            return visited;
+                        }
                     }
                 }
             }
@@ -81,6 +99,7 @@ public final class EnergyNetwork {
 
         return visited;
     }
+
     public static void tickNetworkIfLeader(WorldAccess world, BlockPos callerPos) {
         Set<BlockPos> networkPositions = findConnectedWires(world, callerPos, MAX_NODES);
         if (networkPositions.isEmpty()) {
@@ -92,95 +111,86 @@ public final class EnergyNetwork {
             return;
         }
 
-        List<WireNode> nodes = new ArrayList<>(networkPositions.size());
-        long totalEnergy = 0L;
-        long totalCapacity = 0L;
-
-        for (BlockPos pos : networkPositions) {
-            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
-            if (beOpt.isPresent() && beOpt.get() instanceof LapisWireBlockEntity wire) {
-                nodes.add(new WireNode(pos, wire));
-                totalEnergy += wire.getEnergy();
-                totalCapacity += wire.getCapacity();
-            }
-        }
-
-        if (nodes.isEmpty() || totalCapacity <= 0L) {
-            return;
-        }
-
-        List<EnergyStorage> providers = new ArrayList<>();
-        List<EnergyStorage> consumers = new ArrayList<>();
+        List<BlockPos> conduitPositions = new ArrayList<>(networkPositions);
+        List<EnergyStorage> generators = new ArrayList<>();
+        List<EnergyStorage> storageBuffers = new ArrayList<>();
+        List<EnergyStorage> activeConsumers = new ArrayList<>();
         Set<BlockPos> checkedEndpoints = new LinkedHashSet<>();
 
-        for (WireNode node : nodes) {
+        for (BlockPos nodePos : conduitPositions) {
             for (Direction dir : Direction.values()) {
-                BlockPos neighborPos = node.pos.relative(dir);
+                BlockPos neighborPos = nodePos.relative(dir);
                 if (networkPositions.contains(neighborPos) || !checkedEndpoints.add(neighborPos)) {
+                    continue;
+                }
+                if (ModBlocks.ENERGY_SWITCH.equals(world.getBlockId(nodePos)) && !isSwitchOpenOnSide(world, nodePos, dir)) {
+                    continue;
+                }
+                if (ModBlocks.ENERGY_ROUTER.equals(world.getBlockId(nodePos)) && !isRouterOpenOnSide(world, nodePos, dir)) {
+                    continue;
+                }
+                if (ModBlocks.ENERGY_CROSSOVER.equals(world.getBlockId(nodePos)) && !isCrossoverOpenOnSide(world, nodePos, dir)) {
                     continue;
                 }
                 Optional<EnergyStorage> capOpt = world.getCapability(neighborPos, EnergyStorage.CAPABILITY_ID, dir.opposite());
                 if (capOpt.isPresent()) {
                     EnergyStorage storage = capOpt.get();
-                    if (storage.canExtract()) {
-                        providers.add(storage);
+                    boolean canIn = storage.canInsert();
+                    boolean canOut = storage.canExtract();
+                    if (canOut && !canIn) {
+                        generators.add(storage);
+                    } else if (canOut && canIn) {
+                        storageBuffers.add(storage);
+                    } else if (canIn) {
+                        activeConsumers.add(storage);
                     }
-                    if (storage.canInsert()) {
-                        consumers.add(storage);
-                    }
                 }
             }
         }
 
-        long freeSpace = totalCapacity - totalEnergy;
-        if (freeSpace > 0L && !providers.isEmpty()) {
-            for (EnergyStorage provider : providers) {
-                if (freeSpace <= 0L) {
-                    break;
-                }
-                long pulled = provider.extract(Math.min(freeSpace, LapisWireBlockEntity.TRANSFER_RATE), false);
-                if (pulled > 0L) {
-                    totalEnergy += pulled;
-                    freeSpace -= pulled;
-                }
-            }
+        long available = 0L;
+        for (EnergyStorage gen : generators) {
+            available += gen.extract(LapisWireBlockEntity.TRANSFER_RATE, true);
+        }
+        for (EnergyStorage buf : storageBuffers) {
+            available += buf.extract(LapisWireBlockEntity.TRANSFER_RATE, true);
         }
 
-        if (totalEnergy > 0L && !consumers.isEmpty()) {
-            long share = Math.max(1L, Math.min(totalEnergy, LapisWireBlockEntity.TRANSFER_RATE) / consumers.size());
-            for (EnergyStorage consumer : consumers) {
-                if (totalEnergy <= 0L) {
-                    break;
-                }
-                long toPush = Math.min(totalEnergy, Math.max(share, LapisWireBlockEntity.TRANSFER_RATE));
-                long accepted = consumer.insert(toPush, false);
-                if (accepted > 0L) {
-                    totalEnergy -= accepted;
-                }
-            }
-        }
+        long transferred = 0L;
+        // Pass 1: generators -> activeConsumers
+        transferred += transferBetween(generators, activeConsumers);
+        // Pass 2: storageBuffers -> remaining activeConsumers
+        transferred += transferBetween(storageBuffers, activeConsumers);
+        // Pass 3: remaining generators -> storageBuffers (Energy Cubes)
+        transferred += transferBetween(generators, storageBuffers);
 
-        int nodeCount = nodes.size();
-        long basePerNode = totalEnergy / nodeCount;
-        long remainder = totalEnergy % nodeCount;
+        long visualAmount = Math.max(transferred, available);
+        int visualLevel = visualAmount <= 0L ? 0 : computeVisualLevel(visualAmount, LapisWireBlockEntity.TRANSFER_RATE);
 
-        for (int i = 0; i < nodeCount; i++) {
-            WireNode node = nodes.get(i);
-            long target = basePerNode + (i < remainder ? 1L : 0L);
-            if (node.entity.setStoredEnergyInternal(target)) {
-                world.markDirty(node.pos);
+        for (BlockPos nodePos : conduitPositions) {
+            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(nodePos);
+            if (beOpt.isEmpty()) {
+                continue;
             }
-            int visualLevel = computeVisualLevel(totalEnergy, totalCapacity);
-            int currentStateLevel = world.getBlockState(node.pos).get(LapisWireBlock.ENERGY);
-            if (currentStateLevel != visualLevel) {
-                world.setBlockStateProperty(node.pos, LapisWireBlock.ENERGY, visualLevel);
+            BlockEntityInstance be = beOpt.get();
+            if (be instanceof LapisWireBlockEntity wire) {
+                wire.setVisualLevel(visualLevel);
+                if (world.getBlockState(nodePos).get(LapisWireBlock.ENERGY) != visualLevel) {
+                    world.setBlockStateProperty(nodePos, LapisWireBlock.ENERGY, visualLevel);
+                }
+            } else if (be instanceof EnergySwitchBlockEntity sw) {
+                sw.setVisualLevel(visualLevel);
+            } else if (be instanceof EnergyRouterBlockEntity router) {
+                router.setVisualLevel(visualLevel);
+            } else if (be instanceof EnergyCrossoverBlockEntity cross) {
+                cross.setVisualLevel(visualLevel);
             }
         }
 
         Set<BlockPos> adjacentLapisBlocks = new LinkedHashSet<>();
-        for (WireNode node : nodes) {
+        for (BlockPos nodePos : conduitPositions) {
             for (Direction dir : Direction.values()) {
-                BlockPos neighborPos = node.pos.relative(dir);
+                BlockPos neighborPos = nodePos.relative(dir);
                 if (!networkPositions.contains(neighborPos)
                         && LapisWireBlock.LAPIS_BLOCK.equals(world.getBlockId(neighborPos))) {
                     adjacentLapisBlocks.add(neighborPos);
@@ -196,6 +206,71 @@ public final class EnergyNetwork {
                 }
             }
         }
+    }
+
+    private static long transferBetween(List<EnergyStorage> sources, List<EnergyStorage> targets) {
+        long moved = 0L;
+        if (sources.isEmpty() || targets.isEmpty()) {
+            return 0L;
+        }
+        for (EnergyStorage target : targets) {
+            if (!target.canInsert()) {
+                continue;
+            }
+            long wants = target.insert(LapisWireBlockEntity.TRANSFER_RATE, true);
+            if (wants <= 0L) {
+                continue;
+            }
+            for (EnergyStorage source : sources) {
+                if (wants <= 0L) {
+                    break;
+                }
+                if (!source.canExtract()) {
+                    continue;
+                }
+                long canPull = source.extract(wants, true);
+                if (canPull <= 0L) {
+                    continue;
+                }
+                long accepted = target.insert(canPull, false);
+                if (accepted > 0L) {
+                    source.extract(accepted, false);
+                    wants -= accepted;
+                    moved += accepted;
+                }
+            }
+        }
+        return moved;
+    }
+
+    public static boolean hasLivePower(WorldAccess world, BlockPos pos) {
+        for (Direction dir : Direction.values()) {
+            BlockPos neighborPos = pos.relative(dir);
+            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(neighborPos);
+            if (beOpt.isPresent()) {
+                BlockEntityInstance be = beOpt.get();
+                if (be instanceof LapisWireBlockEntity wire && wire.getVisualLevel() > 0) {
+                    return true;
+                }
+                if (be instanceof EnergySwitchBlockEntity sw && !sw.isLocked() && sw.getVisualLevel() > 0) {
+                    return true;
+                }
+                if (be instanceof EnergyRouterBlockEntity router && router.getVisualLevel() > 0) {
+                    return true;
+                }
+                if (be instanceof EnergyCrossoverBlockEntity cross && cross.getVisualLevel() > 0) {
+                    return true;
+                }
+            }
+            Optional<EnergyStorage> capOpt = world.getCapability(neighborPos, EnergyStorage.CAPABILITY_ID, dir.opposite());
+            if (capOpt.isPresent()) {
+                EnergyStorage storage = capOpt.get();
+                if (storage.getEnergy() > 0L || (storage.canExtract() && storage.extract(1L, true) > 0L)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static int computeVisualLevel(long energy, long capacity) {
@@ -279,23 +354,17 @@ public final class EnergyNetwork {
                 continue;
             }
             BlockEntityInstance be = beOpt.get();
-            if (be instanceof LapisWireBlockEntity wire) {
+            if (be instanceof LapisWireBlockEntity) {
                 wireCount++;
-                totalEnergy += wire.getEnergy();
-                totalCapacity += wire.getCapacity();
-            } else if (be instanceof EnergySwitchBlockEntity repeater) {
-                if (!repeater.isLocked()) {
-                    totalEnergy += repeater.getStoredEnergy();
-                    totalCapacity += EnergySwitchBlockEntity.CAPACITY;
-                }
-            } else if (be instanceof EnergyRouterBlockEntity router) {
-                totalEnergy += router.getStoredEnergy();
-                totalCapacity += EnergyRouterBlockEntity.CAPACITY;
+            } else if (be instanceof EnergySwitchBlockEntity || be instanceof EnergyRouterBlockEntity || be instanceof EnergyCrossoverBlockEntity) {
+                // Inline relays do not store energy
             } else if (be instanceof MonitorBlockEntity) {
                 monitorCount++;
             } else if (be instanceof EnergyStorage storage) {
-                totalEnergy += storage.getEnergy();
-                totalCapacity += storage.getCapacity();
+                if (storage.getCapacity() > 0L) {
+                    totalEnergy += storage.getEnergy();
+                    totalCapacity += storage.getCapacity();
+                }
                 long gen = storage.getGenerationPerTick(world, pos);
                 long use = storage.getUsagePerTick(world, pos);
                 generationPerTick += gen;
@@ -311,7 +380,9 @@ public final class EnergyNetwork {
             }
         }
 
-        int visualLevel = computeVisualLevel(totalEnergy, totalCapacity);
+        int visualLevel = totalCapacity > 0L
+                ? computeVisualLevel(totalEnergy, totalCapacity)
+                : computeVisualLevel(generationPerTick, LapisWireBlockEntity.TRANSFER_RATE);
         return new SystemSnapshot(
                 totalEnergy,
                 totalCapacity,

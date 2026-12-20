@@ -9,31 +9,29 @@ import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.render.PartTransform;
 import com.reveltechnologies.revel_lib.api.render.RenderCommand;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 public final class EnergyRouterBlockEntity implements BlockEntityInstance {
-    public static final long CAPACITY = 1_000L;
+    public static final long CAPACITY = 0L;
     public static final long TRANSFER_RATE = 500L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_FACING = "facing";
     private static final String TAG_FRONT = "outFront";
     private static final String TAG_LEFT = "outLeft";
     private static final String TAG_RIGHT = "outRight";
     private static final String TAG_VISUAL = "visualLevel";
 
-    private long energy;
     private Direction facing = Direction.NORTH;
     private boolean outFront = true;
     private boolean outLeft = false;
     private boolean outRight = false;
     private int visualLevel;
 
-    private final EnergyStorage inputView = new DirectionalEnergyView(true, false);
-    private final EnergyStorage outputView = new DirectionalEnergyView(false, true);
+    private final EnergyStorage inputView = new DirectionalEnergyView();
+    private final EnergyStorage outputView = new DirectionalEnergyView();
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
@@ -43,56 +41,10 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
             currentFacing = Direction.NORTH;
         }
 
-        boolean dirty = false;
         boolean sync = (facing != currentFacing);
         this.facing = currentFacing;
 
-        Direction backDir = currentFacing.opposite();
-        int nextVisual = 0;
-
-        BlockPos backPos = pos.relative(backDir);
-        Optional<EnergyStorage> backCap = world.getCapability(backPos, EnergyStorage.CAPABILITY_ID, currentFacing);
-        if (backCap.isPresent()) {
-            EnergyStorage provider = backCap.get();
-            nextVisual = Math.max(nextVisual, provider.getVisualLevel());
-            long freeSpace = CAPACITY - energy;
-            if (freeSpace > 0L && provider.canExtract()) {
-                long pulled = provider.extract(Math.min(freeSpace, TRANSFER_RATE), false);
-                if (pulled > 0L) {
-                    energy += pulled;
-                    dirty = true;
-                }
-            }
-        }
-
-        List<Direction> enabledDirs = getEnabledOutputDirections();
-        if (energy > 0L && !enabledDirs.isEmpty()) {
-            long share = Math.max(1L, Math.min(energy, TRANSFER_RATE) / enabledDirs.size());
-            for (Direction outDir : enabledDirs) {
-                if (energy <= 0L) {
-                    break;
-                }
-                BlockPos outPos = pos.relative(outDir);
-                Optional<EnergyStorage> outCap = world.getCapability(outPos, EnergyStorage.CAPABILITY_ID, outDir.opposite());
-                if (outCap.isPresent()) {
-                    EnergyStorage consumer = outCap.get();
-                    if (consumer.canInsert()) {
-                        long toPush = Math.min(energy, share);
-                        long accepted = consumer.insert(toPush, false);
-                        if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
-                        }
-                    }
-                }
-            }
-        }
-
-        nextVisual = Math.max(nextVisual, computeLocalVisualLevel());
-        if (visualLevel != nextVisual) {
-            visualLevel = nextVisual;
-            sync = true;
-        }
+        EnergyNetwork.tickNetworkIfLeader(world, pos);
 
         if (state.get(EnergyRouterBlock.OUT_FRONT) != outFront) {
             world.setBlockStateProperty(pos, EnergyRouterBlock.OUT_FRONT, outFront);
@@ -103,14 +55,12 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
         if (state.get(EnergyRouterBlock.OUT_RIGHT) != outRight) {
             world.setBlockStateProperty(pos, EnergyRouterBlock.OUT_RIGHT, outRight);
         }
-        if (state.get(EnergyRouterBlock.ENERGY) != nextVisual) {
-            world.setBlockStateProperty(pos, EnergyRouterBlock.ENERGY, nextVisual);
+        if (state.get(EnergyRouterBlock.ENERGY) != visualLevel) {
+            world.setBlockStateProperty(pos, EnergyRouterBlock.ENERGY, visualLevel);
         }
 
-        if (dirty || sync) {
-            world.markDirty(pos);
-        }
         if (sync) {
+            world.markDirty(pos);
             world.syncBlockEntity(pos);
         }
     }
@@ -202,7 +152,7 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
     }
 
     public long getStoredEnergy() {
-        return energy;
+        return 0L;
     }
 
     public int getVisualLevel() {
@@ -230,17 +180,12 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
         return sb.toString();
     }
 
-    private int computeLocalVisualLevel() {
-        if (energy <= 0L) {
-            return 0;
-        }
-        float ratio = Math.min(1.0f, Math.max(0.0f, (float) energy / (float) CAPACITY));
-        return Math.max(1, Math.min(15, Math.round(ratio * 15.0f)));
+    public void setVisualLevel(int level) {
+        this.visualLevel = Math.max(0, Math.min(15, level));
     }
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putString(TAG_FACING, facing.name());
         tag.putBoolean(TAG_FRONT, outFront);
         tag.putBoolean(TAG_LEFT, outLeft);
@@ -250,7 +195,6 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         String facingName = tag.getString(TAG_FACING, Direction.NORTH.name());
         try {
             this.facing = Direction.valueOf(facingName);
@@ -279,56 +223,34 @@ public final class EnergyRouterBlockEntity implements BlockEntityInstance {
     }
 
     private final class DirectionalEnergyView implements EnergyStorage {
-        private final boolean allowInsert;
-        private final boolean allowExtract;
-
-        private DirectionalEnergyView(boolean allowInsert, boolean allowExtract) {
-            this.allowInsert = allowInsert;
-            this.allowExtract = allowExtract;
-        }
-
         @Override
         public long getEnergy() {
-            return energy;
+            return 0L;
         }
 
         @Override
         public long getCapacity() {
-            return CAPACITY;
+            return 0L;
         }
 
         @Override
         public long insert(long maxAmount, boolean simulate) {
-            if (!allowInsert || maxAmount <= 0L) {
-                return 0L;
-            }
-            long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, TRANSFER_RATE));
-            if (!simulate && accepted > 0L) {
-                energy += accepted;
-            }
-            return accepted;
+            return 0L;
         }
 
         @Override
         public long extract(long maxAmount, boolean simulate) {
-            if (!allowExtract || maxAmount <= 0L) {
-                return 0L;
-            }
-            long extracted = Math.min(energy, Math.min(maxAmount, TRANSFER_RATE));
-            if (!simulate && extracted > 0L) {
-                energy -= extracted;
-            }
-            return extracted;
+            return 0L;
         }
 
         @Override
         public boolean canInsert() {
-            return allowInsert;
+            return false;
         }
 
         @Override
         public boolean canExtract() {
-            return allowExtract;
+            return false;
         }
     }
 }

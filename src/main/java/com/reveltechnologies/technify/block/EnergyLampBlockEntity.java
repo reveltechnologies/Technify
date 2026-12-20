@@ -8,25 +8,19 @@ import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 public final class EnergyLampBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 200L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_INSERT_PER_TICK = 20L;
     public static final long ENERGY_PER_TICK = 1L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_LIT = "lit";
 
-    private long energy;
+    private long receivedThisTick;
     private boolean lit;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
-        if (energy >= ENERGY_PER_TICK) {
-            energy -= ENERGY_PER_TICK;
-            lit = true;
-            world.markDirty(pos);
-        } else {
-            lit = false;
-        }
+        lit = receivedThisTick >= ENERGY_PER_TICK;
+        receivedThisTick = 0L;
 
         if (world.getBlockState(pos).get(EnergyLampBlock.LIT) != lit) {
             world.setBlockStateProperty(pos, EnergyLampBlock.LIT, lit);
@@ -39,12 +33,12 @@ public final class EnergyLampBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -52,9 +46,10 @@ public final class EnergyLampBlockEntity implements BlockEntityInstance, EnergyS
         if (maxAmount <= 0L) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long needed = Math.max(0L, ENERGY_PER_TICK - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -81,13 +76,11 @@ public final class EnergyLampBlockEntity implements BlockEntityInstance, EnergyS
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putBoolean(TAG_LIT, lit);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.lit = tag.getBoolean(TAG_LIT, false);
     }
 

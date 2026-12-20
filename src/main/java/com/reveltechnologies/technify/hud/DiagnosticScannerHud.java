@@ -146,16 +146,14 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
         } else if (be instanceof FuelGeneratorBlockEntity gen) {
             complexMachine = true;
             boolean burning = gen.isBurning();
-            warning = (!burning && gen.getEnergy() < gen.getCapacity());
+            warning = !burning;
             float burnRatio = gen.getBurnTotal() > 0 && burning
                     ? Math.min(1.0f, (float) gen.getBurnRemaining() / (float) gen.getBurnTotal())
                     : 0.0f;
 
             builder = HudOverlaySpec.builder("Fuel Generator")
                     .accentColor(burning ? 0xFFAA33 : 0x8A93A3)
-                    .addBar("Buffer", gen.getFillRatio(), burning ? 0x38C6FF : 0x4A5A70)
                     .addBar("Fuel", burnRatio, 0xFFAA33)
-                    .addLine("Energy: " + formatEnergy(gen.getEnergy()) + " / " + formatEnergy(gen.getCapacity()) + " E", 0xD8E6FF)
                     .addLine("Output: +" + gen.getGenerationPerTick(world, lookedPos) + " E/t  State: " + (burning ? "BURNING" : "IDLE"), burning ? 0xFFAA33 : 0x8A93A3);
         } else if (be instanceof ThermalGeneratorBlockEntity thermal) {
             complexMachine = true;

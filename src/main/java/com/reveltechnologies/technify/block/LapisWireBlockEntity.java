@@ -9,11 +9,10 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 public final class LapisWireBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 1_000L;
+    public static final long CAPACITY = 0L;
     public static final long TRANSFER_RATE = 250L;
-    private static final String TAG_ENERGY = "energy";
 
-    private long energy;
+    private int visualLevel;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
@@ -22,51 +21,43 @@ public final class LapisWireBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
     public long insert(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
-            return 0L;
-        }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, TRANSFER_RATE));
-        if (!simulate && accepted > 0L) {
-            energy += accepted;
-        }
-        return accepted;
+        return 0L;
     }
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
-            return 0L;
-        }
-        long extracted = Math.min(energy, Math.min(maxAmount, TRANSFER_RATE));
-        if (!simulate && extracted > 0L) {
-            energy -= extracted;
-        }
-        return extracted;
+        return 0L;
     }
 
     @Override
     public boolean canInsert() {
-        return true;
+        return false;
     }
 
     @Override
     public boolean canExtract() {
-        return true;
+        return false;
     }
-    public boolean setStoredEnergyInternal(long newEnergy) {
-        long clamped = Math.max(0L, Math.min(CAPACITY, newEnergy));
-        if (this.energy != clamped) {
-            this.energy = clamped;
+
+    @Override
+    public int getVisualLevel() {
+        return visualLevel;
+    }
+
+    public boolean setVisualLevel(int level) {
+        int clamped = Math.max(0, Math.min(LapisWireBlock.MAX_VISUAL_LEVEL, level));
+        if (this.visualLevel != clamped) {
+            this.visualLevel = clamped;
             return true;
         }
         return false;
@@ -74,12 +65,10 @@ public final class LapisWireBlockEntity implements BlockEntityInstance, EnergySt
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
     }
 
     @Override

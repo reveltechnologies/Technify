@@ -11,21 +11,21 @@ import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.render.PartTransform;
 import com.reveltechnologies.revel_lib.api.render.RenderCommand;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 import com.reveltechnologies.technify.api.energy.ItemBattery;
 
 import java.util.List;
 public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStorage, ItemInventory {
-    public static final long CAPACITY = 5_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_INSERT_PER_TICK = 250L;
     public static final long CHARGE_RATE_PER_TICK = 50L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_FACING = "facing";
     private static final String TAG_CHARGING = "charging";
     private static final String TAG_LAST_RATE = "lastRate";
 
-    private long energy;
+    private long receivedThisTick;
     private Direction facing = Direction.NORTH;
     private ItemStackData storedItem = ItemStackData.EMPTY;
     private boolean activelyCharging;
@@ -43,22 +43,22 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
         boolean sync = (facing != currentFacing);
         this.facing = currentFacing;
 
-        boolean hasPower = energy > 0L;
+        boolean hasPower = receivedThisTick > 0L || EnergyNetwork.hasLivePower(world, pos);
         boolean chargingNow = false;
         long rateNow = 0L;
 
-        if (hasPower && !storedItem.isEmpty() && ItemBattery.isRechargeable(storedItem)) {
-            long toTransfer = Math.min(energy, CHARGE_RATE_PER_TICK);
+        if (receivedThisTick > 0L && !storedItem.isEmpty() && ItemBattery.isRechargeable(storedItem)) {
+            long toTransfer = Math.min(receivedThisTick, CHARGE_RATE_PER_TICK);
             ItemBattery.ChargeResult result = ItemBattery.charge(storedItem, toTransfer);
             if (result.accepted() > 0L) {
                 storedItem = result.stack();
-                energy -= result.accepted();
                 rateNow = result.accepted();
                 chargingNow = true;
                 dirty = true;
                 sync = true;
             }
         }
+        receivedThisTick = 0L;
 
         if (this.activelyCharging != chargingNow || this.lastChargeRate != rateNow) {
             this.activelyCharging = chargingNow;
@@ -146,22 +146,27 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
     public long insert(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L) {
+        if (maxAmount <= 0L || storedItem.isEmpty() || !ItemBattery.isRechargeable(storedItem)) {
             return 0L;
         }
-        long accepted = Math.min(CAPACITY - energy, Math.min(maxAmount, MAX_INSERT_PER_TICK));
+        long missing = ItemBattery.getCapacity(storedItem.itemId()) - ItemBattery.getEnergy(storedItem);
+        if (missing <= 0L) {
+            return 0L;
+        }
+        long needed = Math.max(0L, Math.min(missing, CHARGE_RATE_PER_TICK) - receivedThisTick);
+        long accepted = Math.min(needed, maxAmount);
         if (!simulate && accepted > 0L) {
-            energy += accepted;
+            receivedThisTick += accepted;
         }
         return accepted;
     }
@@ -222,7 +227,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putString(TAG_FACING, facing.name());
         tag.putBoolean(TAG_CHARGING, activelyCharging);
         tag.putLong(TAG_LAST_RATE, lastChargeRate);
@@ -231,7 +235,6 @@ public final class ChargerBlockEntity implements BlockEntityInstance, EnergyStor
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         String facingName = tag.getString(TAG_FACING, Direction.NORTH.name());
         try {
             this.facing = Direction.valueOf(facingName);

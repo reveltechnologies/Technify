@@ -10,7 +10,7 @@ import com.reveltechnologies.technify.api.energy.EnergyStorage;
 
 import java.util.Optional;
 public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, EnergyStorage {
-    public static final long CAPACITY = 16_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_EXTRACT_PER_TICK = 250L;
     public static final long LAVA_GEN = 12L;
     public static final long MAGMA_GEN = 6L;
@@ -21,11 +21,10 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
     private static final ResourceId SMOKE_PARTICLE = ResourceId.minecraft("smoke");
     private static final ResourceId FLAME_PARTICLE = ResourceId.minecraft("flame");
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_LAST_GEN = "lastGen";
     private static final String TAG_HEAT_SOURCES = "heatSources";
 
-    private long energy;
+    private long availableThisTick;
     private long lastGen;
     private int heatSources;
     private int effectTick;
@@ -55,12 +54,8 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
         }
 
         boolean active = gen > 0L;
+        availableThisTick = gen;
         if (active) {
-            long before = energy;
-            energy = Math.min(CAPACITY, energy + gen);
-            if (energy != before) {
-                dirty = true;
-            }
             effectTick++;
             if (effectTick % 12 == 0) {
                 world.spawnParticle(SMOKE_PARTICLE, pos.x() + 0.5, pos.y() + 1.05, pos.z() + 0.5, 0.0, 0.03, 0.0);
@@ -70,9 +65,9 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
             }
         }
 
-        if (energy > 0L) {
+        if (availableThisTick > 0L) {
             for (Direction side : Direction.values()) {
-                if (energy <= 0L) {
+                if (availableThisTick <= 0L) {
                     break;
                 }
                 Optional<EnergyStorage> neighborCap =
@@ -80,11 +75,10 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
                 if (neighborCap.isPresent()) {
                     EnergyStorage receiver = neighborCap.get();
                     if (receiver.canInsert()) {
-                        long toSend = Math.min(energy, MAX_EXTRACT_PER_TICK);
+                        long toSend = Math.min(availableThisTick, MAX_EXTRACT_PER_TICK);
                         long accepted = receiver.insert(toSend, false);
                         if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
+                            availableThisTick -= accepted;
                         }
                     }
                 }
@@ -110,12 +104,12 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -125,12 +119,12 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L || energy <= 0L) {
+        if (maxAmount <= 0L || availableThisTick <= 0L) {
             return 0L;
         }
-        long extracted = Math.min(energy, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
+        long extracted = Math.min(availableThisTick, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
         if (!simulate && extracted > 0L) {
-            energy -= extracted;
+            availableThisTick -= extracted;
         }
         return extracted;
     }
@@ -152,14 +146,12 @@ public final class ThermalGeneratorBlockEntity implements BlockEntityInstance, E
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putLong(TAG_LAST_GEN, lastGen);
         tag.putInt(TAG_HEAT_SOURCES, heatSources);
     }
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.lastGen = Math.max(0L, tag.getLong(TAG_LAST_GEN, 0L));
         this.heatSources = Math.max(0, tag.getInt(TAG_HEAT_SOURCES, 0));
     }

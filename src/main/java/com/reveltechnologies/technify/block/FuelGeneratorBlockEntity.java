@@ -15,11 +15,10 @@ import java.util.Optional;
 public final class FuelGeneratorBlockEntity implements BlockEntityInstance, EnergyStorage, ItemInventory {
     public static final int SLOT_FUEL = 0;
 
-    public static final long CAPACITY = 16_000L;
+    public static final long CAPACITY = 0L;
     public static final long MAX_EXTRACT_PER_TICK = 250L;
     public static final long GENERATION_PER_TICK = 35L;
 
-    private static final String TAG_ENERGY = "energy";
     private static final String TAG_BURN_REMAINING = "burnRemaining";
     private static final String TAG_BURN_TOTAL = "burnTotal";
 
@@ -29,7 +28,7 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
     private static final ResourceId LAVA_BUCKET = ResourceId.minecraft("lava_bucket");
     private static final ResourceId EMPTY_BUCKET = ResourceId.minecraft("bucket");
 
-    private long energy;
+    private long availableThisTick;
     private int burnRemaining;
     private int burnTotal;
     private int effectTick;
@@ -39,7 +38,7 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
     public void tickServer(WorldAccess world, BlockPos pos) {
         boolean dirty = false;
 
-        if (burnRemaining <= 0 && energy < CAPACITY && !fuelStack.isEmpty()) {
+        if (burnRemaining <= 0 && !fuelStack.isEmpty()) {
             int burnTime = resolveBurnTime(world, fuelStack.itemId());
             if (burnTime > 0) {
                 this.burnRemaining = burnTime;
@@ -58,13 +57,8 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
         boolean burning = burnRemaining > 0;
         if (burning) {
             burnRemaining--;
-            long before = energy;
-            energy = Math.min(CAPACITY, energy + GENERATION_PER_TICK);
-            if (energy != before) {
-                dirty = true;
-            } else {
-                dirty = true;
-            }
+            availableThisTick = GENERATION_PER_TICK;
+            dirty = true;
 
             effectTick++;
             if (effectTick % 6 == 0) {
@@ -81,11 +75,13 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
             if (effectTick % 28 == 0) {
                 world.playSound(pos, CRACKLE_SOUND, 0.45f, 1.0f);
             }
+        } else {
+            availableThisTick = 0L;
         }
 
-        if (energy > 0L) {
+        if (availableThisTick > 0L) {
             for (Direction side : Direction.values()) {
-                if (energy <= 0L) {
+                if (availableThisTick <= 0L) {
                     break;
                 }
                 BlockPos neighborPos = pos.relative(side);
@@ -94,11 +90,10 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
                 if (neighborCap.isPresent()) {
                     EnergyStorage receiver = neighborCap.get();
                     if (receiver.canInsert()) {
-                        long toSend = Math.min(energy, MAX_EXTRACT_PER_TICK);
+                        long toSend = Math.min(availableThisTick, MAX_EXTRACT_PER_TICK);
                         long accepted = receiver.insert(toSend, false);
                         if (accepted > 0L) {
-                            energy -= accepted;
-                            dirty = true;
+                            availableThisTick -= accepted;
                         }
                     }
                 }
@@ -155,12 +150,12 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
 
     @Override
     public long getEnergy() {
-        return energy;
+        return 0L;
     }
 
     @Override
     public long getCapacity() {
-        return CAPACITY;
+        return 0L;
     }
 
     @Override
@@ -170,12 +165,12 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
 
     @Override
     public long extract(long maxAmount, boolean simulate) {
-        if (maxAmount <= 0L || energy <= 0L) {
+        if (maxAmount <= 0L || availableThisTick <= 0L) {
             return 0L;
         }
-        long extracted = Math.min(energy, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
+        long extracted = Math.min(availableThisTick, Math.min(maxAmount, MAX_EXTRACT_PER_TICK));
         if (!simulate) {
-            energy -= extracted;
+            availableThisTick -= extracted;
         }
         return extracted;
     }
@@ -236,7 +231,6 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
 
     @Override
     public void save(DataTag tag) {
-        tag.putLong(TAG_ENERGY, energy);
         tag.putInt(TAG_BURN_REMAINING, burnRemaining);
         tag.putInt(TAG_BURN_TOTAL, burnTotal);
         fuelStack.save(tag, "fuel");
@@ -244,10 +238,21 @@ public final class FuelGeneratorBlockEntity implements BlockEntityInstance, Ener
 
     @Override
     public void load(DataTag tag) {
-        this.energy = Math.max(0L, Math.min(CAPACITY, tag.getLong(TAG_ENERGY, 0L)));
         this.burnRemaining = Math.max(0, tag.getInt(TAG_BURN_REMAINING, 0));
         this.burnTotal = Math.max(0, tag.getInt(TAG_BURN_TOTAL, 0));
         this.fuelStack = ItemStackData.load(tag, "fuel");
+    }
+
+    @Override
+    public void writeSyncData(DataTag tag) {
+        tag.putInt(TAG_BURN_REMAINING, burnRemaining);
+        tag.putInt(TAG_BURN_TOTAL, burnTotal);
+    }
+
+    @Override
+    public void readSyncData(DataTag tag) {
+        this.burnRemaining = Math.max(0, tag.getInt(TAG_BURN_REMAINING, 0));
+        this.burnTotal = Math.max(0, tag.getInt(TAG_BURN_TOTAL, 0));
     }
 
     @Override
