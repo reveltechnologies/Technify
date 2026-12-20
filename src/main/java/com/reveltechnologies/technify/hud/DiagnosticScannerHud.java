@@ -17,6 +17,7 @@ import com.reveltechnologies.technify.block.ChargerBlockEntity;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlock;
 import com.reveltechnologies.technify.block.ElectricFurnaceBlockEntity;
 import com.reveltechnologies.technify.block.EnergyCogBlockEntity;
+import com.reveltechnologies.technify.block.KineticCogBlockEntity;
 import com.reveltechnologies.technify.block.EnergyLampBlockEntity;
 import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlock;
@@ -282,6 +283,16 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
                     .addBar("Buffer", cog.getFillRatio(), spinning ? 0x38C6FF : 0x4A5A70)
                     .addLine("Output: " + (int) cog.getStressCapacity() + " SU @ " + (int) cog.getGeneratedRpm() + " RPM", spinning ? 0x55FF88 : 0x8A93A3)
                     .addLine("Usage: -" + cog.getUsagePerTick(world, lookedPos) + " E/t  State: " + (spinning ? "SPINNING" : "OFFLINE"), spinning ? 0x66E0FF : 0xFF9955);
+        } else if (be instanceof KineticCogBlockEntity kcog) {
+            complexMachine = true;
+            boolean generating = kcog.isActive();
+            warning = !generating;
+
+            builder = HudOverlaySpec.builder("Kinetic Cog")
+                    .accentColor(generating ? 0xFFAA33 : 0x8A93A3)
+                    .addBar("Buffer", kcog.getFillRatio(), generating ? 0xFFAA33 : 0x4A5A70)
+                    .addLine("Input: " + Math.round(Math.abs(kcog.getInputRpm()) * KineticCogBlockEntity.STRESS_IMPACT_PER_RPM) + " SU @ " + Math.round(kcog.getInputRpm()) + " RPM", generating ? 0xFFCC66 : 0x8A93A3)
+                    .addLine("Output: +" + kcog.getGenerationPerTick(world, lookedPos) + " E/t  State: " + (generating ? "GENERATING" : "IDLE"), generating ? 0x55FF88 : 0xFF9955);
         } else if (be instanceof HologramArmorStandBlockEntity stand) {
             boolean active = stand.isHologramActive();
             int equipped = stand.getEquippedCount();

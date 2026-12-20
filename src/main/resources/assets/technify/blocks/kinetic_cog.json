@@ -1,0 +1,137 @@
+{
+  "credit": "Technify",
+  "texture_size": [32, 32],
+  "textures": {
+    "0": "technify:blocks/energy_cog_on",
+    "particle": "technify:blocks/energy_cog_on"
+  },
+  "elements": [
+    {
+      "name": "stator_base",
+      "from": [3, 0, 3],
+      "to": [13, 3, 13],
+      "faces": {
+        "north": {"uv": [0, 10, 8, 13], "texture": "#0"},
+        "east": {"uv": [0, 10, 8, 13], "texture": "#0"},
+        "south": {"uv": [0, 10, 8, 13], "texture": "#0"},
+        "west": {"uv": [0, 10, 8, 13], "texture": "#0"},
+        "up": {"uv": [0, 0, 8, 8], "texture": "#0"},
+        "down": {"uv": [0, 8, 8, 16], "texture": "#0"}
+      }
+    },
+    {
+      "name": "shaft",
+      "from": [6, 2, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": {"uv": [10, 8, 12, 16], "texture": "#0"},
+        "east": {"uv": [10, 8, 12, 16], "texture": "#0"},
+        "south": {"uv": [10, 8, 12, 16], "texture": "#0"},
+        "west": {"uv": [10, 8, 12, 16], "texture": "#0"},
+        "up": {"uv": [10, 2, 12, 4], "texture": "#0"},
+        "down": {"uv": [10, 2, 12, 4], "texture": "#0"}
+      }
+    },
+    {
+      "name": "gear_hub",
+      "from": [3.5, 6, 3.5],
+      "to": [12.5, 10, 12.5],
+      "faces": {
+        "north": {"uv": [8, 8, 16, 12], "texture": "#0"},
+        "east": {"uv": [8, 8, 16, 12], "texture": "#0"},
+        "south": {"uv": [8, 8, 16, 12], "texture": "#0"},
+        "west": {"uv": [8, 8, 16, 12], "texture": "#0"},
+        "up": {"uv": [8, 0, 16, 8], "texture": "#0"},
+        "down": {"uv": [8, 0, 16, 8], "texture": "#0"}
+      }
+    },
+    {
+      "name": "teeth_ns",
+      "from": [7, 6.5, 1],
+      "to": [9, 9.5, 15],
+      "faces": {
+        "north": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "east": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "south": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "west": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "up": {"uv": [11, 0, 13, 8], "texture": "#0"},
+        "down": {"uv": [11, 0, 13, 8], "texture": "#0"}
+      }
+    },
+    {
+      "name": "teeth_ew",
+      "from": [1, 6.5, 7],
+      "to": [15, 9.5, 9],
+      "faces": {
+        "north": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "east": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "south": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "west": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "up": {"uv": [8, 3, 16, 5], "texture": "#0"},
+        "down": {"uv": [8, 3, 16, 5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "teeth_diag1",
+      "from": [7, 6.5, 1],
+      "to": [9, 9.5, 15],
+      "rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 8]},
+      "faces": {
+        "north": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "east": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "south": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "west": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "up": {"uv": [11, 0, 13, 8], "texture": "#0"},
+        "down": {"uv": [11, 0, 13, 8], "texture": "#0"}
+      }
+    },
+    {
+      "name": "teeth_diag2",
+      "from": [7, 6.5, 1],
+      "to": [9, 9.5, 15],
+      "rotation": {"angle": -45, "axis": "y", "origin": [8, 8, 8]},
+      "faces": {
+        "north": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "east": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "south": {"uv": [13, 12, 15, 15], "texture": "#0"},
+        "west": {"uv": [8, 12, 16, 15], "texture": "#0"},
+        "up": {"uv": [11, 0, 13, 8], "texture": "#0"},
+        "down": {"uv": [11, 0, 13, 8], "texture": "#0"}
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Base",
+      "origin": [8, 0, 8],
+      "children": [0]
+    },
+    {
+      "name": "Cog",
+      "origin": [8, 8, 8],
+      "children": [1, 2, 3, 4, 5, 6]
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "gui": {
+      "rotation": [30, 225, 0],
+      "scale": [0.625, 0.625, 0.625]
+    },
+    "fixed": {
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

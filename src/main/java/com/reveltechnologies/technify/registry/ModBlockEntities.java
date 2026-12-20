@@ -12,6 +12,7 @@ import com.reveltechnologies.technify.block.EnergyRouterBlockEntity;
 import com.reveltechnologies.technify.block.EnergySwitchBlockEntity;
 import com.reveltechnologies.technify.block.FuelGeneratorBlockEntity;
 import com.reveltechnologies.technify.block.HologramArmorStandBlockEntity;
+import com.reveltechnologies.technify.block.KineticCogBlockEntity;
 import com.reveltechnologies.technify.block.LapisWireBlockEntity;
 import com.reveltechnologies.technify.block.LightningCollectorBlockEntity;
 import com.reveltechnologies.technify.block.MonitorBlockEntity;
@@ -25,6 +26,7 @@ public final class ModBlockEntities {
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ENERGY_ROUTER = ResourceId.of(TechnifyMod.MOD_ID, "energy_router");
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
+    public static final ResourceId KINETIC_COG = ResourceId.of(TechnifyMod.MOD_ID, "kinetic_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
@@ -99,6 +101,16 @@ public final class ModBlockEntities {
                         .tickServer(true)
                         .tickClient(true)
                         .renderer(EnergyCogBlockEntity::renderCog)
+                        .build()
+        );
+
+        RegistryService.INSTANCE.registerBlockEntity(
+                KINETIC_COG,
+                BlockEntityTypeSettings.builder(KineticCogBlockEntity::new)
+                        .addBlock(ModBlocks.KINETIC_COG)
+                        .tickServer(true)
+                        .tickClient(true)
+                        .renderer(KineticCogBlockEntity::renderCog)
                         .build()
         );
 

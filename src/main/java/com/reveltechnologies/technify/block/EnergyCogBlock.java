@@ -14,6 +14,7 @@ import com.reveltechnologies.revel_lib.api.block.MiningTool;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
 import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
 import com.reveltechnologies.technify.registry.ModCreativeTabs;
@@ -77,6 +78,10 @@ public final class EnergyCogBlock {
     }
 
     private static InteractionResult handleUse(BlockUseContext context) {
+        InteractionResult padResult = BlockVariants.tryOpenTechPad(context);
+        if (padResult != InteractionResult.PASS) {
+            return padResult;
+        }
         if (!context.isSneaking() || !context.heldItem().isEmpty()) {
             return InteractionResult.PASS;
         }

@@ -23,15 +23,16 @@ public final class ModCreativeTabs {
                 .addEntry(ModBlocks.SOLAR_PANEL, 10)
                 .addEntry(ModBlocks.LIGHTNING_COLLECTOR, 12)
                 .addEntry(ModBlocks.ENERGY_COG, 14)
-                .addEntry(ModBlocks.ENERGY_SWITCH, 15)
-                .addEntry(ModBlocks.ENERGY_ROUTER, 16)
-                .addEntry(ModBlocks.HOLOGRAM_ARMOR_STAND, 17)
-                .addEntry(ModBlocks.CHARGER, 18)
-                .addEntry(ModBlocks.ELECTRIC_FURNACE, 19)
-                .addEntry(ModBlocks.FUEL_GENERATOR, 20)
-                .addEntry(ModBlocks.ENERGY_LAMP, 21)
-                .addEntry(ModBlocks.HOLOGRAPHIC_GLASS, 22)
-                .addEntry(ModBlocks.HOLOGRAPHIC_GLASS_PANE, 23);
+                .addEntry(ModBlocks.KINETIC_COG, 15)
+                .addEntry(ModBlocks.ENERGY_SWITCH, 16)
+                .addEntry(ModBlocks.ENERGY_ROUTER, 17)
+                .addEntry(ModBlocks.HOLOGRAM_ARMOR_STAND, 18)
+                .addEntry(ModBlocks.CHARGER, 19)
+                .addEntry(ModBlocks.ELECTRIC_FURNACE, 20)
+                .addEntry(ModBlocks.FUEL_GENERATOR, 21)
+                .addEntry(ModBlocks.ENERGY_LAMP, 22)
+                .addEntry(ModBlocks.HOLOGRAPHIC_GLASS, 23)
+                .addEntry(ModBlocks.HOLOGRAPHIC_GLASS_PANE, 24);
 
         int pointerOrder = 26;
         for (LaserPointerItem.Variant variant : LaserPointerItem.Variant.values()) {

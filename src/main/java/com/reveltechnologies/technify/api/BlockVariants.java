@@ -29,6 +29,10 @@ public final class BlockVariants {
         registerGroup(ModBlocks.ELECTRIC_FURNACE, ModBlocks.FUEL_GENERATOR);
         describe(ModBlocks.ELECTRIC_FURNACE, "Electric Furnace", "Consumes 20 E/t to smelt items");
         describe(ModBlocks.FUEL_GENERATOR, "Fuel Generator", "Burns fuel to generate +35 E/t");
+
+        registerGroup(ModBlocks.ENERGY_COG, ModBlocks.KINETIC_COG);
+        describe(ModBlocks.ENERGY_COG, "Energy Cog", "Consumes 16 E/t for 512 SU @ 32 RPM");
+        describe(ModBlocks.KINETIC_COG, "Kinetic Cog", "Converts SU rotation into E/t");
     }
 
     private BlockVariants() {

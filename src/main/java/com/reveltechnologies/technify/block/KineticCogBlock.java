@@ -1,0 +1,74 @@
+package com.reveltechnologies.technify.block;
+
+import com.reveltechnologies.revel_lib.api.InteractionResult;
+import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.block.BlockBehavior;
+import com.reveltechnologies.revel_lib.api.block.BlockRenderLayer;
+import com.reveltechnologies.revel_lib.api.block.BlockSettings;
+import com.reveltechnologies.revel_lib.api.block.BlockShape;
+import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
+import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
+import com.reveltechnologies.revel_lib.api.block.BlockUseContext;
+import com.reveltechnologies.revel_lib.api.block.MiningTier;
+import com.reveltechnologies.revel_lib.api.block.MiningTool;
+import com.reveltechnologies.revel_lib.api.resource.BlockbenchModelSpec;
+import com.reveltechnologies.technify.TechnifyMod;
+import com.reveltechnologies.technify.api.BlockVariants;
+import com.reveltechnologies.technify.registry.ModBlockEntities;
+import com.reveltechnologies.technify.registry.ModBlocks;
+import com.reveltechnologies.technify.registry.ModCreativeTabs;
+
+/**
+ * Kinetic Cog block (Tech Pad variant of {@link EnergyCogBlock}). Receives rotational Stress Units
+ * (SU / RPM) via Revel Lib's optional {@code KineticInput} capability or adjacent
+ * {@code KineticOutput} blocks and converts the rotation into energy for connected Technify systems.
+ */
+public final class KineticCogBlock {
+    public static final BlockStateProperty<Boolean> POWERED = BlockStateProperty.bool("powered", false);
+
+    public static final ResourceId COG_OFF_MODEL =
+            BlockbenchModelSpec.partModelId(ModBlocks.KINETIC_COG, "cog", "false");
+    public static final ResourceId COG_ON_MODEL =
+            BlockbenchModelSpec.partModelId(ModBlocks.KINETIC_COG, "cog", "true");
+
+    private static final BlockShape SHAPE = BlockShape.union(
+            BlockShape.box(3, 0, 3, 13, 3, 13),
+            BlockShape.box(1, 6, 1, 15, 10, 15),
+            BlockShape.box(6, 2, 6, 10, 16, 10)
+    );
+
+    private KineticCogBlock() {
+    }
+
+    public static BlockSettings createSettings() {
+        return BlockSettings.builder()
+                .strength(2.5f, 4.0f)
+                .requiresCorrectToolForDrops()
+                .miningTool(MiningTool.PICKAXE)
+                .miningTier(MiningTier.STONE)
+                .soundGroup(BlockSoundGroup.METAL)
+                .renderLayer(BlockRenderLayer.CUTOUT)
+                .noOcclusion()
+                .shape(SHAPE)
+                .mapColorRgb(0x303846)
+                .blockbenchModel(BlockbenchModelSpec.forBlock(ModBlocks.KINETIC_COG)
+                        .texture(ResourceId.of(TechnifyMod.MOD_ID, "blocks/kinetic_cog_on"))
+                        .stateTexture("powered", "false", ResourceId.of(TechnifyMod.MOD_ID, "blocks/kinetic_cog_off"))
+                        .stateTexture("powered", "true", ResourceId.of(TechnifyMod.MOD_ID, "blocks/kinetic_cog_on"))
+                        .baseGroup("Base")
+                        .partGroup("cog", "Cog")
+                        .build())
+                .dropsSelf()
+                .addStateProperty(POWERED)
+                .lightLevelProvider(state -> state.get(POWERED) ? 8 : 0)
+                .blockEntity(ModBlockEntities.KINETIC_COG)
+                .behavior(new BlockBehavior() {
+                    @Override
+                    public InteractionResult onUse(BlockUseContext context) {
+                        return BlockVariants.tryOpenTechPad(context);
+                    }
+                })
+                .creativeTab(ModCreativeTabs.TECHNIFY)
+                .build();
+    }
+}

@@ -14,6 +14,7 @@ import com.reveltechnologies.technify.block.FuelGeneratorBlock;
 import com.reveltechnologies.technify.block.HologramArmorStandBlock;
 import com.reveltechnologies.technify.block.HolographicGlassBlock;
 import com.reveltechnologies.technify.block.HolographicGlassPaneBlock;
+import com.reveltechnologies.technify.block.KineticCogBlock;
 import com.reveltechnologies.technify.block.LapisWireBlock;
 import com.reveltechnologies.technify.block.LightningCollectorBlock;
 import com.reveltechnologies.technify.block.MonitorBlock;
@@ -28,6 +29,7 @@ public final class ModBlocks {
     public static final ResourceId ENERGY_SWITCH = ResourceId.of(TechnifyMod.MOD_ID, "energy_switch");
     public static final ResourceId ENERGY_ROUTER = ResourceId.of(TechnifyMod.MOD_ID, "energy_router");
     public static final ResourceId ENERGY_COG = ResourceId.of(TechnifyMod.MOD_ID, "energy_cog");
+    public static final ResourceId KINETIC_COG = ResourceId.of(TechnifyMod.MOD_ID, "kinetic_cog");
     public static final ResourceId HOLOGRAM_ARMOR_STAND = ResourceId.of(TechnifyMod.MOD_ID, "hologram_armor_stand");
     public static final ResourceId CHARGER = ResourceId.of(TechnifyMod.MOD_ID, "charger");
     public static final ResourceId ELECTRIC_FURNACE = ResourceId.of(TechnifyMod.MOD_ID, "electric_furnace");
@@ -48,6 +50,7 @@ public final class ModBlocks {
         RegistryService.INSTANCE.registerBlock(ENERGY_SWITCH, EnergySwitchBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_ROUTER, EnergyRouterBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ENERGY_COG, EnergyCogBlock.createSettings());
+        RegistryService.INSTANCE.registerBlock(KINETIC_COG, KineticCogBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(HOLOGRAM_ARMOR_STAND, HologramArmorStandBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(CHARGER, ChargerBlock.createSettings());
         RegistryService.INSTANCE.registerBlock(ELECTRIC_FURNACE, ElectricFurnaceBlock.createSettings());
