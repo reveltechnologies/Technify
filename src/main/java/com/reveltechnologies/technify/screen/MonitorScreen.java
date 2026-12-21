@@ -1,24 +1,36 @@
 package com.reveltechnologies.technify.screen;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
+import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
-import com.reveltechnologies.revel_lib.api.ui.ButtonWidget;
 import com.reveltechnologies.revel_lib.api.ui.LabelWidget;
-import com.reveltechnologies.revel_lib.api.ui.PanelWidget;
-import com.reveltechnologies.revel_lib.api.ui.ProgressBarWidget;
 import com.reveltechnologies.revel_lib.api.ui.ScreenHandler;
 import com.reveltechnologies.revel_lib.api.ui.ScreenSettings;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.reveltechnologies.technify.api.energy.EnergyNetwork;
-import com.reveltechnologies.technify.block.LapisWireBlock;
-public final class MonitorScreen implements ScreenHandler {
-    private static final String ACTION_REFRESH = "refresh";
+import com.reveltechnologies.technify.block.MonitorBlockEntity;
 
+import java.util.Optional;
+
+public final class MonitorScreen implements ScreenHandler {
     @Override
     public void writeSyncData(WorldAccess world, BlockPos pos, DataTag out) {
-        EnergyNetwork.SystemSnapshot snap = EnergyNetwork.inspectSystem(world, pos);
-        out.putLong("energy", snap.totalEnergy());
-        out.putLong("capacity", snap.totalCapacity());
+        EnergyNetwork.SystemSnapshot snap;
+        boolean online;
+        if (world.isClientSide()) {
+            Optional<BlockEntityInstance> beOpt = world.getBlockEntity(pos);
+            if (beOpt.isPresent() && beOpt.get() instanceof MonitorBlockEntity mon) {
+                snap = mon.getSyncedSnapshot();
+                online = mon.isOnline();
+            } else {
+                snap = EnergyNetwork.SystemSnapshot.EMPTY;
+                online = false;
+            }
+        } else {
+            snap = EnergyNetwork.inspectSystem(world, pos);
+            online = snap.totalEnergy() > 0L || snap.generationPerTick() > 0L;
+        }
+        out.putBoolean("online", online);
         out.putLong("generation", snap.generationPerTick());
         out.putLong("usage", snap.usagePerTick());
         out.putLong("net", snap.netPerTick());
@@ -27,77 +39,35 @@ public final class MonitorScreen implements ScreenHandler {
         out.putInt("generators", snap.generatorCount());
         out.putInt("consumers", snap.consumerCount());
         out.putInt("monitors", snap.monitorCount());
-        out.putInt("visualLevel", snap.visualLevel());
     }
 
     @Override
     public ScreenSettings buildScreen(WorldAccess world, BlockPos pos, DataTag data) {
-        long energy = data.getLong("energy", 0L);
-        long capacity = data.getLong("capacity", 0L);
+        boolean online = data.getBoolean("online", false);
         long generation = data.getLong("generation", 0L);
         long usage = data.getLong("usage", 0L);
         long net = data.getLong("net", 0L);
-        int nodes = data.getInt("nodes", 1);
+        int nodes = data.getInt("nodes", 0);
         int wires = data.getInt("wires", 0);
         int generators = data.getInt("generators", 0);
         int consumers = data.getInt("consumers", 0);
-        int monitors = data.getInt("monitors", 1);
-        int visualLevel = data.getInt("visualLevel", 0);
+        int monitors = data.getInt("monitors", 0);
 
-        float fillRatio = capacity > 0L
-                ? Math.min(1.0f, Math.max(0.0f, (float) energy / (float) capacity))
-                : 0.0f;
-        int fillPercent = Math.round(fillRatio * 100.0f);
-        int barColor = LapisWireBlock.colorForEnergyLevel(Math.max(1, visualLevel));
-        int netColor = net > 0L ? 0x55FF88 : (net < 0L ? 0xFF5555 : 0x66E0FF);
+        String statusLine = online ? "Status: ONLINE" : "Status: OFFLINE";
+        int statusColor = online ? 0x1E6B2E : 0x8B2626;
         String netPrefix = net > 0L ? "+" : "";
+        int netColor = net > 0L ? 0x1E6B2E : (net < 0L ? 0x8B2626 : 0x404040);
 
-        boolean online = energy > 0L || generation > 0L;
-        String powerStatus = online ? "ONLINE" : "OFFLINE - NO ENERGY";
-        int powerColor = online ? 0x55FF88 : 0xFF5555;
-
-        boolean hasStorage = capacity > 0L;
-        int labelX = hasStorage ? 40 : 16;
-        String energyLine = hasStorage
-                ? "Stored: " + formatEnergy(energy) + " / " + formatEnergy(capacity) + " E (" + fillPercent + "%)"
-                : "Storage: None (Live Transfer)";
-        int energyColor = hasStorage ? 0x66E0FF : 0x8A93A3;
-        String genLine = "Generation: +" + formatEnergy(generation) + " E/t";
-        String useLine = "Usage: -" + formatEnergy(usage) + " E/t";
-        String netLine = "Net Flow: " + netPrefix + formatEnergy(net) + " E/t";
-        String nodesLine = "System Nodes: " + nodes + " (Wires: " + wires + ")";
-        String devicesLine = "Gen: " + generators + "  Use: " + consumers + "  Mon: " + monitors;
-
-        ScreenSettings.Builder builder = ScreenSettings.builder("screen.technify.monitor")
-                .size(226, 148)
+        return ScreenSettings.builder("screen.technify.monitor")
+                .size(186, 106)
                 .syncIntervalTicks(5)
-                .addWidget(new PanelWidget("bg_panel", 6, 18, 214, 124, 0x101826, 0x2B6CB0));
-        if (hasStorage) {
-            builder.addWidget(ProgressBarWidget.verticalBar(
-                    "energy_bar",
-                    14, 26, 18, 108,
-                    fillRatio,
-                    barColor,
-                    energyLine
-            ));
-        }
-        return builder
-                .addWidget(LabelWidget.colored("energy_lbl", labelX, 28, energyLine, energyColor))
-                .addWidget(LabelWidget.colored("gen_lbl", labelX, 44, genLine, 0x55FF88))
-                .addWidget(LabelWidget.colored("use_lbl", labelX, 58, useLine, 0xFF9955))
-                .addWidget(LabelWidget.colored("net_lbl", labelX, 72, netLine, netColor))
-                .addWidget(LabelWidget.colored("nodes_lbl", labelX, 90, nodesLine, 0xD8E6FF))
-                .addWidget(LabelWidget.colored("devices_lbl", labelX, 104, devicesLine, 0xA8C0E0))
-                .addWidget(LabelWidget.colored("power_lbl", labelX, 122, powerStatus, powerColor))
-                .addWidget(ButtonWidget.of("refresh_btn", 148, 118, 64, 18, "Refresh", ACTION_REFRESH))
+                .addWidget(new LabelWidget("status_lbl", 12, 22, statusLine, statusColor, false, false))
+                .addWidget(new LabelWidget("gen_lbl", 12, 36, "Generation: +" + formatEnergy(generation) + " E/t", 0x1E6B2E, false, false))
+                .addWidget(new LabelWidget("use_lbl", 12, 48, "Usage: -" + formatEnergy(usage) + " E/t", 0x9E4A16, false, false))
+                .addWidget(new LabelWidget("net_lbl", 12, 60, "Net Flow: " + netPrefix + formatEnergy(net) + " E/t", netColor, false, false))
+                .addWidget(new LabelWidget("nodes_lbl", 12, 76, "Nodes: " + nodes + "  (Wires: " + wires + ")", 0x404040, false, false))
+                .addWidget(new LabelWidget("devices_lbl", 12, 88, "Gen: " + generators + "   Use: " + consumers + "   Mon: " + monitors, 0x555555, false, false))
                 .build();
-    }
-
-    @Override
-    public void onButtonClick(WorldAccess world, BlockPos pos, String actionId) {
-        if (ACTION_REFRESH.equals(actionId)) {
-            world.syncBlockEntity(pos);
-        }
     }
 
     private static String formatEnergy(long value) {

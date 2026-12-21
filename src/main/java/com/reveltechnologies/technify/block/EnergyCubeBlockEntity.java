@@ -6,6 +6,7 @@ import com.reveltechnologies.revel_lib.api.ResourceId;
 import com.reveltechnologies.revel_lib.api.blockentity.BlockEntityInstance;
 import com.reveltechnologies.revel_lib.api.data.DataTag;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
+import com.reveltechnologies.technify.api.energy.EnergyNetwork;
 import com.reveltechnologies.technify.api.energy.EnergyStorage;
 public final class EnergyCubeBlockEntity implements BlockEntityInstance, EnergyStorage {
     public static final long CAPACITY = 250_000L;
@@ -16,9 +17,11 @@ public final class EnergyCubeBlockEntity implements BlockEntityInstance, EnergyS
     private long energy;
     private int lastLevel = -1;
     private int lastComparator = -1;
+    private long lastSyncedEnergy = -1L;
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
+        EnergyNetwork.tickNetworkIfLeader(world, pos);
         int level = computeLevel(energy);
         int comp = getComparatorOutput();
         if (level != lastLevel) {
@@ -30,6 +33,11 @@ public final class EnergyCubeBlockEntity implements BlockEntityInstance, EnergyS
         if (comp != lastComparator) {
             lastComparator = comp;
             world.updateComparatorOutput(pos);
+        }
+        if (energy != lastSyncedEnergy) {
+            lastSyncedEnergy = energy;
+            world.markDirty(pos);
+            world.syncBlockEntity(pos);
         }
     }
 

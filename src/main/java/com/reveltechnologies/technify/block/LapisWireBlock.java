@@ -10,9 +10,10 @@ import com.reveltechnologies.revel_lib.api.block.BlockSoundGroup;
 import com.reveltechnologies.revel_lib.api.block.BlockStateProperty;
 import com.reveltechnologies.revel_lib.api.block.BlockStateSnapshot;
 import com.reveltechnologies.revel_lib.api.block.PushReaction;
-import com.reveltechnologies.technify.TechnifyMod;
 import com.reveltechnologies.technify.registry.ModBlockEntities;
 import com.reveltechnologies.technify.registry.ModBlocks;
+
+import java.util.Set;
 public final class LapisWireBlock {
     public static final int MAX_VISUAL_LEVEL = 15;
 
@@ -21,6 +22,29 @@ public final class LapisWireBlock {
 
     public static final ResourceId LAPIS_LAZULI_ITEM = ResourceId.of("minecraft", "lapis_lazuli");
     public static final ResourceId LAPIS_BLOCK = ResourceId.minecraft("lapis_block");
+
+    private static final Set<ResourceId> CONNECTABLE_BLOCKS = Set.of(
+            ModBlocks.LAPIS_WIRE,
+            LAPIS_BLOCK,
+            ModBlocks.SOLAR_PANEL,
+            ModBlocks.LIGHTNING_COLLECTOR,
+            ModBlocks.MONITOR,
+            ModBlocks.ENERGY_SWITCH,
+            ModBlocks.ENERGY_ROUTER,
+            ModBlocks.ENERGY_CROSSOVER,
+            ModBlocks.ENERGY_COG,
+            ModBlocks.KINETIC_COG,
+            ModBlocks.HOLOGRAM_ARMOR_STAND,
+            ModBlocks.HOLOGRAM_PLAYER_STAND,
+            ModBlocks.HOLOGRAM_SLIM_STAND,
+            ModBlocks.CHARGER,
+            ModBlocks.ELECTRIC_FURNACE,
+            ModBlocks.FUEL_GENERATOR,
+            ModBlocks.THERMAL_GENERATOR,
+            ModBlocks.ENERGY_CUBE,
+            ModBlocks.ENERGY_LAMP,
+            ModBlocks.TESLA_COIL
+    );
 
     private static final int[] ENERGY_COLORS = buildColorPalette();
 
@@ -53,9 +77,7 @@ public final class LapisWireBlock {
     }
 
     public static boolean canConnectTo(ResourceId neighborBlockId) {
-        return ModBlocks.LAPIS_WIRE.equals(neighborBlockId)
-                || LAPIS_BLOCK.equals(neighborBlockId)
-                || TechnifyMod.MOD_ID.equals(neighborBlockId.namespace());
+        return neighborBlockId != null && CONNECTABLE_BLOCKS.contains(neighborBlockId);
     }
 
     public static boolean canConnectToSide(

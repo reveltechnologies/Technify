@@ -37,7 +37,8 @@ public final class EnergyNetwork {
         ResourceId id = world.getBlockId(pos);
         if (ModBlocks.LAPIS_WIRE.equals(id)
                 || ModBlocks.ENERGY_ROUTER.equals(id)
-                || ModBlocks.ENERGY_CROSSOVER.equals(id)) {
+                || ModBlocks.ENERGY_CROSSOVER.equals(id)
+                || ModBlocks.ENERGY_CUBE.equals(id)) {
             return true;
         }
         if (ModBlocks.ENERGY_SWITCH.equals(id)) {
@@ -118,6 +119,13 @@ public final class EnergyNetwork {
         Set<BlockPos> checkedEndpoints = new LinkedHashSet<>();
 
         for (BlockPos nodePos : conduitPositions) {
+            if (ModBlocks.ENERGY_CUBE.equals(world.getBlockId(nodePos))) {
+                Optional<EnergyStorage> capOpt = world.getCapability(nodePos, EnergyStorage.CAPABILITY_ID, Direction.UP);
+                capOpt.ifPresent(storageBuffers::add);
+            }
+        }
+
+        for (BlockPos nodePos : conduitPositions) {
             for (Direction dir : Direction.values()) {
                 BlockPos neighborPos = nodePos.relative(dir);
                 if (networkPositions.contains(neighborPos) || !checkedEndpoints.add(neighborPos)) {
@@ -163,6 +171,8 @@ public final class EnergyNetwork {
         transferred += transferBetween(storageBuffers, activeConsumers);
         // Pass 3: remaining generators -> storageBuffers (Energy Cubes)
         transferred += transferBetween(generators, storageBuffers);
+        // Pass 4: equalize energy between contacting/networked storage buffers
+        transferred += equalizeStorage(storageBuffers);
 
         long visualAmount = Math.max(transferred, available);
         int visualLevel = visualAmount <= 0L ? 0 : computeVisualLevel(visualAmount, LapisWireBlockEntity.TRANSFER_RATE);
@@ -206,6 +216,48 @@ public final class EnergyNetwork {
                 }
             }
         }
+    }
+
+    private static long equalizeStorage(List<EnergyStorage> buffers) {
+        if (buffers.size() < 2) {
+            return 0L;
+        }
+        long total = 0L;
+        for (EnergyStorage buf : buffers) {
+            total += buf.getEnergy();
+        }
+        long avg = total / buffers.size();
+        long moved = 0L;
+        for (EnergyStorage target : buffers) {
+            long deficit = avg - target.getEnergy();
+            if (deficit <= 0L) {
+                continue;
+            }
+            long wants = target.insert(deficit, true);
+            if (wants <= 0L) {
+                continue;
+            }
+            for (EnergyStorage source : buffers) {
+                if (source == target || wants <= 0L) {
+                    continue;
+                }
+                long surplus = source.getEnergy() - avg;
+                if (surplus <= 0L) {
+                    continue;
+                }
+                long canPull = source.extract(Math.min(surplus, wants), true);
+                if (canPull <= 0L) {
+                    continue;
+                }
+                long accepted = target.insert(canPull, false);
+                if (accepted > 0L) {
+                    source.extract(accepted, false);
+                    wants -= accepted;
+                    moved += accepted;
+                }
+            }
+        }
+        return moved;
     }
 
     private static long transferBetween(List<EnergyStorage> sources, List<EnergyStorage> targets) {

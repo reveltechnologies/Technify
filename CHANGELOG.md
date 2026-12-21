@@ -15,7 +15,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Zero-Storage Energy Network** (`EnergyNetwork`, `LapisWireBlockEntity`, generators, machines, relays):
   - Only **Energy Cube** and **Lightning Collector** now store energy (`CAPACITY > 0`).
   - **Lapis Wires**, **Energy Switches**, **Energy Routers**, **Energy Crossovers**, all generators (**Solar Panel**, **Fuel Generator**, **Thermal Generator**, **Kinetic Cog**), and all consumers (**Electric Furnace**, **Charger**, **Energy Cog**, **Energy Lamp**, **Hologram Armor Stand**, **Tesla Coil**) now operate purely on live per-tick transfer with zero internal energy storage.
-  - Removed leftover buffer/storage bars and `0 / 0 E` readouts from `DiagnosticScannerHud` and `MonitorScreen` for zero-storage machines and networks (retaining storage readouts only for **Energy Cube**, **Lightning Collector**, and networks containing them).
+  - Removed leftover buffer/storage bars and `0 / 0 E` readouts from `DiagnosticScannerHud` and `MonitorScreen` for zero-storage machines and networks (retaining storage readouts only for **Energy Cube** and **Lightning Collector**).
+- **Energy Cube Multiblock Connectivity** (`EnergyNetwork`, `EnergyCubeBlockEntity`):
+  - Contacting Energy Cubes (top, bottom, and all 4 sides) now connect directly as a shared network, transfer energy to adjacent cubes/machines, equalize stored levels per tick, and sync energy updates to client HUDs.
+- **Lapis Wire Connections** (`LapisWireBlock`):
+  - Replaced the broad `technify` namespace check with an explicit allow-list so Lapis Wire only connects to actual energy-system blocks and `minecraft:lapis_block` (no longer attaches to titanium ores/blocks, holographic glass, or non-energy blocks).
+- **System Monitor Live UI** (`MonitorBlockEntity`, `MonitorScreen`):
+  - Synced live network telemetry (`generation`, `usage`, node/wire/device counts, online status) from the server every 5 ticks so the UI auto-updates without a manual Refresh button.
+  - Redesigned `MonitorScreen` to a compact vanilla-style panel with live flow/node readouts and removed the Refresh button and `Stored:` readout.
+- **HUD Refinements** (`DiagnosticScannerHud`):
+  - **Lapis Wire**: shows only live `Flow: +/-X E/t` (removed `Stored` and `Connected`).
+  - **Electric Furnace**: removed smelting progress bar from the HUD.
+  - **Solar Panel**: shows `Sky: Blocked / Weather` only when blocked during daytime (hidden while generating).
+  - **System Monitor**: removed `Stored` readout from the HUD.
+  - **Energy Cube**: removed `Comparator: X / 15` readout from the HUD.
+- **3D Worn Visor Model & Texture Fixes** (`visor_armor.png`, `visor_armor_off.png`, `energy_router.json`, `EnergyRouterBlock`, `charger.json`, `ChargerBlock`):
+  - Populated unused `y = 16..27` UV swatches on `visor_armor.png` (all 8 frames) and `visor_armor_off.png` for Revel Lib's sleek solid 3D worn visor model while keeping the inventory icons untouched.
+  - Added `"tintindex": 0` and block/item tint providers to **Energy Router** and **Charger** so untinted white faces no longer appear in inventory or when placed.
 - **Electric Furnace** (`ElectricFurnaceBlockEntity`, `ElectricFurnaceScreen`, `DiagnosticScannerHud`):
   - Removed internal energy storage (`CAPACITY = 0 E`) so it requires an active connected energy system (`20 E/t` while smelting).
   - Added `writeSyncData` / `readSyncData` for real-time smelting progress syncing to the client screen.

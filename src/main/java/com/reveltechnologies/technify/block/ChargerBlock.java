@@ -63,6 +63,7 @@ public final class ChargerBlock {
                 .addStateProperty(POWERED)
                 .addStateProperty(CHARGING)
                 .lightLevelProvider(ChargerBlock::lightLevelForState)
+                .tintProvider((state, tintIndex) -> tintIndex == 0 ? 0x161D28 : 0xFFFFFF)
                 .blockEntity(ModBlockEntities.CHARGER)
                 .behavior(new BlockBehavior() {
                     @Override

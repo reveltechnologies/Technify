@@ -60,6 +60,7 @@ public final class EnergyRouterBlock {
                 .addStateProperty(OUT_LEFT)
                 .addStateProperty(OUT_RIGHT)
                 .lightLevelProvider(state -> LapisWireBlock.lightLevelForEnergy(state.get(ENERGY)))
+                .tintProvider((state, tintIndex) -> tintIndex == 0 ? LapisWireBlock.colorForEnergyLevel(state.get(ENERGY)) : 0xFFFFFF)
                 .blockEntity(ModBlockEntities.ENERGY_ROUTER)
                 .behavior(new BlockBehavior() {
                     @Override

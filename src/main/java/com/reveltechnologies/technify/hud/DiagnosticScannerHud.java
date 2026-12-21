@@ -141,13 +141,8 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             ElectricFurnaceBlock.FurnaceStatus status = furnace.getStatus();
             warning = (status == ElectricFurnaceBlock.FurnaceStatus.LOW_POWER);
 
-            float cookRatio = furnace.getCookTimeTotal() > 0
-                    ? Math.min(1.0f, (float) furnace.getCookProgress() / (float) furnace.getCookTimeTotal())
-                    : 0.0f;
-
             builder = HudOverlaySpec.builder("Electric Furnace")
                     .accentColor(warning ? 0xFF6B35 : 0x66E0FF)
-                    .addBar("Smelt", cookRatio, 0x66F0FF)
                     .addLine("Status: " + status.name().replace('_', ' '), warning ? 0xFF6B35 : (status == ElectricFurnaceBlock.FurnaceStatus.WORKING ? 0x55FF88 : 0x66E0FF))
                     .addLine("Usage: -" + furnace.getUsagePerTick(world, lookedPos) + " E/t", 0xFF9955);
         } else if (be instanceof FuelGeneratorBlockEntity gen) {
@@ -177,19 +172,19 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             builder = HudOverlaySpec.builder("Energy Cube")
                     .accentColor(warning ? 0x8A93A3 : 0x66E0FF)
                     .addBar("Stored", cube.getFillRatio(), warning ? 0x4A5A70 : 0x38C6FF)
-                    .addLine("Energy: " + formatEnergy(cube.getEnergy()) + " / " + formatEnergy(cube.getCapacity()) + " E (" + pct + "%)", 0xD8E6FF)
-                    .addLine("Comparator: " + cube.getComparatorOutput() + " / 15", 0xA8C0E0);
+                    .addLine("Energy: " + formatEnergy(cube.getEnergy()) + " / " + formatEnergy(cube.getCapacity()) + " E (" + pct + "%)", 0xD8E6FF);
         } else if (be instanceof SolarPanelBlockEntity panel) {
             complexMachine = true;
             boolean sunny = SolarPanelBlockEntity.isSunny(world, lookedPos);
             warning = world.isDay() && !sunny;
             long gen = panel.getGenerationPerTick(world, lookedPos);
-            String skyState = sunny ? "Clear Sky (Generating)" : (world.isDay() ? "Blocked / Weather" : "Night (Closed)");
 
             builder = HudOverlaySpec.builder("Solar Panel")
                     .accentColor(warning ? 0xFFAA33 : 0x55FF88)
-                    .addLine("Output: +" + gen + " E/t", gen > 0L ? 0x55FF88 : 0x8A93A3)
-                    .addLine("Sky: " + skyState, warning ? 0xFFAA33 : (sunny ? 0x66E0FF : 0x8A93A3));
+                    .addLine("Output: +" + gen + " E/t", gen > 0L ? 0x55FF88 : 0x8A93A3);
+            if (warning) {
+                builder.addLine("Sky: Blocked / Weather", 0xFFAA33);
+            }
         } else if (be instanceof LightningCollectorBlockEntity collector) {
             complexMachine = true;
             boolean hasRod = LightningCollectorBlockEntity.hasRod(world, lookedPos);
@@ -332,22 +327,27 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             String netPrefix = net > 0L ? "+" : "";
 
             builder = HudOverlaySpec.builder("System Monitor")
-                    .accentColor(warning ? 0xFF5555 : 0x66E0FF);
-            if (snap.totalCapacity() > 0L) {
-                builder.addBar("System", snap.fillRatio(), LapisWireBlock.colorForEnergyLevel(Math.max(1, snap.visualLevel())))
-                        .addLine("Stored: " + formatEnergy(snap.totalEnergy()) + " / " + formatEnergy(snap.totalCapacity()) + " E (" + snap.fillPercent() + "%)", 0xD8E6FF);
-            }
-            builder.addLine("Gen: +" + formatEnergy(snap.generationPerTick()) + "  Use: -" + formatEnergy(snap.usagePerTick()) + " E/t", 0xA8C0E0)
+                    .accentColor(warning ? 0xFF5555 : 0x66E0FF)
+                    .addLine("Gen: +" + formatEnergy(snap.generationPerTick()) + "  Use: -" + formatEnergy(snap.usagePerTick()) + " E/t", 0xA8C0E0)
                     .addLine("Net: " + netPrefix + formatEnergy(net) + " E/t  Nodes: " + snap.totalNodes(), net >= 0L ? 0x55FF88 : 0xFF5555);
+        } else if (be instanceof LapisWireBlockEntity) {
+            EnergyNetwork.SystemSnapshot snap = EnergyNetwork.inspectSystem(world, lookedPos);
+            complexMachine = (snap.totalNodes() > 1);
+            warning = (snap.netPerTick() < 0L);
+            long net = snap.netPerTick();
+            String netPrefix = net > 0L ? "+" : "";
+
+            builder = HudOverlaySpec.builder("Lapis Wire")
+                    .accentColor(warning ? 0xFF6B35 : LapisWireBlock.colorForEnergyLevel(Math.max(1, snap.visualLevel())))
+                    .addLine("Flow: " + netPrefix + formatEnergy(net) + " E/t", net >= 0L ? 0x55FF88 : 0xFF5555);
         } else {
             EnergyNetwork.SystemSnapshot snap = EnergyNetwork.inspectSystem(world, lookedPos);
             complexMachine = (snap.totalNodes() > 1);
             warning = (snap.netPerTick() < 0L);
-            String title = (be instanceof LapisWireBlockEntity) ? "Lapis Wire" : "Energy Node";
             long net = snap.netPerTick();
             String netPrefix = net > 0L ? "+" : "";
 
-            builder = HudOverlaySpec.builder(title)
+            builder = HudOverlaySpec.builder("Energy Node")
                     .accentColor(warning ? 0xFF6B35 : LapisWireBlock.colorForEnergyLevel(Math.max(1, snap.visualLevel())));
             if (snap.totalCapacity() > 0L) {
                 builder.addBar("System", snap.fillRatio(), LapisWireBlock.colorForEnergyLevel(Math.max(1, snap.visualLevel())))
@@ -356,7 +356,7 @@ public final class DiagnosticScannerHud implements HudOverlayProvider {
             builder.addLine("Net Flow: " + netPrefix + formatEnergy(net) + " E/t", net >= 0L ? 0x55FF88 : 0xFF5555)
                     .addLine("Connected: " + snap.totalNodes() + " nodes (" + snap.wireCount() + " wires)", 0xA8C0E0);
 
-            if (be instanceof EnergyStorage local && !(be instanceof LapisWireBlockEntity) && local.getCapacity() > 0L) {
+            if (be instanceof EnergyStorage local && local.getCapacity() > 0L) {
                 builder.addBar("Local", local.getFillRatio(), 0x38C6FF);
             }
         }
