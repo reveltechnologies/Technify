@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Added `minecraft:lapis_lazuli` to Technify's creative tab (`ModCreativeTabs`).
+- **Hologram Stand Upper Block** (`technify:hologram_stand_top`, `HologramArmorStandBlock`, `HologramArmorStandBlockEntity`, `ModBlocks`, `DiagnosticScannerHud`): Invisible non-colliding upper companion block so all three hologram stand variants occupy a full 2-block height, prevent placing blocks into the upper half, forward right-click interaction (armor & Tech Pad) and breaking to the base stand, drop equipped armor on break, and display Diagnostic Scanner / Visor HUD info when looking at the upper half.
 
 ### Changed
 - **Zero-Storage Energy Network** (`EnergyNetwork`, `LapisWireBlockEntity`, generators, machines, relays):
   - Only **Energy Cube** and **Lightning Collector** now store energy (`CAPACITY > 0`).
   - **Lapis Wires**, **Energy Switches**, **Energy Routers**, **Energy Crossovers**, all generators (**Solar Panel**, **Fuel Generator**, **Thermal Generator**, **Kinetic Cog**), and all consumers (**Electric Furnace**, **Charger**, **Energy Cog**, **Energy Lamp**, **Hologram Armor Stand**, **Tesla Coil**) now operate purely on live per-tick transfer with zero internal energy storage.
+  - Removed leftover buffer/storage bars and `0 / 0 E` readouts from `DiagnosticScannerHud` and `MonitorScreen` for zero-storage machines and networks (retaining storage readouts only for **Energy Cube**, **Lightning Collector**, and networks containing them).
 - **Electric Furnace** (`ElectricFurnaceBlockEntity`, `ElectricFurnaceScreen`, `DiagnosticScannerHud`):
   - Removed internal energy storage (`CAPACITY = 0 E`) so it requires an active connected energy system (`20 E/t` while smelting).
   - Added `writeSyncData` / `readSyncData` for real-time smelting progress syncing to the client screen.
@@ -24,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added active battery consumption for **Diagnostic Scanner** (`1 E/t` when held), **Visor** (`1 E/t` when worn), and **Tech Pad** (`25 E` per screen open).
 
 ### Fixed
+- **Hologram Armor Stand Visuals** (`HologramArmorStandBlockEntity`, `hologram_armor_stand.json`):
+  - Aligned armor rendering transform (`y = 0.375 + bob`, `scale = 0.8f`) with the `0.75x` hologram figure dimensions.
+  - Redesigned `hologram_armor_stand.json` to match vanilla `ArmorStandModel` proportions at `0.75x` scale with open torso/leg gaps and shoulders capped at `y = 24` so they no longer poke above worn chestplates.
 - **`runclient` Gradle Task** (`gradle/revel-runclient.gradle`):
   - Coerced `ProcessBuilder` command arguments from Groovy `GString` to `String` (fixing `ArrayStoreException`).
   - Placed the Windows launcher harness in an ASCII-safe directory when the project path contains non-ASCII characters (fixing NeoFormRuntime `InvalidPathException`).

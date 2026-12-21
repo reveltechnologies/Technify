@@ -56,31 +56,39 @@ public final class MonitorScreen implements ScreenHandler {
         String powerStatus = online ? "ONLINE" : "OFFLINE - NO ENERGY";
         int powerColor = online ? 0x55FF88 : 0xFF5555;
 
-        String energyLine = "Energy: " + formatEnergy(energy) + " / " + formatEnergy(capacity) + " E (" + fillPercent + "%)";
+        boolean hasStorage = capacity > 0L;
+        int labelX = hasStorage ? 40 : 16;
+        String energyLine = hasStorage
+                ? "Stored: " + formatEnergy(energy) + " / " + formatEnergy(capacity) + " E (" + fillPercent + "%)"
+                : "Storage: None (Live Transfer)";
+        int energyColor = hasStorage ? 0x66E0FF : 0x8A93A3;
         String genLine = "Generation: +" + formatEnergy(generation) + " E/t";
         String useLine = "Usage: -" + formatEnergy(usage) + " E/t";
         String netLine = "Net Flow: " + netPrefix + formatEnergy(net) + " E/t";
         String nodesLine = "System Nodes: " + nodes + " (Wires: " + wires + ")";
         String devicesLine = "Gen: " + generators + "  Use: " + consumers + "  Mon: " + monitors;
 
-        return ScreenSettings.builder("screen.technify.monitor")
+        ScreenSettings.Builder builder = ScreenSettings.builder("screen.technify.monitor")
                 .size(226, 148)
                 .syncIntervalTicks(5)
-                .addWidget(new PanelWidget("bg_panel", 6, 18, 214, 124, 0x101826, 0x2B6CB0))
-                .addWidget(ProgressBarWidget.verticalBar(
-                        "energy_bar",
-                        14, 26, 18, 108,
-                        fillRatio,
-                        barColor,
-                        energyLine
-                ))
-                .addWidget(LabelWidget.colored("energy_lbl", 40, 28, energyLine, 0x66E0FF))
-                .addWidget(LabelWidget.colored("gen_lbl", 40, 44, genLine, 0x55FF88))
-                .addWidget(LabelWidget.colored("use_lbl", 40, 58, useLine, 0xFF9955))
-                .addWidget(LabelWidget.colored("net_lbl", 40, 72, netLine, netColor))
-                .addWidget(LabelWidget.colored("nodes_lbl", 40, 90, nodesLine, 0xD8E6FF))
-                .addWidget(LabelWidget.colored("devices_lbl", 40, 104, devicesLine, 0xA8C0E0))
-                .addWidget(LabelWidget.colored("power_lbl", 40, 122, powerStatus, powerColor))
+                .addWidget(new PanelWidget("bg_panel", 6, 18, 214, 124, 0x101826, 0x2B6CB0));
+        if (hasStorage) {
+            builder.addWidget(ProgressBarWidget.verticalBar(
+                    "energy_bar",
+                    14, 26, 18, 108,
+                    fillRatio,
+                    barColor,
+                    energyLine
+            ));
+        }
+        return builder
+                .addWidget(LabelWidget.colored("energy_lbl", labelX, 28, energyLine, energyColor))
+                .addWidget(LabelWidget.colored("gen_lbl", labelX, 44, genLine, 0x55FF88))
+                .addWidget(LabelWidget.colored("use_lbl", labelX, 58, useLine, 0xFF9955))
+                .addWidget(LabelWidget.colored("net_lbl", labelX, 72, netLine, netColor))
+                .addWidget(LabelWidget.colored("nodes_lbl", labelX, 90, nodesLine, 0xD8E6FF))
+                .addWidget(LabelWidget.colored("devices_lbl", labelX, 104, devicesLine, 0xA8C0E0))
+                .addWidget(LabelWidget.colored("power_lbl", labelX, 122, powerStatus, powerColor))
                 .addWidget(ButtonWidget.of("refresh_btn", 148, 118, 64, 18, "Refresh", ACTION_REFRESH))
                 .build();
     }

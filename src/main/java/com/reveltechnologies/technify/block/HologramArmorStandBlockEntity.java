@@ -41,6 +41,11 @@ public final class HologramArmorStandBlockEntity implements BlockEntityInstance,
 
     @Override
     public void tickServer(WorldAccess world, BlockPos pos) {
+        BlockPos above = pos.relative(Direction.UP);
+        if (world.isAir(above)) {
+            world.setBlock(above, ModBlocks.HOLOGRAM_STAND_TOP);
+        }
+
         BlockStateSnapshot state = world.getBlockState(pos);
         Direction currentFacing = state.get(HologramArmorStandBlock.FACING);
         if (currentFacing == Direction.UP || currentFacing == Direction.DOWN) {
